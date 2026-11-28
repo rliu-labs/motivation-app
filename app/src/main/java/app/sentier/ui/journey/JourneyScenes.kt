@@ -253,6 +253,50 @@ object JourneyScenes {
         Scene(Landmark.CITY_WALLS, 0xFF4FC3F7, 0xFFE1F5FE, 0xFF1E88A8, 0xFFD7CCB7, label = tr("les remparts de Dubrovnik au bord de la mer", "the walls of Dubrovnik by the sea")),
     )
 
+    private val compostelle = listOf(
+        Scene(Landmark.HILL_CHURCH, 0xFFFFCC80, 0xFFFFF3E0, 0xFF6E7F57, 0xFF5D4E46, label = tr("la cathédrale du Puy sur sa colline", "Le Puy cathedral on its hill")),
+        Scene(Landmark.CATHEDRAL, 0xFFB3E5FC, 0xFFE8F5E9, 0xFF6A994E, 0xFF8D7B68, label = tr("l'abbatiale de Conques", "the abbey church of Conques")),
+        Scene(Landmark.CLOISTER, 0xFF90CAF9, 0xFFE3F2FD, 0xFF7CB342, 0xFFD7CCB7, label = tr("le cloître de Moissac", "the cloister of Moissac")),
+        Scene(Landmark.CITY_WALLS, 0xFFB3E5FC, 0xFFFFF8E1, 0xFF5D8AA8, 0xFFC28E7A, label = tr("les remparts de Saint-Jean-Pied-de-Port", "the ramparts of Saint-Jean-Pied-de-Port")),
+        Scene(Landmark.SNOW_PEAKS, 0xFF64B5F6, 0xFFE3F2FD, 0xFF6A994E, 0xFF546E7A, label = tr("le col des Pyrénées à Roncevaux", "the Pyrenean pass at Roncesvalles")),
+        Scene(Landmark.PALACE, 0xFF90CAF9, 0xFFFFF8E1, 0xFF9E9E9E, 0xFFD7B98E, label = tr("l'hôtel de ville de Pampelune", "Pamplona town hall")),
+        Scene(Landmark.ARCH_BRIDGE, 0xFFFFCC80, 0xFFFFF3E0, 0xFF5D8AA8, 0xFFB08D57, label = tr("le pont roman de Puente la Reina", "the Romanesque bridge of Puente la Reina")),
+        Scene(Landmark.CATHEDRAL, 0xFF90CAF9, 0xFFE3F2FD, 0xFFC8B98A, 0xFFE0D6C2, label = tr("la cathédrale de Burgos", "Burgos cathedral")),
+        Scene(Landmark.CATHEDRAL, 0xFFFFAB91, 0xFFFFE0B2, 0xFFC8B98A, 0xFFD7B98E, label = tr("la cathédrale de León", "León cathedral")),
+        Scene(Landmark.PALLOZA, 0xFFB0BEC5, 0xFFECEFF1, 0xFF558B2F, 0xFF4E5B4E, label = tr("les maisons rondes d'O Cebreiro dans la brume", "the round houses of O Cebreiro in the mist")),
+        Scene(Landmark.CATHEDRAL, 0xFFB0BEC5, 0xFFECEFF1, 0xFF8D9F7A, 0xFF8D7B68, label = tr("la cathédrale de Saint-Jacques-de-Compostelle", "the cathedral of Santiago de Compostela")),
+        Scene(Landmark.LIGHTHOUSE, 0xFFFF8A65, 0xFFFFE0B2, 0xFF2E7D9A, 0xFFE0D6C2, label = tr("le phare du cap Finisterre au coucher du soleil", "the Cape Finisterre lighthouse at sunset")),
+    )
+
+    private val capitales = listOf(
+        Scene(Landmark.GLASS_PYRAMID, 0xFF90CAF9, 0xFFE3F2FD, 0xFFBDBDBD, 0xFFD7CCB7, label = tr("la pyramide du Louvre", "the Louvre pyramid")),
+        Scene(Landmark.TOWER_BRIDGE, 0xFFB0BEC5, 0xFFECEFF1, 0xFF5D7A8C, 0xFF8D8478, label = tr("le Tower Bridge sur la Tamise", "Tower Bridge over the Thames")),
+        Scene(Landmark.PALACE, 0xFF90CAF9, 0xFFFFF8E1, 0xFF9E9E9E, 0xFFC9A44C, label = tr("la Grand-Place de Bruxelles", "the Grand-Place in Brussels")),
+        Scene(Landmark.CASTLE, 0xFFA5D6A7, 0xFFE8F5E9, 0xFF558B2F, 0xFF8D8478, label = tr("la forteresse de Luxembourg sur ses falaises", "Luxembourg's fortress on its cliffs")),
+        Scene(Landmark.TV_TOWER, 0xFF90CAF9, 0xFFE3F2FD, 0xFF9E9E9E, 0xFF78909C, label = tr("la tour de télévision de Berlin", "the Berlin TV tower")),
+        Scene(Landmark.FERRIS_WHEEL, 0xFFFFCC80, 0xFFFFF3E0, 0xFF7CB342, 0xFF5D4037, label = tr("la grande roue du Prater", "the Prater giant wheel")),
+        Scene(Landmark.CASTLE, 0xFF81D4FA, 0xFFE1F5FE, 0xFF7CB342, 0xFFF5F5F0, label = tr("le château blanc de Bratislava", "Bratislava's white castle")),
+        Scene(Landmark.SUSPENSION_BRIDGE, 0xFF1A237E, 0xFF5C6BC0, 0xFF1E3A5F, 0xFF8D8478, night = true, label = tr("le pont des Chaînes illuminé", "the Chain Bridge lit up")),
+        Scene(Landmark.ARCH_BRIDGE, 0xFF90CAF9, 0xFFE3F2FD, 0xFF4A8C7A, 0xFFE0D6C2, label = tr("le Triple Pont de Ljubljana", "Ljubljana's Triple Bridge")),
+        Scene(Landmark.DOME, 0xFFFFCC80, 0xFFFFF3E0, 0xFFC9B48A, 0xFFE0D6C2, label = tr("la coupole de Saint-Pierre", "the dome of St Peter's")),
+        Scene(Landmark.GATE, 0xFF4FC3F7, 0xFFE1F5FE, 0xFF7CB342, 0xFFD7CCB7, label = tr("la Puerta de Alcalá", "the Puerta de Alcalá")),
+        Scene(Landmark.CASTLE, 0xFF4FC3F7, 0xFFE1F5FE, 0xFF4A90A4, 0xFFF0E8D8, label = tr("la tour de Belém au bord du Tage", "the Belém Tower on the Tagus")),
+    )
+
+    private val soie = listOf(
+        Scene(Landmark.CANAL, 0xFFFFCC80, 0xFFFFF3E0, 0xFF3F7F93, 0xFFB5651D, label = tr("les palais du Grand Canal", "the palaces of the Grand Canal")),
+        Scene(Landmark.QUAY_HOUSES, 0xFF90CAF9, 0xFFE3F2FD, 0xFF3F7F93, 0xFF8D3B2F, label = tr("les maisons colorées de Murano", "the colourful houses of Murano")),
+        Scene(Landmark.MOSQUE, 0xFFF6D365, 0xFFFDA085, 0xFF6E8BA3, 0xFF3D3550, label = tr("les mosquées et les minarets d'Istanbul", "the mosques and minarets of Istanbul")),
+        Scene(Landmark.CARAVANSERAI, 0xFFFFCC80, 0xFFFFF3E0, 0xFFD9B26F, 0xFFC09A6B, label = tr("le portail du caravansérail", "the caravanserai gateway")),
+        Scene(Landmark.BAZAAR, 0xFFFFE0B2, 0xFFFFF8E1, 0xFFC8A97E, 0xFFB5764A, label = tr("les coupoles de brique du bazar de Tabriz", "the brick domes of the Tabriz bazaar")),
+        Scene(Landmark.MINARET, 0xFFFFB56B, 0xFFFFE3B3, 0xFFD9A066, 0xFFA0703E, label = tr("le minaret Kalon", "the Kalon Minaret")),
+        Scene(Landmark.IWAN, 0xFF4FACFE, 0xFF00F2FE, 0xFFCDB38B, 0xFF1F4E79, label = tr("les médersas bleues du Registan", "the blue madrasas of the Registan")),
+        Scene(Landmark.MOSQUE, 0xFFFFE082, 0xFFFFF8E1, 0xFFC8A97E, 0xFFD9B26F, label = tr("la mosquée Id Kah de Kachgar", "the Id Kah Mosque in Kashgar")),
+        Scene(Landmark.CAMELS, 0xFFFFAB91, 0xFFFFE0B2, 0xFFE6B566, 0xFF5D4037, label = tr("une caravane dans les dunes de Dunhuang", "a caravan in the dunes of Dunhuang")),
+        Scene(Landmark.HALL, 0xFFFFECD2, 0xFFFCB69F, 0xFFC8A97E, 0xFF8B1E1E, label = tr("les pavillons de la forteresse de Jiayuguan", "the pavilions of Jiayuguan fortress")),
+        Scene(Landmark.WARRIORS, 0xFFFFCCBC, 0xFFFFF3E0, 0xFFA1887F, 0xFF8D6E63, label = tr("l'armée de terre cuite", "the Terracotta Army")),
+    )
+
     private val byId: Map<String, List<Scene>> = mapOf(
         WorldTour.journey.id to StopScenes,
         "france" to france,
@@ -274,6 +318,9 @@ object JourneyScenes {
         "tchequie" to tchequie,
         "hongrie" to hongrie,
         "croatie" to croatie,
+        "compostelle" to compostelle,
+        "capitales" to capitales,
+        "soie" to soie,
     )
 
     fun of(journeyId: String): List<Scene> = byId[journeyId] ?: StopScenes
@@ -293,6 +340,15 @@ private fun Units.line(x1: Float, y1: Float, x2: Float, y2: Float, c: Color, w: 
 private fun Units.archOpening(cx: Float, top: Float, w: Float, bottom: Float, c: Color) {
     rect(cx - w / 2, top, w, bottom - top, c)
     dome(cx, top, w / 2, c)
+}
+
+/** Un chameau de profil, les pattes posées sur [y], tourné vers la droite. */
+private fun Units.camel(x: Float, y: Float, k: Float, c: Color) {
+    d.drawOval(c, topLeft = p(x - 5f * k, y - 9f * k), size = Size(10f * k * s, 5f * k * s))
+    dome(x - 0.5f * k, y - 8f * k, 2.6f * k, c)
+    poly(c, x + 3.5f * k to y - 7.5f * k, x + 6f * k to y - 12f * k, x + 7.2f * k to y - 11.5f * k, x + 5f * k to y - 6.5f * k)
+    d.drawOval(c, topLeft = p(x + 5.8f * k, y - 13f * k), size = Size(3f * k * s, 1.8f * k * s))
+    for (lx in listOf(-4f, -2.5f, 2f, 3.5f)) line(x + lx * k, y - 5f * k, x + lx * k, y, c, 0.7f * k)
 }
 
 /** Les monuments des voyages par pays. */
@@ -1209,6 +1265,200 @@ internal fun Units.europeLandmark(kind: Landmark, ink: Color, light: Color) {
             }
             line(59f, 46f, 60f, 4f, Color(0xFF90A4AE), 0.6f)
             line(30f, 49f, 70f, 49f, Color.White.copy(alpha = 0.3f), 0.4f)
+        }
+        Landmark.CLOISTER -> {
+            rect(70f, 4f, 10f, 14f, ink)
+            tri(69f, 4f, 75f, -2f, 81f, 4f, Color(0xFFB5523B))
+            archOpening(75f, 8f, 3f, 13f, Shade)
+            poly(Color(0xFFB5523B), 2f to 22f, 98f to 22f, 94f to 16f, 6f to 16f)
+            rect(4f, 22f, 92f, 22f, ink)
+            for (i in 0..8) {
+                val cx = 9f + i * 10.25f
+                archOpening(cx, 31f, 7f, 44f, Shade)
+                rect(cx - 0.6f, 33f, 1.2f, 11f, ink)
+            }
+            rect(0f, 44f, 100f, 6f, Color(0xFF7CB342))
+            tri(44f, 46f, 50f, 26f, 56f, 46f, Color(0xFF2E5E3E))
+            rect(49.4f, 44f, 1.2f, 4f, Color(0xFF5D4037))
+        }
+        Landmark.ARCH_BRIDGE -> {
+            val river = Color(0xFF5D8AA8)
+            water(42f, river)
+            poly(ink, -50f to 44f, 4f to 42f, 30f to 32f, 50f to 28f, 70f to 32f, 96f to 42f, 150f to 44f, 150f to 48f, -50f to 48f)
+            for ((cx, r) in listOf(18f to 4f, 34f to 5.5f, 50f to 7f, 66f to 5.5f, 82f to 4f)) {
+                rect(cx - r, 42f, 2 * r, 6f, river)
+                dome(cx, 42f, r, river)
+            }
+            for ((x1, y1, x2, y2) in listOf(listOf(4f, 41f, 30f, 31f), listOf(30f, 31f, 50f, 27f), listOf(50f, 27f, 70f, 31f), listOf(70f, 31f, 96f, 41f))) {
+                line(x1, y1, x2, y2, light.copy(alpha = 0.5f), 0.5f)
+            }
+            for (x in listOf(40f, 43f)) {
+                circle(x, 26.6f, 0.7f, Color(0xFF37474F))
+                line(x, 27.2f, x, 29.5f, Color(0xFF37474F), 0.8f)
+            }
+            line(0f, 53f, 100f, 53f, Color.White.copy(alpha = 0.3f), 0.4f)
+        }
+        Landmark.PALLOZA -> {
+            poly(ink.copy(alpha = 0.4f), -50f to g, 10f to 30f, 40f to 36f, 70f to 26f, 150f to g)
+            for ((cx, w) in listOf(28f to 26f, 66f to 30f)) {
+                rect(cx - w / 2, 38f, w, 12f, Color(0xFF8D8478))
+                for (k in 0..3) line(cx - w / 2, 40.5f + k * 2.5f, cx + w / 2, 40.5f + k * 2.5f, Color.Black.copy(alpha = 0.15f), 0.3f)
+                poly(Color(0xFFC8A951), cx - w / 2 - 2f to 39f, cx - w / 6 to 25f, cx + w / 6 to 25f, cx + w / 2 + 2f to 39f)
+                dome(cx, 25.5f, w / 6, Color(0xFFC8A951))
+                rect(cx - 1.5f, 44f, 3f, 6f, Color(0xFF3E2723))
+            }
+            rect(-50f, 0f, 200f, 60f, Color.White.copy(alpha = 0.12f))
+        }
+        Landmark.GLASS_PYRAMID -> {
+            rect(-50f, 26f, 200f, 18f, ink.copy(alpha = 0.8f))
+            rect(-50f, 24f, 200f, 2f, ink)
+            for (row in listOf(29f, 36f)) for (i in -6..20) rect(i * 7f, row, 2.4f, 4f, light.copy(alpha = 0.4f))
+            rect(0f, 44f, 100f, 6f, Color(0xFFBDBDBD))
+            val glass = Color(0xFF90CAF9).copy(alpha = 0.9f)
+            poly(glass, 30f to g, 50f to 22f, 70f to g)
+            for (k in 1..5) {
+                val y = 22f + k * 28f / 6f
+                val half = (y - 22f) * 20f / 28f
+                line(50f - half, y, 50f + half, y, Color.White.copy(alpha = 0.5f), 0.3f)
+            }
+            for (k in 1..4) line(50f, 22f, 30f + k * 8f, g, Color.White.copy(alpha = 0.4f), 0.3f)
+            for (x in listOf(16f, 84f)) poly(glass, x - 5f to g, x to 43f, x + 5f to g)
+            for (x in listOf(2f, 74f)) rect(x, 48f, 24f, 2f, Color(0xFF4FC3F7))
+        }
+        Landmark.TOWER_BRIDGE -> {
+            water(40f, Color(0xFF5D7A8C))
+            val blue = Color(0xFF64B5F6)
+            rect(-50f, 36f, 75f, 2.2f, ink.copy(alpha = 0.9f))
+            rect(75f, 36f, 75f, 2.2f, ink.copy(alpha = 0.9f))
+            rect(35f, 36f, 30f, 2.2f, ink.copy(alpha = 0.9f))
+            line(25f, 13f, 2f, 36f, blue, 0.8f)
+            line(75f, 13f, 98f, 36f, blue, 0.8f)
+            rect(35f, 14f, 30f, 2f, blue)
+            rect(35f, 18f, 30f, 1.2f, blue)
+            for (i in 0..5) line(35f + i * 5f, 14f, 38f + i * 5f, 19.2f, blue, 0.3f)
+            for (x in listOf(30f, 70f)) {
+                rect(x - 5f, 12f, 10f, 34f, ink)
+                for (dx in listOf(-5f, 3.6f)) {
+                    rect(x + dx, 8f, 1.4f, 4f, ink)
+                    tri(x + dx - 0.3f, 8f, x + dx + 0.7f, 5f, x + dx + 1.7f, 8f, ink)
+                }
+                tri(x - 4f, 12f, x, 4f, x + 4f, 12f, ink)
+                archOpening(x, 26f, 4f, 36f, Shade)
+                rect(x - 0.6f, 16f, 1.2f, 3f, light.copy(alpha = 0.5f))
+            }
+            rect(44f, 33f, 8f, 3f, Color(0xFFD32F2F))
+            line(0f, 47f, 100f, 47f, Color.White.copy(alpha = 0.3f), 0.4f)
+        }
+        Landmark.TV_TOWER -> {
+            for (i in 0..11) rect(i * 10f - 10f, 36f + (i % 3) * 2f, 9f, 14f - (i % 3) * 2f, ink.copy(alpha = 0.35f))
+            poly(ink, 47.5f to g, 48.8f to 12f, 51.2f to 12f, 52.5f to g)
+            poly(ink, 42f to g, 47.5f to 42f, 52.5f to 42f, 58f to g)
+            circle(50f, 16f, 5.5f, Color(0xFFB0BEC5))
+            rect(44.8f, 15.4f, 10.4f, 1.4f, Color(0xFF455A64))
+            circle(48.2f, 14f, 1.5f, Color.White.copy(alpha = 0.6f))
+            rect(49.4f, 0f, 1.2f, 11f, ink)
+            for (y in listOf(0f, 4f)) rect(49.4f, y, 1.2f, 2f, Color(0xFFD32F2F))
+        }
+        Landmark.FERRIS_WHEEL -> {
+            val center = p(50f, 24f)
+            val r = 18f
+            d.drawCircle(ink, radius = r * s, center = center, style = Stroke(0.9f * s))
+            d.drawCircle(ink, radius = r * 0.85f * s, center = center, style = Stroke(0.4f * s))
+            for (a in 0 until 15) {
+                val ang = Math.toRadians(a * 24.0)
+                val e = Offset(center.x + (kotlin.math.cos(ang) * r * s).toFloat(), center.y + (kotlin.math.sin(ang) * r * s).toFloat())
+                d.drawLine(ink, center, e, strokeWidth = 0.3f * s)
+                d.drawRect(Color(0xFFC62828), topLeft = Offset(e.x - 1.4f * s, e.y), size = Size(2.8f * s, 2.2f * s))
+            }
+            line(50f, 24f, 38f, g, ink, 1f)
+            line(50f, 24f, 62f, g, ink, 1f)
+            circle(50f, 24f, 1.4f, ink)
+            for (x in listOf(8f, 18f, 82f, 92f)) {
+                rect(x - 0.5f, 45f, 1f, 5f, Color(0xFF5D4037))
+                circle(x, 43f, 4f, Color(0xFF558B2F))
+            }
+        }
+        Landmark.SUSPENSION_BRIDGE -> {
+            poly(ink.copy(alpha = 0.45f), -50f to 40f, 60f to 40f, 78f to 22f, 96f to 20f, 150f to 26f, 150f to 40f)
+            rect(80f, 14f, 16f, 8f, ink.copy(alpha = 0.6f))
+            dome(88f, 14f, 3f, ink.copy(alpha = 0.6f))
+            water(40f, Color(0xFF1E3A5F))
+            rect(-50f, 34f, 200f, 1.8f, ink)
+            val chain = Color(0xFFFFE082)
+            val main = Path().apply {
+                moveTo(ox + 28f * s, 17f * s)
+                quadraticTo(ox + 46f * s, 38f * s, ox + 64f * s, 17f * s)
+                moveTo(ox + 28f * s, 17f * s)
+                quadraticTo(ox + 14f * s, 26f * s, ox - 10f * s, 34f * s)
+                moveTo(ox + 64f * s, 17f * s)
+                quadraticTo(ox + 80f * s, 26f * s, ox + 104f * s, 34f * s)
+            }
+            d.drawPath(main, chain, style = Stroke(0.9f * s))
+            for (i in 1..8) {
+                val t = i / 9f
+                val y = (1 - t) * (1 - t) * 17f + 2 * (1 - t) * t * 38f + t * t * 17f
+                line(28f + t * 36f, y, 28f + t * 36f, 34f, chain.copy(alpha = 0.7f), 0.25f)
+            }
+            for (x in listOf(28f, 64f)) {
+                rect(x - 4f, 16f, 8f, 26f, ink)
+                rect(x - 4.5f, 15f, 9f, 1.5f, ink)
+                archOpening(x, 23f, 4.4f, 34f, Color(0xFF1A237E))
+            }
+            for (i in 0..9) circle(4f + i * 10f, 33.5f, 0.5f, chain)
+            line(0f, 47f, 100f, 47f, chain.copy(alpha = 0.3f), 0.4f)
+        }
+        Landmark.CARAVANSERAI -> {
+            rect(10f, 28f, 80f, 22f, ink)
+            rect(10f, 27f, 80f, 1.2f, ink.copy(alpha = 0.85f))
+            for (x in listOf(10f, 25f, 75f, 90f)) {
+                rect(x - 2.5f, 26f, 5f, 24f, ink)
+                dome(x, 26f, 2.5f, ink)
+            }
+            rect(40f, 16f, 20f, 34f, ink)
+            rect(42f, 18f, 16f, 32f, light.copy(alpha = 0.25f))
+            for (i in 0..7) tri(42f + i * 2f, 18f, 43f + i * 2f, 20f, 44f + i * 2f, 18f, Shade)
+            rect(45.5f, 30f, 9f, 20f, Shade)
+            tri(45.5f, 30f, 50f, 24f, 54.5f, 30f, Shade)
+            camel(76f, 50f, 0.9f, Color(0xFF5D4037))
+        }
+        Landmark.BAZAAR -> {
+            for ((y, alpha) in listOf(30f to 0.75f, 38f to 1f)) {
+                val shift = if (y < 34f) 4.5f else 0f
+                for (i in -6..16) {
+                    val cx = i * 9f + shift
+                    dome(cx, y, 4f, ink.copy(alpha = alpha))
+                    circle(cx, y - 4.2f, 0.8f, light.copy(alpha = 0.6f))
+                }
+                rect(-50f, y, 200f, g - y, ink.copy(alpha = alpha))
+            }
+            for (i in -6..16) archOpening(i * 9f + 4.5f, 43f, 4f, g, Shade)
+            val colors = listOf(Color(0xFFC62828), Color(0xFF1565C0), Color(0xFFF9A825), Color(0xFF2E7D32))
+            for (i in 0..3) rect(8f + i * 24f, 46f, 7f, 4f, colors[i])
+        }
+        Landmark.CAMELS -> {
+            poly(Color(0xFFE6B566), -50f to g, -50f to 34f, 0f to 30f, 30f to 36f, 60f to 26f, 100f to 34f, 150f to 30f, 150f to g)
+            poly(Color(0xFFD9A04E), -50f to g, 20f to 38f, 50f to 44f, 80f to 36f, 150f to g)
+            for ((x, k) in listOf(22f to 1f, 38f to 1f, 54f to 1f, 70f to 0.8f)) camel(x, g, k, ink)
+            circle(21.5f, 37.8f, 1.2f, Color(0xFF1565C0))
+            line(56f, 40f, 66f, 42f, ink.copy(alpha = 0.6f), 0.3f)
+        }
+        Landmark.WARRIORS -> {
+            rect(-50f, 0f, 200f, 4f, Color(0xFF5D4037).copy(alpha = 0.5f))
+            for (i in -2..6) line(i * 20f, 0f, i * 20f + 10f, 4f, Color(0xFF5D4037).copy(alpha = 0.5f), 0.4f)
+            for (r in 0..2) {
+                val y = 30f + r * 9f
+                val k = 0.7f + r * 0.15f
+                rect(-50f, y + 0.2f, 200f, 1.6f, Color(0xFF6D4C41).copy(alpha = 0.6f))
+                for (i in -6..16) {
+                    val x = i * 8f + r * 3f
+                    rect(x - 1.6f * k, y - 7f * k, 3.2f * k, 5.5f * k, ink)
+                    rect(x - 1.2f * k, y - 1.5f * k, 0.9f * k, 1.5f * k, ink)
+                    rect(x + 0.3f * k, y - 1.5f * k, 0.9f * k, 1.5f * k, ink)
+                    rect(x - 1.6f * k, y - 4.5f * k, 3.2f * k, 0.5f * k, Shade)
+                    circle(x, y - 8.2f * k, 1.2f * k, ink)
+                    circle(x + 0.6f * k, y - 9.4f * k, 0.5f * k, ink)
+                }
+            }
         }
         else -> Unit
     }

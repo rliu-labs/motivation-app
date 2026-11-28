@@ -29,7 +29,11 @@ class JourneysTest {
                 assertTrue(s.city, s.souvenir.name.isNotBlank() && s.souvenir.description.isNotBlank())
                 j.area?.let { assertTrue("${s.city} hors de la carte ${j.id}", it.contains(s.lat, s.lon)) }
             }
-            j.area?.let { assertTrue("${j.id} : carte couverte par la grille d'Europe", EuropeMask.covers(it)) }
+            j.area?.let { a ->
+                // Les pays d'Europe ont la grille fine ; les routes plus longues, comme celle de la soie, la grille du monde.
+                val world = a.latTop <= WorldMask.LAT_TOP && a.latBottom >= WorldMask.LAT_BOTTOM && a.lonLeft >= -180.0 && a.lonRight <= 180.0
+                assertTrue("${j.id} : carte couverte par une grille", EuropeMask.covers(a) || (j.kind == JourneyKind.THEME && world))
+            }
         }
     }
 
@@ -40,7 +44,8 @@ class JourneysTest {
         val europe = Journeys.available(setOf("monde", "france")).map { it.id }
         assertEquals(
             listOf("italie", "espagne", "portugal", "royaume-uni", "allemagne", "pays-bas", "belgique", "suisse", "autriche", "grece",
-                "irlande", "norvege", "suede", "danemark", "pologne", "tchequie", "hongrie", "croatie"),
+                "irlande", "norvege", "suede", "danemark", "pologne", "tchequie", "hongrie", "croatie",
+                "compostelle", "capitales", "soie"),
             europe,
         )
         assertFalse("italie" in Journeys.available(setOf("monde", "france", "italie")).map { it.id })

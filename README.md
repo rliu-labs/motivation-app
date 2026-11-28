@@ -102,6 +102,8 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 - After France, pick the next country yourself among 18: Italy, Spain, Portugal, the United Kingdom, Germany,
   the Netherlands, Belgium, Switzerland, Austria, Greece, Ireland, Norway, Sweden, Denmark, Poland, the Czech Republic,
   Hungary or Croatia (9 to 10 stops each, 70 to 130 km). Steps walked after finishing a journey already count for the next one.
+- Or pick a **themed journey**: the Way of St James from Le Puy-en-Velay to Cape Finisterre, the capitals of Europe
+  from Paris to Lisbon, or the Silk Road from Venice to Xi'an, with its own map of Asia (10 to 12 stops, 130 to 160 km).
 - A **travel passport**: a dated stamp in the country's ink for every stop reached, across all journeys, one page per journey.
 - "My journeys" lists every journey: finished ones can be opened again with their stops and souvenirs.
 - A dotted map drawn by the app shows the legs travelled and where you are, the whole world or a detailed map of the country:
@@ -188,7 +190,7 @@ To update, install the new APK the same way: it replaces the previous version an
 | 17. English | Language setting (French, English or the phone's language), English interface | ✅ v0.17 |
 | 18. Northern and Eastern Europe | Ireland, Norway, Sweden, Denmark, Poland, Czech Republic, Hungary and Croatia | ✅ v0.18 |
 | 19. Journeys in English | Every journey stop, souvenir and illustration in English | ✅ v0.19 |
-| 20. Themed journeys | Tour of Europe, the Silk Road… | Planned |
+| 20. Themed journeys | Way of St James, capitals of Europe, Silk Road | ✅ v0.20 |
 
 Release notes are in the [changelog](CHANGELOG.md).
 
