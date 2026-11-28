@@ -63,7 +63,7 @@ data class ReachedStop(val journey: Journey, val index: Int, val stop: Stop) {
  */
 object Journeys {
     /** Dans la langue de l'appli (voir [localized]). */
-    val all: List<Journey> = (listOf(WorldTour.journey, TourDeFrance.journey) + EuropeTours.all + EuropeTours2.all).map { it.localized() }
+    val all: List<Journey> = (listOf(WorldTour.journey, TourDeFrance.journey) + EuropeTours.all + EuropeTours2.all + EuropeTours3.all).map { it.localized() }
 
     /** Le tour du monde, premier voyage, dans la langue de l'appli. */
     val first: Journey get() = all.first()

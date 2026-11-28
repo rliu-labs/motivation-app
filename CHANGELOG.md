@@ -3,17 +3,38 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [0.18.0] - 2026-11-27
+## [0.19.0] - 2026-11-28
 
 Les voyages en anglais : l'appli est maintenant entièrement bilingue.
 
 ### Ajouté
 - En anglais, les voyages sont traduits en entier : villes, pays, architecture, culture, anecdotes et souvenirs
-  des 134 escales (tour du monde, tour de France et dix pays d'Europe), titres et présentations des voyages,
+  des 207 escales (tour du monde, tour de France et dix-huit pays d'Europe), titres et présentations des voyages,
   et descriptions des illustrations pour les lecteurs d'écran.
 
 ### Conservé
 - Les tampons du passeport, les souvenirs gagnés et la progression ne changent pas ; la base de données non plus.
+
+## [0.18.0] - 2026-11-27
+
+Huit nouveaux pays, au nord et à l'est de l'Europe.
+
+### Ajouté
+- Irlande : Dublin, Glendalough, Kilkenny, le rocher de Cashel, Blarney, Killarney, les falaises de Moher, Galway et les îles d'Aran.
+- Norvège : Oslo, Bygdøy, l'église en bois debout de Heddal, Preikestolen, Bergen, Flåm, Geiranger, Trondheim, les Lofoten et le cap Nord.
+- Suède : Stockholm, le musée Vasa, Uppsala, Mora, Göteborg, Malmö, Ales stenar, Visby et l'hôtel de glace de Jukkasjärvi.
+- Danemark : Copenhague, la Petite Sirène, Helsingør, Roskilde, Møns Klint, Odense, Billund, Aarhus et Skagen.
+- Pologne : Varsovie, la maison natale de Chopin, Toruń, Malbork, Gdańsk, Poznań, Wrocław, la mine de sel de Wieliczka et Cracovie.
+- Tchéquie : l'horloge et le pont Charles de Prague, le château de Prague, Karlštejn, Kutná Hora, Telč, Český Krumlov, Plzeň et Karlovy Vary.
+- Hongrie : le Parlement, les bains Széchenyi et le bastion des Pêcheurs à Budapest, Szentendre, Esztergom, le lac Balaton, Pécs, la puszta et Eger.
+- Croatie : Zagreb, Plitvice, Pula, Zadar, Split, Hvar, Ston et Dubrovnik.
+- 17 nouvelles illustrations : tour ronde irlandaise, falaises, église en bois debout, fjord, aurores boréales, drakkar,
+  Petite Sirène, maisons de quai colorées, remparts, Parlement de Budapest, bains thermaux, cascades, chapelle de sel,
+  briques de jeu, puits à balancier, cabanes des Lofoten, tour torsadée.
+- Ces pays se choisissent, comme les autres, une fois le tour de France bouclé.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour ; la base de données ne change pas.
 
 ## [0.17.0] - 2026-11-27
 
