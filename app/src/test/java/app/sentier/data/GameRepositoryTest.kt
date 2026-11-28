@@ -2,6 +2,9 @@ package app.sentier.data
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -113,6 +116,15 @@ class GameRepositoryTest {
         assertTrue(state.badges.first { it.id == "reward_1" }.unlocked)
         // Un achat ne compte pas comme une journée active.
         assertEquals(4, state.streak.current)
+    }
+
+    @Test
+    fun twoQuickTapsCannotSpendTheSameGoldTwice() = runBlocking {
+        val reward = game.observe().first().rewards.first { it.cost == 20 }
+        repeat(15) { tasks.complete(tasks.addTask("T$it")) } // 30 or : assez pour un seul achat
+        val results = (1..2).map { async(Dispatchers.Default) { game.buy(reward) } }.awaitAll()
+        assertEquals(1, results.count { it })
+        assertEquals(10, game.observe().first().gold)
     }
 
     @Test

@@ -140,6 +140,32 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
                 timeLabel = tr("Le dimanche à", "On Sunday at"),
             )
 
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("Cacher sur l'écran verrouillé", "Hide on the lock screen"),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = settings.hideOnLockScreen,
+                            onCheckedChange = { vm.update(settings.copy(hideOnLockScreen = it)) },
+                            modifier = Modifier.semantics { contentDescription = tr("Cacher les rappels sur l'écran verrouillé", "Hide reminders on the lock screen") },
+                        )
+                    }
+                    Text(
+                        tr(
+                            "Tes tâches et habitudes n'apparaissent qu'une fois le téléphone déverrouillé : personne ne les lit par-dessus ton épaule.",
+                            "Your tasks and habits only show once the phone is unlocked: nobody reads them over your shoulder.",
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+
             if (settings.anyOn && !canPost) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                     Column(Modifier.padding(16.dp)) {

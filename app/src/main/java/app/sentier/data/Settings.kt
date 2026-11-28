@@ -70,6 +70,8 @@ data class ReminderSettings(
     /** Bilan de la semaine, le dimanche à [weeklyMinute]. Actif par défaut. */
     val weeklyOn: Boolean = true,
     val weeklyMinute: Int = DEFAULT_WEEKLY,
+    /** Cacher les rappels sur l'écran verrouillé (protégé par un code) : actif par défaut. */
+    val hideOnLockScreen: Boolean = true,
 ) {
     val anyOn: Boolean get() = morningOn || eveningOn || weeklyOn
 
@@ -94,6 +96,7 @@ class Settings(private val context: Context) {
         val eveningOn = booleanPreferencesKey("reminder_evening_on")
         val eveningMinute = intPreferencesKey("reminder_evening_minute")
         val weeklyOn = booleanPreferencesKey("reminder_weekly_on")
+        val hideOnLockScreen = booleanPreferencesKey("reminder_hide_lock_screen")
         val weeklyMinute = intPreferencesKey("reminder_weekly_minute")
         val journeySeen = intPreferencesKey("journey_seen_stops")
         val journeyCurrent = stringPreferencesKey("journey_current")
@@ -203,6 +206,7 @@ class Settings(private val context: Context) {
             p[Keys.eveningMinute]?.let { put("reminder_evening_minute", it) }
             p[Keys.weeklyOn]?.let { put("reminder_weekly_on", it) }
             p[Keys.weeklyMinute]?.let { put("reminder_weekly_minute", it) }
+            p[Keys.hideOnLockScreen]?.let { put("reminder_hide_lock_screen", it) }
             p[Keys.journeySeen]?.let { put("journey_seen_stops", it) }
             p[Keys.journeyCurrent]?.let { put("journey_current", it) }
             p[Keys.journeyStartSteps]?.let { put("journey_start_steps", it) }
@@ -229,6 +233,7 @@ class Settings(private val context: Context) {
         int("reminder_evening_minute", 0 until 24 * 60)?.let { p[Keys.eveningMinute] = it }
         bool("reminder_weekly_on")?.let { p[Keys.weeklyOn] = it }
         int("reminder_weekly_minute", 0 until 24 * 60)?.let { p[Keys.weeklyMinute] = it }
+        bool("reminder_hide_lock_screen")?.let { p[Keys.hideOnLockScreen] = it }
         int("journey_seen_stops", 0..1000)?.let { p[Keys.journeySeen] = it }
         o.optString("journey_current").takeIf { Journeys.byId(it) != null }?.let { p[Keys.journeyCurrent] = it }
         if (o.has("journey_start_steps")) o.optLong("journey_start_steps", -1).takeIf { it >= 0 }?.let { p[Keys.journeyStartSteps] = it }
@@ -292,6 +297,7 @@ class Settings(private val context: Context) {
             eveningMinute = p[Keys.eveningMinute] ?: ReminderSettings.DEFAULT_EVENING,
             weeklyOn = p[Keys.weeklyOn] ?: true,
             weeklyMinute = p[Keys.weeklyMinute] ?: ReminderSettings.DEFAULT_WEEKLY,
+            hideOnLockScreen = p[Keys.hideOnLockScreen] ?: true,
         )
     }
 
@@ -304,6 +310,7 @@ class Settings(private val context: Context) {
         it[Keys.eveningMinute] = r.eveningMinute.coerceIn(0, 24 * 60 - 1)
         it[Keys.weeklyOn] = r.weeklyOn
         it[Keys.weeklyMinute] = r.weeklyMinute.coerceIn(0, 24 * 60 - 1)
+        it[Keys.hideOnLockScreen] = r.hideOnLockScreen
     }
 
     val steps: Flow<StepSettings> = context.dataStore.data.map { p ->

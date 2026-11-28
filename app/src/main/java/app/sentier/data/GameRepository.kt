@@ -18,6 +18,8 @@ import app.sentier.domain.Treasure
 import app.sentier.domain.Treasures
 import app.sentier.domain.Streaks
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
@@ -43,6 +45,9 @@ class GameRepository(
     private val clock: () -> LocalDate = { LocalDate.now() },
 ) {
     fun today(): LocalDate = clock()
+
+    /** Un seul achat à la fois. */
+    private val purchase = Mutex()
 
     fun observe(): Flow<GameState> {
         val today = clock().toEpochDay()
@@ -134,18 +139,19 @@ class GameRepository(
     }
 
     /** Prend une récompense si l'or suffit. Renvoie false sinon. */
-    suspend fun buy(reward: Reward): Boolean {
-        if (dao.gold() < reward.cost) return false
+    suspend fun buy(reward: Reward): Boolean = purchase.withLock {
+        // Le verrou empêche deux appuis rapides de dépenser deux fois le même or.
+        if (dao.gold() < reward.cost) return@withLock false
         dao.insertEvent(GameEvent(kind = GameEvent.PURCHASE, refId = reward.id, day = today().toEpochDay(), xp = 0, gold = -reward.cost))
-        return true
+        true
     }
 
     /** Achète un gel de série si l'or suffit et que la réserve n'est pas pleine. */
-    suspend fun buyFreeze(): Boolean {
+    suspend fun buyFreeze(): Boolean = purchase.withLock {
         val state = observe().first()
-        if (state.streak.freezes >= Streaks.MAX_FREEZES || dao.gold() < Streaks.FREEZE_COST) return false
+        if (state.streak.freezes >= Streaks.MAX_FREEZES || dao.gold() < Streaks.FREEZE_COST) return@withLock false
         dao.insertEvent(GameEvent(kind = GameEvent.FREEZE, refId = 0, day = today().toEpochDay(), xp = 0, gold = -Streaks.FREEZE_COST))
-        return true
+        true
     }
 
     suspend fun addReward(name: String, cost: Int): Long =
