@@ -21,7 +21,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import app.sentier.data.AutoBackup
 import app.sentier.data.ThemeMode
 import app.sentier.notify.HabitReminders
@@ -31,9 +33,11 @@ import app.sentier.ui.SentierRoot
 import app.sentier.ui.onboarding.OnboardingScreen
 import app.sentier.ui.onboarding.OnboardingViewModel
 import app.sentier.ui.theme.SentierTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
     // Dans la langue choisie, même si le téléphone est réglé dans une autre langue.
@@ -41,6 +45,29 @@ class MainActivity : ComponentActivity() {
 
     /** Écran demandé par la notification touchée (le bilan du dimanche). */
     private var openRequest by mutableStateOf<String?>(null)
+
+    /** Jour affiché par les écrans. */
+    private var shownDay: LocalDate = LocalDate.now()
+
+    /**
+     * Après minuit (appli restée ouverte, ou reprise le lendemain), tous les écrans repartent
+     * sur la nouvelle date : leurs données sont recalculées, l'écran ouvert reste le même.
+     */
+    private fun watchForNewDay() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    if (LocalDate.now() != shownDay) {
+                        shownDay = LocalDate.now()
+                        viewModelStore.clear()
+                        recreate()
+                        break
+                    }
+                    delay(30_000)
+                }
+            }
+        }
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -62,6 +89,7 @@ class MainActivity : ComponentActivity() {
             runCatching { HabitReminders.ensureScheduled(application as SentierApplication) }
             runCatching { AutoBackup.ensureScheduled(application as SentierApplication) }
         }
+        watchForNewDay()
         setContent {
             val mode by settings.themeMode.collectAsStateWithLifecycle(initialTheme)
             val dark = when (mode) {

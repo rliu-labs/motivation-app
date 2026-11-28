@@ -71,6 +71,28 @@ class ReminderNotificationsTest {
     }
 
     @Test
+    fun remindersStayHiddenOnTheLockScreenByDefault() = runBlocking {
+        tasks.addTask("Appeler le dentiste", dueDay = today)
+        val message = Reminders.build(tasks, habits, game, ReminderKind.EVENING)!!
+        Notifier.showEvening(context, message)
+        val shown = shadowOf(manager).allNotifications
+        assertTrue(shown.isNotEmpty())
+        for (n in shown) {
+            assertEquals(android.app.Notification.VISIBILITY_SECRET, n.visibility)
+            val public = n.publicVersion
+            assertNotNull(public)
+            val publicText = "${public!!.extras.getCharSequence("android.title")} ${public.extras.getCharSequence("android.text")}"
+            assertTrue(publicText, "dentiste" !in publicText)
+        }
+    }
+
+    @Test
+    fun lockScreenVisibilityFollowsTheSetting() {
+        assertEquals(android.app.Notification.VISIBILITY_SECRET, Notifier.lockScreenVisibility(hide = true))
+        assertEquals(android.app.Notification.VISIBILITY_PRIVATE, Notifier.lockScreenVisibility(hide = false))
+    }
+
+    @Test
     fun nothingLeftMeansNoEveningReminder() = runBlocking {
         val id = tasks.addTask("Seule tâche", dueDay = today)
         tasks.complete(id)

@@ -17,7 +17,9 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.runBlocking
 import app.sentier.MainActivity
+import app.sentier.SentierApplication
 import app.sentier.R
 
 /** Affiche les notifications de Sentier. */
@@ -156,6 +158,30 @@ object Notifier {
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(lockScreenVisibility(hideOnLockScreen(context)))
+            .setPublicVersion(publicVersion(context, channel))
+
+    /**
+     * Sur l'écran verrouillé (protégé par un code) : rien du tout si le réglage est actif,
+     * sinon un message neutre quand Android masque le contenu sensible. Les titres des tâches
+     * et des habitudes n'apparaissent qu'une fois le téléphone déverrouillé.
+     */
+    fun lockScreenVisibility(hide: Boolean): Int =
+        if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE
+
+    private fun hideOnLockScreen(context: Context): Boolean {
+        val settings = (context.applicationContext as? SentierApplication)?.settings ?: return true
+        return runCatching { runBlocking { settings.currentReminders().hideOnLockScreen } }.getOrDefault(true)
+    }
+
+    /** Version sans détail, montrée à la place de la notification quand le contenu doit rester caché. */
+    private fun publicVersion(context: Context, channel: String): android.app.Notification =
+        NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFF2E7D5B.toInt())
+            .setContentTitle("Sentier")
+            .setContentText(tr("Un rappel t'attend. Déverrouille ton téléphone pour le voir.", "A reminder is waiting. Unlock your phone to see it."))
+            .build()
 
     private fun inbox(message: ReminderMessage): NotificationCompat.InboxStyle {
         val style = NotificationCompat.InboxStyle().setSummaryText(message.text)

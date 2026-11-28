@@ -6,7 +6,7 @@ plugins {
 }
 
 // Version affichée (à augmenter à chaque étape, voir CHANGELOG.md).
-val appVersion = "0.21.0"
+val appVersion = "0.22.0"
 
 // Numéro de build fourni par GitHub Actions (1 en local). Il sert de versionCode,
 // qui doit toujours augmenter pour qu'Android accepte la mise à jour.
@@ -19,7 +19,7 @@ val keystorePassword: String? = System.getenv("SENTIER_KEYSTORE_PASSWORD")
 
 android {
     namespace = "app.sentier"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.sentier"
@@ -58,14 +58,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

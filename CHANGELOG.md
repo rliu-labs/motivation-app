@@ -3,6 +3,26 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.22.0] - 2026-11-28
+
+Corrections de l'audit de sécurité.
+
+### Ajouté
+- Rappels cachés sur l'écran verrouillé : les tâches et habitudes n'apparaissent qu'une fois le téléphone
+  déverrouillé (réglage dans Rappels, actif par défaut).
+- README : avertissement sur les sauvegardes, qui ne sont pas chiffrées (à ne pas mettre dans le cloud),
+  et liste des bibliothèques utilisées avec leur version et leur licence.
+
+### Corrigé
+- Deux appuis très rapides dans la boutique ne peuvent plus dépenser deux fois le même or.
+- Après minuit, les écrans passent au nouveau jour, même si l'appli est restée ouverte.
+
+### Modifié
+- Bibliothèques mises à jour (Kotlin 2.4, Compose, Room, WorkManager, Health Connect en version stable, Glance…).
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour ; la base de données ne change pas.
+
 ## [0.21.0] - 2026-11-28
 
 Deux nouveaux voyages à thème, en France.
