@@ -297,6 +297,34 @@ object JourneyScenes {
         Scene(Landmark.WARRIORS, 0xFFFFCCBC, 0xFFFFF3E0, 0xFFA1887F, 0xFF8D6E63, label = tr("l'armée de terre cuite", "the Terracotta Army")),
     )
 
+    private val vins = listOf(
+        Scene(Landmark.WINE_CELLAR, 0xFF90CAF9, 0xFFE3F2FD, 0xFF8BAA5C, 0xFFE8DCC0, label = tr("les caves de craie d'Épernay", "the chalk cellars of Épernay")),
+        Scene(Landmark.VINEYARD, 0xFFFFCC80, 0xFFFFF3E0, 0xFF7CB342, 0xFF8D7B68, label = tr("les vignes de Hautvillers", "the vineyards of Hautvillers")),
+        Scene(Landmark.HALF_TIMBERED, 0xFF81D4FA, 0xFFE1F5FE, 0xFF7CB342, 0xFFE57373, label = tr("les maisons à colombages de Riquewihr", "the half-timbered houses of Riquewihr")),
+        Scene(Landmark.WINE_CELLAR, 0xFFB3E5FC, 0xFFF1F8E9, 0xFF6A994E, 0xFFD7C4A0, label = tr("le château du Clos de Vougeot dans ses vignes", "the Clos de Vougeot château among its vines")),
+        Scene(Landmark.GLAZED_ROOF, 0xFF90CAF9, 0xFFFFF8E1, 0xFFBDB09A, 0xFFE0D6C2, label = tr("les toits vernissés des Hospices de Beaune", "the glazed roofs of the Hospices de Beaune")),
+        Scene(Landmark.CASTLE, 0xFFFFB74D, 0xFFFFF3E0, 0xFFB08D57, 0xFFC9A77C, label = tr("les ruines du château des papes", "the ruins of the popes' castle")),
+        Scene(Landmark.ARCH_BRIDGE, 0xFF81D4FA, 0xFFE1F5FE, 0xFF5D8AA8, 0xFFC9A77C, label = tr("le pont de pierre de Limoux sur l'Aude", "the stone bridge of Limoux over the Aude")),
+        Scene(Landmark.HILL_CHURCH, 0xFFFFCC80, 0xFFFFF3E0, 0xFF7CB342, 0xFFD7C4A0, label = tr("le clocher de Saint-Émilion au-dessus des vignes", "the bell tower of Saint-Émilion above the vines")),
+        Scene(Landmark.CURVES, 0xFF90CAF9, 0xFFE3F2FD, 0xFF5D8AA8, 0xFFC9A44C, label = tr("la Cité du Vin au bord de la Garonne", "the Cité du Vin on the Garonne")),
+        Scene(Landmark.WAREHOUSE, 0xFFB0BEC5, 0xFFECEFF1, 0xFF5D8AA8, 0xFF6D6258, label = tr("les chais de Cognac au bord de la Charente", "the Cognac storehouses on the Charente")),
+    )
+
+    private val loire = listOf(
+        Scene(Landmark.CATHEDRAL, 0xFF90CAF9, 0xFFE3F2FD, 0xFF8D9F7A, 0xFFD7CCB7, label = tr("la cathédrale Sainte-Croix d'Orléans", "Sainte-Croix cathedral in Orléans")),
+        Scene(Landmark.CHATEAU, 0xFF81D4FA, 0xFFE1F5FE, 0xFF7CB342, 0xFFEDE7DC, label = tr("les toits et cheminées de Chambord", "the roofs and chimneys of Chambord")),
+        Scene(Landmark.PALACE, 0xFFB3E5FC, 0xFFF1F8E9, 0xFF7CB342, 0xFFF5F5F0, label = tr("le château blanc de Cheverny", "the white château of Cheverny")),
+        Scene(Landmark.CASTLE, 0xFFFFCC80, 0xFFFFF3E0, 0xFF9E9E9E, 0xFFD7C4A0, label = tr("le château royal de Blois", "the royal château of Blois")),
+        Scene(Landmark.GARDENS, 0xFFA5D6A7, 0xFFF1F8E9, 0xFF7CB342, 0xFFD7CCB7, label = tr("les jardins du festival de Chaumont", "the festival gardens of Chaumont")),
+        Scene(Landmark.CASTLE, 0xFF81D4FA, 0xFFE1F5FE, 0xFF5D8AA8, 0xFFE0D6C2, label = tr("le château d'Amboise au-dessus de la Loire", "Amboise château above the Loire")),
+        Scene(Landmark.PALACE, 0xFFFFCC80, 0xFFFFF3E0, 0xFF7CB342, 0xFFC97B63, label = tr("le manoir de brique rose du Clos Lucé", "the pink brick manor of Clos Lucé")),
+        Scene(Landmark.CASTLE_BRIDGE, 0xFF90CAF9, 0xFFE3F2FD, 0xFF4A8CA8, 0xFFEDE7DC, label = tr("la galerie de Chenonceau sur le Cher", "Chenonceau's gallery over the Cher")),
+        Scene(Landmark.GARDENS, 0xFF81D4FA, 0xFFE1F5FE, 0xFF8BC34A, 0xFFE0D6C2, label = tr("le potager à la française de Villandry", "the formal kitchen garden of Villandry")),
+        Scene(Landmark.CASTLE_BRIDGE, 0xFFB3E5FC, 0xFFE8F5E9, 0xFF4A8C7A, 0xFFF0E8D8, label = tr("Azay-le-Rideau et son miroir d'eau", "Azay-le-Rideau and its water mirror")),
+        Scene(Landmark.CLOISTER, 0xFF90CAF9, 0xFFE3F2FD, 0xFF7CB342, 0xFFE8DCC0, label = tr("le cloître de l'abbaye de Fontevraud", "the cloister of Fontevraud Abbey")),
+        Scene(Landmark.FAIRY_CASTLE, 0xFFFFAB91, 0xFFFFE0B2, 0xFF5D8AA8, 0xFFF5F5F0, label = tr("le château blanc de Saumur", "the white château of Saumur")),
+    )
+
     private val byId: Map<String, List<Scene>> = mapOf(
         WorldTour.journey.id to StopScenes,
         "france" to france,
@@ -321,6 +349,8 @@ object JourneyScenes {
         "compostelle" to compostelle,
         "capitales" to capitales,
         "soie" to soie,
+        "vins" to vins,
+        "loire" to loire,
     )
 
     fun of(journeyId: String): List<Scene> = byId[journeyId] ?: StopScenes
@@ -1458,6 +1488,99 @@ internal fun Units.europeLandmark(kind: Landmark, ink: Color, light: Color) {
                     circle(x, y - 8.2f * k, 1.2f * k, ink)
                     circle(x + 0.6f * k, y - 9.4f * k, 0.5f * k, ink)
                 }
+            }
+        }
+        Landmark.WINE_CELLAR -> {
+            for (r in 0..3) poly(Color(0xFF558B2F).copy(alpha = 0.7f), -50f to 30f + r * 4f, 150f to 28f + r * 4f, 150f to 29.4f + r * 4f, -50f to 31.4f + r * 4f)
+            rect(30f, 22f, 40f, 16f, ink)
+            poly(Color(0xFF6D4C41), 27f to 22f, 50f to 12f, 73f to 22f)
+            for (i in 0..3) rect(35f + i * 9f, 26f, 3f, 4f, Shade)
+            poly(Color(0xFFBCAAA4), -50f to 38f, 150f to 38f, 150f to g, -50f to g)
+            archOpening(50f, 40f, 16f, g, Color(0xFF3E2723))
+            for (i in 0..2) {
+                val y = 47.5f - i * 2.4f
+                for (j in 0..(2 - i)) {
+                    val x = 46f + i * 1.6f + j * 3.2f
+                    circle(x, y, 1.2f, Color(0xFF6D4C41))
+                    circle(x, y, 0.5f, Color(0xFF3E2723))
+                }
+            }
+            for ((x, c) in listOf(30f to Color(0xFF1B5E20), 68f to Color(0xFF1B5E20))) {
+                rect(x - 0.8f, 40f, 1.6f, 6f, c)
+                rect(x - 0.4f, 37.5f, 0.8f, 2.5f, c)
+                rect(x - 0.6f, 37f, 1.2f, 0.6f, Gold)
+            }
+        }
+        Landmark.GLAZED_ROOF -> {
+            rect(10f, 34f, 80f, 16f, ink)
+            val tiles = listOf(Color(0xFFC62828), Color(0xFFF9A825), Color(0xFF2E7D32), Color(0xFF3E2723))
+            poly(tiles[3], 6f to 34f, 94f to 34f, 84f to 16f, 16f to 16f)
+            for (r in 0..5) {
+                val y = 17.5f + r * 3f
+                val inset = 16f - (y - 16f) * 10f / 18f
+                var k = r % 2
+                var x = inset + 1f
+                while (x < 100f - inset - 2f) {
+                    val c = tiles[k % 3]
+                    tri(x, y, x + 1.6f, y + 1.4f, x, y + 2.8f, c)
+                    tri(x + 3.2f, y, x + 1.6f, y + 1.4f, x + 3.2f, y + 2.8f, c)
+                    x += 3.4f
+                    k++
+                }
+            }
+            for (x in listOf(26f, 50f, 74f)) {
+                poly(tiles[0], x - 5f to 24f, x + 5f to 24f, x + 3f to 14f, x - 3f to 14f)
+                tri(x - 3.5f, 14f, x, 7f, x + 3.5f, 14f, tiles[3])
+                rect(x - 1.5f, 17f, 3f, 4f, light.copy(alpha = 0.6f))
+            }
+            for (i in 0..6) archOpening(16f + i * 11.3f, 39f, 6f, 47f, Shade)
+            rect(10f, 47f, 80f, 3f, Shade)
+        }
+        Landmark.CASTLE_BRIDGE -> {
+            val river = Color(0xFF4A8CA8)
+            water(40f, river)
+            rect(-50f, 40f, 200f, 0.6f, Color.White.copy(alpha = 0.35f))
+            rect(4f, 18f, 22f, 22f, ink)
+            tri(2f, 18f, 15f, 6f, 28f, 18f, Color(0xFF546E7A))
+            for (x in listOf(2f, 24f)) {
+                rect(x, 14f, 6f, 26f, ink)
+                tri(x - 1f, 14f, x + 3f, 5f, x + 7f, 14f, Color(0xFF546E7A))
+            }
+            rect(26f, 24f, 74f, 10f, ink)
+            poly(Color(0xFF546E7A), 26f to 24f, 100f to 24f, 98f to 19f, 28f to 19f)
+            for (i in 0..8) rect(29f + i * 8f, 26f, 2.4f, 4f, light.copy(alpha = 0.55f))
+            rect(26f, 34f, 74f, 2f, ink)
+            for (i in 0..5) {
+                val cx = 32f + i * 12.5f
+                rect(cx + 4.5f, 36f, 3.5f, 4f, ink)
+                archOpening(cx, 36f, 9f, 40f, river)
+            }
+            rect(4f, 40f, 96f, 8f, ink.copy(alpha = 0.25f))
+            for (i in 0..5) rect(10f + i * 15f, 42f + (i % 2), 6f, 0.5f, Color.White.copy(alpha = 0.35f))
+        }
+        Landmark.GARDENS -> {
+            rect(26f, 14f, 48f, 14f, ink)
+            poly(Color(0xFF546E7A), 24f to 14f, 76f to 14f, 70f to 8f, 30f to 8f)
+            for (x in listOf(20f, 74f)) {
+                rect(x, 10f, 6f, 18f, ink)
+                tri(x - 1f, 10f, x + 3f, 3f, x + 7f, 10f, Color(0xFF546E7A))
+            }
+            for (i in 0..5) rect(30f + i * 7f, 18f, 2f, 3.5f, Shade)
+            rect(-50f, 28f, 200f, 22f, Color(0xFF9CCC65))
+            val box = Color(0xFF2E7D32)
+            val flowers = listOf(Color(0xFFE57373), Color(0xFFFFD54F), Color(0xFFBA68C8), Color(0xFFFF8A65))
+            for (r in 0..2) for (c in -2..6) {
+                val x = c * 16f + (if (r % 2 == 1) 8f else 0f)
+                val y = 31f + r * 6.5f
+                val w = 12f + r * 1.5f
+                rect(x, y, w, 4.5f, box)
+                rect(x + 1f, y + 1f, w - 2f, 2.5f, Color(0xFF8BC34A))
+                poly(box, x + w / 2 to y + 0.6f, x + w - 1f to y + 2.25f, x + w / 2 to y + 3.9f, x + 1f to y + 2.25f)
+                circle(x + w / 2, y + 2.25f, 0.9f, flowers[(r + c + 8) % 4])
+            }
+            for (x in listOf(8f, 92f)) {
+                rect(x - 0.4f, 24f, 0.8f, 4f, Color(0xFF5D4037))
+                circle(x, 22f, 3f, box)
             }
         }
         else -> Unit

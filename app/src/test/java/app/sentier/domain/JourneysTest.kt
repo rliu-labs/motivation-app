@@ -45,7 +45,7 @@ class JourneysTest {
         assertEquals(
             listOf("italie", "espagne", "portugal", "royaume-uni", "allemagne", "pays-bas", "belgique", "suisse", "autriche", "grece",
                 "irlande", "norvege", "suede", "danemark", "pologne", "tchequie", "hongrie", "croatie",
-                "compostelle", "capitales", "soie"),
+                "compostelle", "capitales", "soie", "vins", "loire"),
             europe,
         )
         assertFalse("italie" in Journeys.available(setOf("monde", "france", "italie")).map { it.id })

@@ -6,6 +6,7 @@ import app.sentier.domain.EuropeTours
 import app.sentier.domain.EuropeTours2
 import app.sentier.domain.EuropeTours3
 import app.sentier.domain.ThemeTours
+import app.sentier.domain.ThemeTours2
 import app.sentier.domain.TourDeFrance
 import app.sentier.domain.WorldTour
 import kotlinx.coroutines.flow.first
@@ -104,7 +105,7 @@ class JourneyRepositoryTest {
         journey.sync()
         state = journey.observe().first()
         assertTrue(state.progress.done)
-        assertEquals((EuropeTours.all + EuropeTours2.all + EuropeTours3.all + ThemeTours.all).map { it.id }, state.next.map { it.id })
+        assertEquals((EuropeTours.all + EuropeTours2.all + EuropeTours3.all + ThemeTours.all + ThemeTours2.all).map { it.id }, state.next.map { it.id })
         assertEquals((25 + TourDeFrance.stops.size - 1) * 15, game.observe().first().totalXp)
         assertTrue(journey.start("portugal"))
         state = journey.observe().first()

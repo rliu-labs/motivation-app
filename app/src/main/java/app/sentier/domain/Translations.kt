@@ -25,7 +25,7 @@ data class JourneyEn(val title: String, val tagline: String, val stops: List<Sto
  */
 object JourneysEn {
     val all: Map<String, JourneyEn> by lazy {
-        mapOf("monde" to WorldTourEn.journey, "france" to TourDeFranceEn.journey) + EuropeToursEn.all + EuropeTours2En.all + EuropeTours3En.all + ThemeToursEn.all
+        mapOf("monde" to WorldTourEn.journey, "france" to TourDeFranceEn.journey) + EuropeToursEn.all + EuropeTours2En.all + EuropeTours3En.all + ThemeToursEn.all + ThemeTours2En.all
     }
 }
 
