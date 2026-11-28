@@ -265,11 +265,11 @@ for this release.
 | Library | Version | Used for | License |
 |---|---|---|---|
 | [Kotlin standard library](https://kotlinlang.org/) | 2.4.21 | Programming language | Apache 2.0 |
-| [AndroidX Core](https://developer.android.com/jetpack/androidx/releases/core) (`core-ktx`) | 1.19.1 | Basic Android helpers, notifications | Apache 2.0 |
+| [AndroidX Core](https://developer.android.com/jetpack/androidx/releases/core) (`core-ktx`) | 1.17.0 | Basic Android helpers, notifications | Apache 2.0 |
 | [AndroidX Activity](https://developer.android.com/jetpack/androidx/releases/activity) (`activity-compose`) | 1.13.0 | App window, permission requests, file picker | Apache 2.0 |
 | [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle) (`lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`) | 2.10.0 | Screen state | Apache 2.0 |
-| [AndroidX Navigation](https://developer.android.com/jetpack/androidx/releases/navigation) (`navigation-compose`) | 2.10.2 | Moving between screens | Apache 2.0 |
-| [Jetpack Compose](https://developer.android.com/jetpack/androidx/releases/compose) (BOM, with `ui`, `material3`, `material-icons-extended`) | BOM 2026.11.01 | User interface and icons | Apache 2.0 |
+| [AndroidX Navigation](https://developer.android.com/jetpack/androidx/releases/navigation) (`navigation-compose`) | 2.9.5 | Moving between screens | Apache 2.0 |
+| [Jetpack Compose](https://developer.android.com/jetpack/androidx/releases/compose) (BOM, with `ui`, `material3`, `material-icons-extended`) | BOM 2025.12.00 | User interface and icons | Apache 2.0 |
 | [Room](https://developer.android.com/jetpack/androidx/releases/room) (`room-runtime`, `room-ktx`) | 2.8.5 | Local database (SQLite) | Apache 2.0 |
 | [DataStore](https://developer.android.com/jetpack/androidx/releases/datastore) (`datastore-preferences`) | 1.3.0 | Settings | Apache 2.0 |
 | [WorkManager](https://developer.android.com/jetpack/androidx/releases/work) (`work-runtime-ktx`) | 2.12.0 | Reminders, step sampling and automatic backup in the background | Apache 2.0 |
@@ -287,6 +287,9 @@ for this release.
 | JUnit | 4.13.2 | EPL 1.0 |
 | Robolectric | 4.18.1 | MIT |
 | AndroidX Test (`core`, `ext:junit`) | 1.6.1 / 1.2.1 | Apache 2.0 |
+
+The newest Compose, Core, Lifecycle and Navigation releases (late 2026) require Android Gradle Plugin 9.1 and
+compileSdk 37; Sentier will move to them with that toolchain upgrade.
 
 Dependabot proposes library updates every month, and GitHub's security alerts flag any library with a known vulnerability.
 
