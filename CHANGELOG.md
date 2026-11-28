@@ -3,6 +3,21 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.21.0] - 2026-11-28
+
+Deux nouveaux voyages à thème, en France.
+
+### Ajouté
+- Route des vins : Épernay, Hautvillers, Riquewihr, le Clos de Vougeot, Beaune, Châteauneuf-du-Pape, Limoux,
+  Saint-Émilion, Bordeaux et Cognac (10 escales, 150 km).
+- Châteaux de la Loire : Orléans, Chambord, Cheverny, Blois, Chaumont-sur-Loire, Amboise, le Clos Lucé, Chenonceau,
+  Villandry, Azay-le-Rideau, Fontevraud et Saumur (12 escales, 104 km).
+- 4 nouvelles illustrations : cave à vin, toits vernissés de Bourgogne, château sur l'eau, jardins à la française.
+- Tout est traduit en anglais.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour ; la base de données ne change pas.
+
 ## [0.20.0] - 2026-11-28
 
 Les premiers voyages à thème.

@@ -102,12 +102,13 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 - After France, pick the next country yourself among 18: Italy, Spain, Portugal, the United Kingdom, Germany,
   the Netherlands, Belgium, Switzerland, Austria, Greece, Ireland, Norway, Sweden, Denmark, Poland, the Czech Republic,
   Hungary or Croatia (9 to 10 stops each, 70 to 130 km). Steps walked after finishing a journey already count for the next one.
-- Or pick a **themed journey**: the Way of St James from Le Puy-en-Velay to Cape Finisterre, the capitals of Europe
-  from Paris to Lisbon, or the Silk Road from Venice to Xi'an, with its own map of Asia (10 to 12 stops, 130 to 160 km).
+- Or pick one of five **themed journeys**, in their own section of "My journeys": the Way of St James from Le Puy-en-Velay to Cape Finisterre, the capitals of Europe
+  from Paris to Lisbon, the Silk Road from Venice to Xi'an with its own map of Asia, the Wine Route from Champagne
+  to Cognac, or the Loire Valley châteaux from Orléans to Saumur (10 to 12 stops, 100 to 160 km).
 - A **travel passport**: a dated stamp in the country's ink for every stop reached, across all journeys, one page per journey.
 - "My journeys" lists every journey: finished ones can be opened again with their stops and souvenirs.
-- A dotted map drawn by the app shows the legs travelled and where you are, the whole world or a detailed map of the country:
-  no map service, works offline.
+- A dotted map drawn by the app shows the legs travelled and where you are, the whole world, a detailed map of the country
+  or of the themed route's region: no map service, works offline.
 
 **Reminders**
 - A morning notification with the plan for the day.
@@ -191,6 +192,7 @@ To update, install the new APK the same way: it replaces the previous version an
 | 18. Northern and Eastern Europe | Ireland, Norway, Sweden, Denmark, Poland, Czech Republic, Hungary and Croatia | ✅ v0.18 |
 | 19. Journeys in English | Every journey stop, souvenir and illustration in English | ✅ v0.19 |
 | 20. Themed journeys | Way of St James, capitals of Europe, Silk Road | ✅ v0.20 |
+| 21. Wine and châteaux | Wine Route, Loire Valley châteaux | ✅ v0.21 |
 
 Release notes are in the [changelog](CHANGELOG.md).
 
@@ -214,7 +216,7 @@ Release notes are in the [changelog](CHANGELOG.md).
 ```
 app/src/main/java/app/sentier/
 ├── data/      Room entities, DAOs, repositories (tasks, habits and notes, game, challenges, journey, stats, weekly review, backup, automatic backup), settings
-├── domain/    Pure business rules: recurrence (RRULE), habit strength, game (levels, streaks, freezes, badges), challenges, treasures, journeys (world tour, Tour de France, European countries, land masks), adaptive goal, weekly review
+├── domain/    Pure business rules: recurrence (RRULE), habit strength, game (levels, streaks, freezes, badges), challenges, treasures, journeys (world tour, Tour de France, European countries, themed journeys, land masks), adaptive goal, weekly review
 ├── notify/    Reminders: content, scheduling (daily, per habit and weekly), notifications and the Done button
 ├── steps/     Step sources: Health Connect, sensor, background sampling
 ├── widget/    Home screen widgets (Glance)
