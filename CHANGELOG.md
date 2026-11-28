@@ -3,6 +3,26 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.20.0] - 2026-11-28
+
+Les premiers voyages à thème.
+
+### Ajouté
+- Chemin de Compostelle : du Puy-en-Velay au cap Finisterre, par Conques, Moissac, Saint-Jean-Pied-de-Port, Roncevaux,
+  Pampelune, Puente la Reina, Burgos, León, O Cebreiro et Saint-Jacques-de-Compostelle (12 escales, 128 km).
+- Capitales d'Europe : Paris, Londres, Bruxelles, Luxembourg, Berlin, Vienne, Bratislava, Budapest, Ljubljana,
+  la Cité du Vatican, Madrid et Lisbonne (12 escales, 160 km).
+- Route de la soie : Venise, Murano, Istanbul, le caravansérail de Sultanhanı, Tabriz, Boukhara, Samarcande, Kachgar,
+  Dunhuang, Jiayuguan et Xi'an (11 escales, 156 km), avec sa propre carte de l'Asie en pointillés.
+- 12 nouvelles illustrations : cloître, pont roman, maisons rondes de Galice, pyramide du Louvre, Tower Bridge,
+  tour de télévision de Berlin, grande roue du Prater, pont des Chaînes, caravansérail, bazar, caravane de chameaux,
+  armée de terre cuite.
+- Les voyages à thème ont leur propre rubrique dans « Mes voyages » et se choisissent, comme les pays, une fois le tour de France bouclé.
+- Tout est traduit en anglais.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour ; la base de données ne change pas.
+
 ## [0.19.0] - 2026-11-28
 
 Les voyages en anglais : l'appli est maintenant entièrement bilingue.

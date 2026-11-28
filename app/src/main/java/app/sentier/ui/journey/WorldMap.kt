@@ -32,6 +32,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import app.sentier.domain.EuropeMask
 import app.sentier.domain.Journey
+import app.sentier.domain.MapArea
 import app.sentier.domain.Stop
 import app.sentier.domain.TourProgress
 import app.sentier.domain.WorldMask
@@ -121,9 +122,28 @@ fun JourneyMap(progress: TourProgress, modifier: Modifier = Modifier) {
     )
 }
 
+/** Grille de terres émergées : la fine grille d'Europe, ou la grille du monde, plus grossière. */
+internal class LandGrid(
+    val step: Double,
+    val latTop: Double,
+    val latBottom: Double,
+    val lonLeft: Double,
+    val lonRight: Double,
+    val isLand: (Int, Int) -> Boolean,
+) {
+    fun covers(area: MapArea): Boolean =
+        area.latTop <= latTop && area.latBottom >= latBottom && area.lonLeft >= lonLeft && area.lonRight <= lonRight
+
+    companion object {
+        val europe = LandGrid(EuropeMask.STEP, EuropeMask.LAT_TOP, EuropeMask.LAT_BOTTOM, EuropeMask.LON_LEFT, EuropeMask.LON_RIGHT, EuropeMask::isLand)
+        val world = LandGrid(WorldMask.STEP, WorldMask.LAT_TOP, WorldMask.LAT_BOTTOM, -180.0, 180.0, WorldMask::isLand)
+    }
+}
+
 /**
  * Cadre d'une carte en projection équirectangulaire : le monde entier (qui se replie d'un bord à l'autre),
- * ou une région d'Europe, élargie pour garder des proportions agréables et corrigée de la latitude.
+ * ou une région (un pays d'Europe, ou une route plus longue comme celle de la soie), élargie pour garder
+ * des proportions agréables et corrigée de la latitude.
  */
 internal class MapFrame private constructor(
     val latTop: Double,
@@ -133,6 +153,7 @@ internal class MapFrame private constructor(
     val wraps: Boolean,
     /** Largeur sur hauteur. */
     val aspect: Float,
+    private val grid: LandGrid = LandGrid.world,
 ) {
     fun project(lat: Double, lon: Double, size: Size): Offset = Offset(
         ((lon - lonLeft) / (lonRight - lonLeft) * size.width).toFloat(),
@@ -149,18 +170,18 @@ internal class MapFrame private constructor(
                 if (WorldMask.isLand(col, row)) dots.addOval(Rect(Offset((col + 0.5f) * cell, (row + 0.5f) * cell), r))
             }
         } else {
-            val step = EuropeMask.STEP
+            val step = grid.step
             val cellH = (step / (latTop - latBottom) * size.height).toFloat()
             val cellW = (step / (lonRight - lonLeft) * size.width).toFloat()
             val r = minOf(cellW, cellH) * 0.36f
-            val col0 = Math.floor((lonLeft - EuropeMask.LON_LEFT) / step).toInt()
-            val col1 = Math.ceil((lonRight - EuropeMask.LON_LEFT) / step).toInt()
-            val row0 = Math.floor((EuropeMask.LAT_TOP - latTop) / step).toInt()
-            val row1 = Math.ceil((EuropeMask.LAT_TOP - latBottom) / step).toInt()
+            val col0 = Math.floor((lonLeft - grid.lonLeft) / step).toInt()
+            val col1 = Math.ceil((lonRight - grid.lonLeft) / step).toInt()
+            val row0 = Math.floor((grid.latTop - latTop) / step).toInt()
+            val row1 = Math.ceil((grid.latTop - latBottom) / step).toInt()
             for (row in row0..row1) for (col in col0..col1) {
-                if (EuropeMask.isLand(col, row)) {
-                    val lat = EuropeMask.LAT_TOP - (row + 0.5) * step
-                    val lon = EuropeMask.LON_LEFT + (col + 0.5) * step
+                if (grid.isLand(col, row)) {
+                    val lat = grid.latTop - (row + 0.5) * step
+                    val lon = grid.lonLeft + (col + 0.5) * step
                     dots.addOval(Rect(project(lat, lon, size), r))
                 }
             }
@@ -173,9 +194,17 @@ internal class MapFrame private constructor(
         private const val MAX_ASPECT = 1.9
 
         fun of(journey: Journey): MapFrame {
-            val area = journey.area?.takeIf { EuropeMask.covers(it) }
-                ?: return MapFrame(WorldMask.LAT_TOP, WorldMask.LAT_BOTTOM, -180.0, 180.0, wraps = true,
+            val area = journey.area
+            val grid = when {
+                area == null -> null
+                LandGrid.europe.covers(area) -> LandGrid.europe
+                LandGrid.world.covers(area) -> LandGrid.world
+                else -> null
+            }
+            if (area == null || grid == null) {
+                return MapFrame(WorldMask.LAT_TOP, WorldMask.LAT_BOTTOM, -180.0, 180.0, wraps = true,
                     aspect = WorldMask.COLS.toFloat() / WorldMask.ROWS)
+            }
             var latTop = area.latTop
             var latBottom = area.latBottom
             var lonLeft = area.lonLeft
@@ -200,10 +229,10 @@ internal class MapFrame private constructor(
                 hi > max -> lo - (hi - max) to max
                 else -> lo to hi
             }
-            val (l, r) = shift(lonLeft, lonRight, EuropeMask.LON_LEFT, EuropeMask.LON_RIGHT)
-            val (b, t) = shift(latBottom, latTop, EuropeMask.LAT_BOTTOM, EuropeMask.LAT_TOP)
+            val (l, r) = shift(lonLeft, lonRight, grid.lonLeft, grid.lonRight)
+            val (b, t) = shift(latBottom, latTop, grid.latBottom, grid.latTop)
             val aspect = ((r - l) * cos(Math.toRadians((t + b) / 2)) / (t - b)).toFloat()
-            return MapFrame(t, b, l, r, wraps = false, aspect = aspect)
+            return MapFrame(t, b, l, r, wraps = false, aspect = aspect, grid = grid)
         }
     }
 }

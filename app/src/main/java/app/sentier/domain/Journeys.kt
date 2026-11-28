@@ -59,11 +59,11 @@ data class ReachedStop(val journey: Journey, val index: Int, val stop: Stop) {
 
 /**
  * Tous les voyages, dans l'ordre où ils se débloquent : le tour du monde, puis le tour de France,
- * puis les pays d'Europe, à faire dans l'ordre qu'on veut.
+ * puis les pays d'Europe et les voyages à thème, à faire dans l'ordre qu'on veut.
  */
 object Journeys {
     /** Dans la langue de l'appli (voir [localized]). */
-    val all: List<Journey> = (listOf(WorldTour.journey, TourDeFrance.journey) + EuropeTours.all + EuropeTours2.all + EuropeTours3.all).map { it.localized() }
+    val all: List<Journey> = (listOf(WorldTour.journey, TourDeFrance.journey) + EuropeTours.all + EuropeTours2.all + EuropeTours3.all + ThemeTours.all).map { it.localized() }
 
     /** Le tour du monde, premier voyage, dans la langue de l'appli. */
     val first: Journey get() = all.first()

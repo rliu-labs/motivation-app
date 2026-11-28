@@ -67,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.sentier.data.JourneyState
 import app.sentier.domain.Journey
+import app.sentier.domain.JourneyKind
 import app.sentier.domain.Journeys
 import app.sentier.domain.Stop
 import app.sentier.domain.TourProgress
@@ -176,19 +177,23 @@ fun JourneyScreen(
                 modifier = if (reached) Modifier.clickable { opened = stop } else Modifier,
             )
         }
-        item { SectionHeader(tr("Mes voyages", "My journeys")) }
-        items(Journeys.all, key = { "journey-${it.id}" }) { j ->
-            JourneyRow(
-                j, state,
-                viewing = j.id == journey.id,
-                onOpen = {
-                    when {
-                        j.id == state.journey.id -> viewingId = null
-                        j.id in state.done -> viewingId = j.id
-                        state.next.any { it.id == j.id } -> choosing = true
-                    }
-                },
-            )
+        val (themes, countries) = Journeys.all.partition { it.kind == JourneyKind.THEME }
+        for ((header, list) in listOf(tr("Mes voyages", "My journeys") to countries, tr("Voyages à thème", "Themed journeys") to themes)) {
+            if (list.isEmpty()) continue
+            item(key = "header-$header") { SectionHeader(header) }
+            items(list, key = { "journey-${it.id}" }) { j ->
+                JourneyRow(
+                    j, state,
+                    viewing = j.id == journey.id,
+                    onOpen = {
+                        when {
+                            j.id == state.journey.id -> viewingId = null
+                            j.id in state.done -> viewingId = j.id
+                            state.next.any { it.id == j.id } -> choosing = true
+                        }
+                    },
+                )
+            }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }
@@ -312,7 +317,15 @@ private fun ChooseJourneyDialog(options: List<Journey>, onChoose: (Journey) -> U
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                options.forEach { j ->
+                options.forEachIndexed { i, j ->
+                    if (j.kind == JourneyKind.THEME && options.getOrNull(i - 1)?.kind != JourneyKind.THEME) {
+                        Text(
+                            tr("Voyages à thème", "Themed journeys"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        )
+                    }
                     ListItem(
                         headlineContent = { Text(j.title, fontWeight = FontWeight.SemiBold) },
                         supportingContent = { Text(tr("${j.tagline}\n${j.stops.size - 1} escales · ${formatKm(j.lengthKm)} km", "${j.tagline}\n${j.stops.size - 1} stops · ${formatKm(j.lengthKm)} km")) },
