@@ -122,7 +122,7 @@ class BackupRepository(
         const val FORMAT = "sentier-sauvegarde"
 
         /** Version du schéma de la base (voir AppDatabase). */
-        const val SCHEMA = 5
+        const val SCHEMA = 6
 
         /** Plus ancienne version encore lisible : les colonnes ajoutées depuis gardent leur valeur par défaut. */
         const val MIN_SCHEMA = 3

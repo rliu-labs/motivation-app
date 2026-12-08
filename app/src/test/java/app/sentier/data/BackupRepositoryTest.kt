@@ -175,6 +175,31 @@ class BackupRepositoryTest {
         assertTrue(target.habitDao().observeNotes(restored.id).first().isEmpty())
     }
 
+    @Test
+    fun newFieldsSurviveBackupAndOlderBackupsStillRestore() = runBlocking {
+        fill()
+        val water = source.habitDao().observeHabits().first().single()
+        source.habitDao().update(water.copy(weekdays = Weekdays.WEEKEND))
+        val task = source.taskDao().observeTasks(null).first().first()
+        source.taskDao().update(source.taskDao().getTask(task.id)!!.copy(reminderMinute = 8 * 60 + 15))
+        val text = BackupRepository(source, settings).export()
+
+        val repo = BackupRepository(target, settings)
+        repo.restore(repo.read(text))
+        assertEquals(Weekdays.WEEKEND, target.habitDao().observeHabits().first().single().weekdays)
+        assertEquals(listOf(8 * 60 + 15), target.taskDao().tasksWithReminder().map { it.reminderMinute })
+
+        // Sauvegarde du schéma 5 (sans ces colonnes) : toujours lisible, valeurs par défaut.
+        val old = JSONObject(text).put("schema", 5)
+        val habitsRows = old.getJSONObject("tables").getJSONArray("habit")
+        for (i in 0 until habitsRows.length()) habitsRows.getJSONObject(i).remove("weekdays")
+        val taskRows = old.getJSONObject("tables").getJSONArray("task")
+        for (i in 0 until taskRows.length()) taskRows.getJSONObject(i).remove("reminder_minute")
+        repo.restore(repo.read(old.toString()))
+        assertEquals(0, target.habitDao().observeHabits().first().single().weekdays)
+        assertTrue(target.taskDao().tasksWithReminder().isEmpty())
+    }
+
     /** Garde-fou : la sauvegarde contient toutes les tables de la base et suit la version de son schéma. */
     @Test
     fun backupCoversEveryTable() {

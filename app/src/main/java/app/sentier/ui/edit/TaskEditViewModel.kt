@@ -10,7 +10,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sentier.data.CompletionResult
+import app.sentier.SentierApplication
 import app.sentier.data.Task
+import app.sentier.notify.TaskReminders
 import app.sentier.data.TaskList
 import app.sentier.data.TaskRepository
 import app.sentier.domain.Recurrence
@@ -31,7 +33,11 @@ data class TaskEditState(
     val loading: Boolean = true,
 )
 
-class TaskEditViewModel(private val repo: TaskRepository, private val taskId: Long) : ViewModel() {
+class TaskEditViewModel(
+    private val repo: TaskRepository,
+    private val taskId: Long,
+    private val app: SentierApplication? = null,
+) : ViewModel() {
 
     val today: LocalDate = repo.today()
 
@@ -43,9 +49,11 @@ class TaskEditViewModel(private val repo: TaskRepository, private val taskId: Lo
     private val _completions = MutableSharedFlow<CompletionResult>(extraBufferCapacity = 1)
     val completions: SharedFlow<CompletionResult> = _completions
 
-    private fun edit(change: (Task) -> Task) = viewModelScope.launch {
+    /** Enregistre le changement ; [reschedule] reprogramme ensuite la notification de la tâche. */
+    private fun edit(reschedule: Boolean = false, change: (Task) -> Task) = viewModelScope.launch {
         val current = state.value.task ?: return@launch
         repo.update(change(current))
+        if (reschedule) app?.let { a -> runCatching { TaskReminders.update(a, taskId) } }
     }
 
     fun setTitle(title: String) { if (title.isNotBlank()) edit { it.copy(title = title.trim()) } }
@@ -54,12 +62,23 @@ class TaskEditViewModel(private val repo: TaskRepository, private val taskId: Lo
     fun setDifficulty(difficulty: Int) = edit { it.copy(difficulty = difficulty) }
     fun setList(listId: Long?) = edit { it.copy(listId = listId) }
 
-    fun setDueDate(date: LocalDate?) = edit {
+    fun setDueDate(date: LocalDate?) = edit(reschedule = true) {
         // Une tâche répétée garde toujours une échéance.
         if (date == null && it.recurrence != null) it else it.copy(dueDay = date?.toEpochDay())
     }
 
-    fun setRecurrence(recurrence: Recurrence?, fromCompletion: Boolean) = edit {
+    /** Heure du rappel (minutes depuis minuit), ou null pour l'enlever. Un rappel a besoin d'une échéance : aujourd'hui par défaut. */
+    fun setReminder(minute: Int?) = edit(reschedule = true) {
+        it.copy(reminderMinute = minute, dueDay = if (minute != null && it.dueDay == null) today.toEpochDay() else it.dueDay)
+    }
+
+    /** Reprogramme la notification d'après l'état enregistré de la tâche. */
+    private fun rescheduleReminder() {
+        val a = app ?: return
+        viewModelScope.launch { runCatching { TaskReminders.update(a, taskId) } }
+    }
+
+    fun setRecurrence(recurrence: Recurrence?, fromCompletion: Boolean) = edit(reschedule = true) {
         it.copy(
             recurrence = recurrence?.toRRule(),
             repeatFromCompletion = recurrence != null && fromCompletion,
@@ -71,9 +90,10 @@ class TaskEditViewModel(private val repo: TaskRepository, private val taskId: Lo
         val task = state.value.task ?: return@launch
         if (task.isCompleted) repo.uncomplete(task.id)
         else repo.complete(task.id)?.let { _completions.tryEmit(it) }
+        rescheduleReminder()
     }
 
-    fun undo(result: CompletionResult) = viewModelScope.launch { repo.undo(result) }
+    fun undo(result: CompletionResult) = viewModelScope.launch { repo.undo(result); rescheduleReminder() }
 
     fun addSubtask(title: String) = viewModelScope.launch {
         val task = state.value.task ?: return@launch
@@ -88,10 +108,11 @@ class TaskEditViewModel(private val repo: TaskRepository, private val taskId: Lo
 
     fun delete(onDone: () -> Unit) = viewModelScope.launch {
         state.value.task?.let { repo.delete(it) }
+        app?.let { TaskReminders.cancel(it, taskId) }
         onDone()
     }
 
     companion object {
-        fun factory(taskId: Long) = viewModelFactory { initializer { TaskEditViewModel(app().tasks, taskId) } }
+        fun factory(taskId: Long) = viewModelFactory { initializer { TaskEditViewModel(app().tasks, taskId, app()) } }
     }
 }

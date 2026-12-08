@@ -71,6 +71,9 @@ class TodayViewModel(private val repo: TaskRepository) : ViewModel() {
         repo.undo(result)
     }
 
+    /** Nouvel ordre choisi en faisant glisser les tâches (le même que « Mon ordre » dans l'onglet Tâches). */
+    fun reorder(ids: List<Long>) = viewModelScope.launch { repo.reorder(ids) }
+
     fun add(title: String) = viewModelScope.launch { repo.addTask(title, dueDay = today) }
 
     companion object {

@@ -61,6 +61,7 @@ import app.sentier.ui.journey.JourneyScreen
 import app.sentier.ui.journey.PassportScreen
 import app.sentier.ui.journey.TreasureDialog
 import app.sentier.ui.celebrate.CelebrationOverlay
+import app.sentier.ui.celebrate.CheerHost
 import app.sentier.ui.celebrate.Confetti
 import app.sentier.ui.stats.StatsScreen
 import app.sentier.ui.review.WeeklyReviewScreen
@@ -236,6 +237,9 @@ fun SentierRoot(
         }
 
         confetti?.let { Confetti(it) }
+
+        // Pop-up de félicitations à chaque tâche ou habitude validée (légère, sans blocage).
+        CheerHost((androidx.compose.ui.platform.LocalContext.current.applicationContext as app.sentier.SentierApplication).game.cheers)
 
         val current = celebration
         if (current != null) {

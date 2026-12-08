@@ -23,6 +23,16 @@ interface GameDao {
     @Query("SELECT COUNT(*) FROM game_event WHERE kind = :kind AND ref_id = :refId AND day = :day")
     suspend fun countEvents(kind: Int, refId: Long, day: Long): Int
 
+    @Query("SELECT COUNT(*) FROM game_event WHERE kind = :kind AND day = :day")
+    suspend fun countKindOnDay(kind: Int, day: Long): Int
+
+    /** Retire le bonus du jour si le nombre de tâches validées ce jour-là repasse sous le seuil. */
+    @Query(
+        "DELETE FROM game_event WHERE kind = 9 AND day = :day AND " +
+            "(SELECT COUNT(*) FROM game_event WHERE kind = 1 AND day = :day) <= :threshold"
+    )
+    suspend fun removeBonusIfBelow(day: Long, threshold: Int)
+
     @Query("SELECT COUNT(*) FROM game_event WHERE kind = :kind AND ref_id = :refId")
     suspend fun countEventsEver(kind: Int, refId: Long): Int
 
@@ -43,7 +53,7 @@ interface GameDao {
     suspend fun gold(): Int
 
     /** Jours avec au moins une action (les achats, les gels et les bonus de défi ne comptent pas). */
-    @Query("SELECT DISTINCT day FROM game_event WHERE kind NOT IN (4, 6, 7, 8) ORDER BY day")
+    @Query("SELECT DISTINCT day FROM game_event WHERE kind NOT IN (4, 6, 7, 8, 9) ORDER BY day")
     fun observeActiveDays(): Flow<List<Long>>
 
     /** Jours d'achat des gels de série (un par gel). */

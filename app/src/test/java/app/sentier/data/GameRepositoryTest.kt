@@ -5,7 +5,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import app.sentier.domain.GameRules
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,6 +41,40 @@ class GameRepositoryTest {
 
     @After
     fun tearDown() = db.close()
+
+    @Test
+    fun bonusAfterFiveTasksOncePerDayAndUndoRemovesIt() = runBlocking {
+        val ids = (1..7).map { tasks.addTask("T$it") }
+        val results = ids.map { tasks.complete(it)!! }
+        // Les cinq premières : pas de bonus. La sixième : bonus. La septième : pas de second bonus.
+        assertTrue(results.take(5).all { it.gain!!.bonusXp == 0 })
+        assertEquals(GameRules.DAILY_BONUS_XP, results[5].gain!!.bonusXp)
+        assertEquals(10 + GameRules.DAILY_BONUS_XP, results[5].gain!!.xp)
+        assertEquals(0, results[6].gain!!.bonusXp)
+        assertEquals(7 * 10 + GameRules.DAILY_BONUS_XP, game.observe().first().totalXp)
+
+        // En annulant jusqu'à 5 tâches, le bonus part avec.
+        tasks.undo(results[6])
+        assertEquals(6 * 10 + GameRules.DAILY_BONUS_XP, game.observe().first().totalXp)
+        tasks.undo(results[5])
+        assertEquals(5 * 10, game.observe().first().totalXp)
+        // Et il revient si on revalide.
+        assertEquals(GameRules.DAILY_BONUS_XP, tasks.complete(ids[5])!!.gain!!.bonusXp)
+    }
+
+    @Test
+    fun cheersAreSentForTasksAndHabits() = runBlocking {
+        val received = mutableListOf<Cheer>()
+        val job = kotlinx.coroutines.CoroutineScope(Dispatchers.Unconfined).launch { game.cheers.toList(received) }
+        tasks.complete(tasks.addTask("Ranger"))
+        val water = habits.getHabit(habits.addFromTemplate(app.sentier.domain.HabitTemplates.first()))!!
+        habits.toggle(water)
+        job.cancel()
+        assertEquals(listOf(true, false), received.map { it.isTask })
+        assertEquals("Ranger", received[0].name)
+        assertEquals(1, received[0].doneToday)
+        assertEquals(1, received[1].doneToday)
+    }
 
     @Test
     fun exampleRewardsExist() = runBlocking {

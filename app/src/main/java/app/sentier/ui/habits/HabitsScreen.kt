@@ -224,7 +224,7 @@ private fun HabitRow(
 }
 
 fun subtitle(habit: Habit): String {
-    val freq = describeFrequency(habit.freqNum, habit.freqDen)
+    val freq = describeFrequency(habit.freqNum, habit.freqDen, habit.weekdays)
     return if (habit.isNumeric) "${formatValue(habit.target)} ${habit.unit} · $freq".replace("  ", " ") else freq
 }
 

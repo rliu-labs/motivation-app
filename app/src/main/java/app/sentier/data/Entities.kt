@@ -66,6 +66,8 @@ data class Task(
     @ColumnInfo(name = "completion_count") val completionCount: Int = 0,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
     val position: Int = 0,
+    /** Heure du rappel de la tâche (minutes depuis minuit), ou null s'il n'y en a pas. */
+    @ColumnInfo(name = "reminder_minute") val reminderMinute: Int? = null,
 ) {
     val isCompleted: Boolean get() = completedAt != null
 }

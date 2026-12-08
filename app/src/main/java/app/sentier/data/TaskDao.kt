@@ -31,7 +31,7 @@ interface TaskDao {
         WHERE t.parent_id IS NULL
           AND ((t.completed_at IS NULL AND t.due_day IS NOT NULL AND t.due_day <= :today)
                OR t.last_completed_day = :today)
-        ORDER BY t.priority DESC, t.due_day, t.position, t.id
+        ORDER BY t.position, t.id
         """
     )
     fun observeToday(today: Long): Flow<List<TaskWithCounts>>
@@ -47,6 +47,10 @@ interface TaskDao {
 
     @Query("SELECT * FROM task WHERE id = :id")
     fun observeTask(id: Long): Flow<Task?>
+
+    /** Tâches à faire qui ont un rappel (pour les reprogrammer). */
+    @Query("SELECT * FROM task WHERE reminder_minute IS NOT NULL AND completed_at IS NULL")
+    suspend fun tasksWithReminder(): List<Task>
 
     @Query("SELECT * FROM task WHERE id = :id")
     suspend fun getTask(id: Long): Task?

@@ -7,6 +7,7 @@ package app.sentier.notify
 
 import app.sentier.domain.tr
 import app.sentier.data.HabitWithStats
+import app.sentier.data.Task
 import app.sentier.data.TaskWithCounts
 import app.sentier.data.isDoneOn
 import app.sentier.domain.StreakInfo
@@ -65,6 +66,9 @@ object ReminderContent {
      */
     fun isDueToday(h: HabitWithStats, today: Long): Boolean {
         if (h.habit.archived || h.isDoneOn(today)) return false
+        // Jours précis : rien à faire les autres jours.
+        if (!h.habit.isScheduledOn(today)) return false
+        if (h.habit.weekdays != 0) return true
         if (h.habit.freqNum >= h.habit.freqDen) return true
         val window = (today - h.habit.freqDen + 1)..today
         return window.count { h.isDoneOn(it) } < h.habit.freqNum
@@ -117,6 +121,21 @@ object ReminderContent {
             tr("C'est l'heure. Un geste suffit pour la cocher.", "It's time. One tap is enough to check it.")
         }
         return ReminderMessage(title = h.habit.name, text = text, items = listOf(item))
+    }
+
+    /** Rappel d'une tâche à son heure : rien si elle est déjà faite ou pas encore à l'échéance. */
+    fun taskReminder(task: Task, today: Long): ReminderMessage? {
+        if (task.isCompleted) return null
+        val due = task.dueDay ?: return null
+        if (due > today) return null
+        val late = due < today
+        val text = if (late) tr("En retard : un petit pas suffit pour la rattraper.", "Overdue: one small step is enough to catch up.")
+        else tr("C'est l'heure. Un geste suffit pour la valider.", "It's time. One tap is enough to complete it.")
+        return ReminderMessage(
+            title = task.title,
+            text = text,
+            items = listOf(ReminderItem(ReminderItem.Type.TASK, task.id, task.title, detail = if (late) tr("En retard", "Overdue") else null)),
+        )
     }
 
     /** Prochain passage à [minuteOfDay] (minutes depuis minuit), strictement après [now]. */

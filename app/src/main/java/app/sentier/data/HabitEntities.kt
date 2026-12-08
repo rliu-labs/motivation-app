@@ -36,8 +36,17 @@ data class Habit(
     @ColumnInfo(name = "created_day") val createdDay: Long,
     /** Heure du rappel de l'habitude (minutes depuis minuit), ou null s'il n'y en a pas. */
     @ColumnInfo(name = "reminder_minute") val reminderMinute: Int? = null,
+    /**
+     * Jours de la semaine où l'habitude est à faire : un bit par jour (lundi = 1, mardi = 2, … dimanche = 64).
+     * 0 = pas de jours précis (la fréquence « fois par semaine / par mois » s'applique).
+     */
+    @ColumnInfo(name = "weekdays", defaultValue = "0") val weekdays: Int = 0,
 ) {
     val isNumeric: Boolean get() = type == TYPE_NUMERIC
+
+    /** Vrai si l'habitude est prévue ce jour-là (toujours vrai sans jours précis). */
+    fun isScheduledOn(epochDay: Long): Boolean =
+        weekdays == 0 || (weekdays and Weekdays.bit(java.time.LocalDate.ofEpochDay(epochDay).dayOfWeek)) != 0
 
     companion object {
         const val TYPE_BOOLEAN = 0
@@ -87,3 +96,14 @@ data class DailySteps(
     @PrimaryKey val day: Long,
     val steps: Long,
 )
+
+/** Jours de la semaine en masque de bits : lundi = 1 … dimanche = 64. */
+object Weekdays {
+    const val WORK_DAYS = 0b0011111
+    const val WEEKEND = 0b1100000
+    const val ALL = 0b1111111
+
+    fun bit(day: java.time.DayOfWeek): Int = 1 shl (day.value - 1)
+
+    fun days(mask: Int): List<java.time.DayOfWeek> = java.time.DayOfWeek.entries.filter { (mask and bit(it)) != 0 }
+}

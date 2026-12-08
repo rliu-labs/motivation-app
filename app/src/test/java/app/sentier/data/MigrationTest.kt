@@ -47,6 +47,9 @@ class MigrationTest {
         habits.setValue(habits.getHabit(id)!!, LocalDate.of(2026, 11, 25), 2.0)
         // Étape 4 : rappel par habitude, vide par défaut.
         assertEquals(null, habits.getHabit(id)!!.reminderMinute)
+        // Étape 6 : jours précis (aucun par défaut) et rappel de tâche (aucun par défaut).
+        assertEquals(0, habits.getHabit(id)!!.weekdays)
+        assertEquals(null, db.taskDao().getTask(tasks.single().id)!!.reminderMinute)
         habits.update(habits.getHabit(id)!!.copy(reminderMinute = 7 * 60))
         assertEquals(listOf(7 * 60), db.habitDao().habitsWithReminder().map { it.reminderMinute })
         // Étape 5 : note du jour attachée à l'habitude.

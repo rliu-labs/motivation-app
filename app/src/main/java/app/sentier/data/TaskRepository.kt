@@ -110,7 +110,12 @@ class TaskRepository(
 
     /** Range les tâches dans l'ordre donné (« Mon ordre »). */
     suspend fun reorder(ids: List<Long>) {
-        ids.forEachIndexed { i, id -> dao.setPosition(id, i + 1) }
+        // Les tâches se partagent les places qu'elles occupaient déjà : celles qui ne bougent pas
+        // (autres listes, tâches du jour…) gardent leur place les unes par rapport aux autres.
+        val slots = ids.mapNotNull { dao.getTask(it)?.position }.sorted().toMutableList()
+        if (slots.size != ids.size) return
+        for (i in 1 until slots.size) if (slots[i] <= slots[i - 1]) slots[i] = slots[i - 1] + 1
+        ids.forEachIndexed { i, id -> dao.setPosition(id, slots[i]) }
     }
 
     suspend fun addList(name: String, color: Long): Long =

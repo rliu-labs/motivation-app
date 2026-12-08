@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Task::class, TaskList::class, Habit::class, HabitLog::class, DailySteps::class,
         GameEvent::class, Reward::class, HabitNote::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
          * chaque changement de schéma ajoute ici sa migration (vérifié par MigrationTest), pour que
          * la mise à jour de l'appli garde toutes les données.
          */
-        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5) }
+        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6) }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -101,6 +101,14 @@ abstract class AppDatabase : RoomDatabase() {
                         "FOREIGN KEY(`habit_id`) REFERENCES `habit`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_habit_note_day` ON `habit_note` (`day`)")
+            }
+        }
+
+        /** Jours précis pour les habitudes et rappel à l'heure choisie pour les tâches. Rien n'est perdu. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `habit` ADD COLUMN `weekdays` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `task` ADD COLUMN `reminder_minute` INTEGER")
             }
         }
 

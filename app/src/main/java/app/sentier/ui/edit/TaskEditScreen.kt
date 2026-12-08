@@ -38,6 +38,15 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Schedule
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import app.sentier.notify.Notifier
+import app.sentier.notify.ReminderContent
+import app.sentier.ui.reminders.TimeDialog
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -105,6 +114,15 @@ fun TaskEditScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showRecurrence by remember { mutableStateOf(false) }
+    var pickingTime by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var canPost by remember { mutableStateOf(Notifier.canPost(context)) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        canPost = Notifier.canPost(context)
+    }
+    fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && !Notifier.canPost(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     LaunchedEffect(vm) {
         vm.completions.collect { result ->
@@ -164,6 +182,35 @@ fun TaskEditScreen(
                         AssistChip(onClick = { vm.setDueDate(vm.today) }, label = { Text(tr("Aujourd'hui", "Today")) })
                         AssistChip(onClick = { vm.setDueDate(vm.today.plusDays(1)) }, label = { Text(tr("Demain", "Tomorrow")) })
                         AssistChip(onClick = { showDatePicker = true }, label = { Text(tr("Choisir…", "Choose…")) })
+                    }
+                }
+            }
+
+            Field(Icons.Filled.Schedule, tr("Rappel", "Reminder")) {
+                val minute = task.reminderMinute
+                if (minute == null) {
+                    AssistChip(onClick = { pickingTime = true }, label = { Text(tr("Ajouter un rappel à une heure", "Add a reminder at a set time")) })
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        FilledTonalButton(onClick = { pickingTime = true }) {
+                            Text(tr("À ${ReminderContent.formatMinute(minute)}", "At ${ReminderContent.formatMinute(minute)}"))
+                        }
+                        IconButton(onClick = { vm.setReminder(null) }) { Icon(Icons.Filled.Close, tr("Retirer le rappel", "Remove reminder")) }
+                    }
+                    Text(
+                        tr(
+                            "Une notification le jour de l'échéance, tant que la tâche n'est pas faite.",
+                            "A notification on the due date, as long as the task isn't done.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!canPost) {
+                        Text(
+                            tr("Les notifications de Sentier sont bloquées : autorise-les pour recevoir ce rappel.", "Sentier's notifications are blocked: allow them to get this reminder."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
             }
@@ -231,6 +278,17 @@ fun TaskEditScreen(
                 initial = task.dueDay?.let(LocalDate::ofEpochDay) ?: vm.today,
                 onDismiss = { showDatePicker = false },
                 onPick = { vm.setDueDate(it); showDatePicker = false },
+            )
+        }
+        if (pickingTime) {
+            TimeDialog(
+                initial = task.reminderMinute ?: 9 * 60,
+                onDismiss = { pickingTime = false },
+                onConfirm = { m ->
+                    vm.setReminder(m)
+                    askNotifications()
+                    pickingTime = false
+                },
             )
         }
         if (showRecurrence) {

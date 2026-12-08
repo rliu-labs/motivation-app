@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,6 +72,8 @@ import app.sentier.ui.progress.GameSummary
 import app.sentier.ui.progress.ProgressViewModel
 import app.sentier.ui.common.SectionHeader
 import app.sentier.ui.common.TaskRow
+import app.sentier.ui.tasks.rememberReorderState
+import app.sentier.ui.tasks.reorderableTasks
 import app.sentier.ui.common.friendlyDate
 import app.sentier.ui.common.longDate
 
@@ -93,6 +96,10 @@ fun TodayScreen(
     var editingHabit by remember { mutableStateOf<Habit?>(null) }
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
 
+    val listState = rememberLazyListState()
+    val reorder = rememberReorderState(listState, vm::reorder)
+    LaunchedEffect(state.todo) { reorder.sync(state.todo) }
+
     LifecycleResumeEffect(habitsVm) {
         habitsVm.refreshSteps()
         onPauseOrDispose { }
@@ -112,7 +119,7 @@ fun TodayScreen(
     }
 
     Column(modifier.fillMaxSize().imePadding()) {
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(Modifier.weight(1f), state = listState) {
             item {
                 Box(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 8.dp)) {
@@ -127,9 +134,10 @@ fun TodayScreen(
             }
             item { ProgressCard(done = state.done.size, total = state.total) }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
-            if (habits.habits.isNotEmpty()) {
+            val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
+            if (todayHabits.isNotEmpty()) {
                 item { SectionHeader(tr("Habitudes du jour", "Today's habits")) }
-                items(habits.habits, key = { "h-${it.habit.id}" }) { h ->
+                items(todayHabits, key = { "h-${it.habit.id}" }) { h ->
                     TodayHabitRow(
                         h = h,
                         today = habits.today.toEpochDay(),
@@ -140,13 +148,14 @@ fun TodayScreen(
                 }
             }
 
-            if (state.todo.isNotEmpty()) {
-                item { SectionHeader(tr("À faire", "To do")) }
-                items(state.todo, key = { it.id }) { task ->
+            if (reorder.items.isNotEmpty()) {
+                item(key = "h-todo") { SectionHeader(tr("À faire, dans ton ordre", "To do, in your order")) }
+                // Même ordre que « Mon ordre » dans l'onglet Tâches : glisse la poignée pour changer les priorités.
+                reorderableTasks(reorder) { task, m, handle ->
                     TaskRow(
                         task = task, checked = false, list = task.listId?.let(state.lists::get), today = state.today,
                         onToggle = { vm.toggle(task, isDone = false) }, onClick = { onOpenTask(task.id) },
-                        modifier = Modifier.animateItem(),
+                        modifier = m, trailing = handle,
                     )
                 }
             }
