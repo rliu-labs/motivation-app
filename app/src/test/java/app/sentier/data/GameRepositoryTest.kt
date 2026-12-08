@@ -161,7 +161,8 @@ class GameRepositoryTest {
         repeat(15) { tasks.complete(tasks.addTask("T$it")) } // 30 or : assez pour un seul achat
         val results = (1..2).map { async(Dispatchers.Default) { game.buy(reward) } }.awaitAll()
         assertEquals(1, results.count { it })
-        assertEquals(10, game.observe().first().gold)
+        // 15 tâches = 30 or, plus 5 or du bonus de la journée productive, moins l'achat de 20.
+        assertEquals(15, game.observe().first().gold)
     }
 
     @Test
@@ -173,7 +174,8 @@ class GameRepositoryTest {
         assertTrue(game.buyFreeze())
         val state = game.observe().first()
         assertEquals(2, state.streak.freezes)
-        assertEquals(0, state.gold)
+        // 20 tâches = 40 or + 5 or de bonus (une fois par jour), moins le gel.
+        assertEquals(5, state.gold)
         // Réserve pleine : plus d'achat possible.
         repeat(20) { tasks.complete(tasks.addTask("U$it")) }
         assertFalse(game.buyFreeze())

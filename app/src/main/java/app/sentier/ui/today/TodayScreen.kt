@@ -161,7 +161,7 @@ fun TodayScreen(
             }
             if (state.done.isNotEmpty()) {
                 item { SectionHeader(tr("Fait aujourd'hui", "Done today")) }
-                items(state.done, key = { it.id }) { task ->
+                items(state.done, key = { "d-${it.id}" }) { task ->
                     TaskRow(
                         task = task, checked = true, list = task.listId?.let(state.lists::get), today = state.today,
                         onToggle = { vm.toggle(task, isDone = true) }, onClick = { onOpenTask(task.id) },

@@ -107,9 +107,18 @@ abstract class AppDatabase : RoomDatabase() {
         /** Jours précis pour les habitudes et rappel à l'heure choisie pour les tâches. Rien n'est perdu. */
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE `habit` ADD COLUMN `weekdays` INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE `task` ADD COLUMN `reminder_minute` INTEGER")
+                addColumnIfMissing(db, "habit", "weekdays", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "task", "reminder_minute", "INTEGER")
             }
+        }
+
+        /** Ajoute une colonne sauf si elle existe déjà (une migration rejouée ne doit jamais échouer). */
+        private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, definition: String) {
+            val exists = db.query("PRAGMA table_info(`$table`)").use { c ->
+                val name = c.getColumnIndexOrThrow("name")
+                generateSequence { if (c.moveToNext()) c.getString(name) else null }.any { it == column }
+            }
+            if (!exists) db.execSQL("ALTER TABLE `$table` ADD COLUMN `$column` $definition")
         }
 
         /** Récompenses d'exemple de la boutique (modifiables). */
