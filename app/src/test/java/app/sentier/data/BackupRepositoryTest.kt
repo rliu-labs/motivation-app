@@ -90,6 +90,9 @@ class BackupRepositoryTest {
         assertEquals(setOf("compass"), settings.treasuresSeen.first())
         assertEquals(AppLanguage.EN, settings.language.first())
         assertTrue(settings.healthAuto.first())
+        // Les réglages vivent dans un fichier partagé entre les tests : on remet le français.
+        settings.setLanguage(AppLanguage.FR)
+        settings.setHealthAuto(false)
 
         // Les nouvelles données continuent normalement après la restauration.
         val newId = TaskRepository(tasks, GameRepository(target.gameDao()) { today }) { today }.addTask("Après")
