@@ -10,6 +10,7 @@ import app.sentier.domain.HabitTemplates
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -60,5 +61,22 @@ class MigrationTest {
         game.onStepsGoal(20_000)
         assertEquals(20, game.observe().first().totalXp)
         db.close()
+    }
+
+    /**
+     * Garde-fou pour les mises à jour : chaque version du schéma a sa migration depuis la précédente
+     * (sinon Room refuserait d'ouvrir la base de l'utilisateur), et son schéma est exporté.
+     */
+    @Test
+    fun everySchemaVersionHasItsMigration() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = AppDatabase.create(context, inMemory = true)
+        val version = db.openHelper.readableDatabase.version
+        db.close()
+        val steps = AppDatabase.MIGRATIONS.map { it.startVersion to it.endVersion }
+        assertEquals((1 until version).map { it to it + 1 }, steps)
+        for (v in 2..version) {
+            assertTrue("Schéma $v absent de app/schemas", java.io.File("schemas/app.sentier.data.AppDatabase/$v.json").exists())
+        }
     }
 }

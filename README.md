@@ -153,6 +153,12 @@ Sentier is not on the Play Store; the APK is downloaded from GitHub. On your And
 
 To update, install the new APK the same way: it replaces the previous version and **keeps all your data**.
 
+Updates keep your data because every release is signed with the same key, keeps the same app id (`app.sentier`)
+with a higher build number, and the database only ever changes through migrations (never by wiping it).
+As a safety net before installing a new version, open **Progress → Backup → Export** and keep the file somewhere safe:
+if anything goes wrong, **Import a backup** puts everything back (tasks, habits, history, points, badges and settings).
+Never uninstall the app to update it: uninstalling deletes its data.
+
 ## Compatibility
 
 | | |

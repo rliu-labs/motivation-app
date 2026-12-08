@@ -35,10 +35,17 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.addCallback(SeedCallback).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+            return builder.addCallback(SeedCallback).addMigrations(*MIGRATIONS).build()
         }
 
         /** Étape 2 : habitudes et pas. Les tâches existantes sont conservées. */
+        /**
+         * Toutes les migrations, de la première version à l'actuelle. Jamais de migration destructive :
+         * chaque changement de schéma ajoute ici sa migration (vérifié par MigrationTest), pour que
+         * la mise à jour de l'appli garde toutes les données.
+         */
+        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5) }
+
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(

@@ -3,6 +3,20 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.22.1] - 2026-12-08
+
+Mises à jour sans perte de données, vérifiées.
+
+### Ajouté
+- La sauvegarde garde aussi la langue choisie et la lecture automatique du sommeil et du sport (Health Connect).
+  Après une restauration, la langue s'applique à la prochaine ouverture de l'appli.
+- Garde-fous dans les tests : chaque version de la base a sa migration et son schéma exporté, et la sauvegarde
+  contient toutes les tables de la base.
+- README : comment mettre à jour sans rien perdre (sauvegarde avant d'installer, ne jamais désinstaller).
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour ; la base de données ne change pas.
+
 ## [0.22.0] - 2026-11-28
 
 Corrections de l'audit de sécurité.
