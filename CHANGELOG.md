@@ -3,6 +3,43 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.23.0] - 2026-12-08
+
+Ordre des tâches, jours précis pour les habitudes, rappels de tâches et félicitations.
+
+### Ajouté
+- Aujourd'hui suit « Mon ordre » : même ordre que dans l'onglet Tâches, avec la poignée pour glisser les tâches
+  et changer les priorités du jour. Réordonner une sélection ne déplace pas les autres tâches.
+- Habitudes à jours précis : en semaine, le week-end, tous les lundis ou les jours de ton choix. Les jours
+  hors programme ne baissent pas le score, ne déclenchent pas de rappel et masquent l'habitude dans Aujourd'hui.
+- Rappel d'une tâche à l'heure choisie, avec notification et bouton « Fait » : le jour de l'échéance, puis
+  chaque jour tant qu'elle est en retard et pas faite.
+- Bonus de la journée productive : à partir de la 6e tâche validée dans la journée, +25 XP (une fois par jour,
+  retiré si on annule jusqu'à 5 tâches).
+- Pop-up de félicitations à chaque tâche ou habitude validée : messages variés, points gagnés, encouragement
+  au palier du bonus, confettis pour le bonus. Légère : disparaît seule, remplacée à chaque nouvelle validation.
+
+### Modifié
+- Base de données en version 6 (migration 5→6 : jours des habitudes et heure de rappel des tâches ajoutés,
+  rien n'est perdu). La sauvegarde JSON inclut ces nouveaux champs ; les anciennes sauvegardes restent lisibles.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
+
+## [0.22.1] - 2026-12-08
+
+Mises à jour sans perte de données, vérifiées.
+
+### Ajouté
+- La sauvegarde garde aussi la langue choisie et la lecture automatique du sommeil et du sport (Health Connect).
+  Après une restauration, la langue s'applique à la prochaine ouverture de l'appli.
+- Garde-fous dans les tests : chaque version de la base a sa migration et son schéma exporté, et la sauvegarde
+  contient toutes les tables de la base.
+- README : comment mettre à jour sans rien perdre (sauvegarde avant d'installer, ne jamais désinstaller).
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour ; la base de données ne change pas.
+
 ## [0.22.0] - 2026-11-28
 
 Corrections de l'audit de sécurité.

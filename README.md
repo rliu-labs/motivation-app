@@ -61,16 +61,21 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 - One screen for the day: tasks due today or overdue, habits to check off, steps.
 - Progress ring and encouraging messages.
 - One-line quick add, and an "Undo" button after every completion.
+- Tasks follow **your own order** (the same as "My order" in the Tasks tab): drag the handle to change your priorities.
+- A small congratulation pop-up (varied messages, points earned) each time you check a task or a habit; it never blocks, so you can keep ticking.
+- **Productive-day bonus**: more than 5 tasks completed in a day earns extra XP (once a day).
 
 **Tasks**
 - Color-coded lists (Personal, Home, Work, and your own).
 - Color-coded priority, due date, notes and subtasks.
+- An optional **reminder at a set time** per task, with a notification (Done button) on the due date.
 - Search titles and notes, sort by date or in your own order (drag and drop), or plan on a month calendar.
 - Flexible recurrence: daily, every N days, on chosen weekdays, monthly,
   counted from the due date or from the day the task was completed.
 
 **Habits**
-- Yes/no or measurable habits (8 glasses of water, 10 pages…) with flexible frequency (3 times a week…).
+- Yes/no or measurable habits (8 glasses of water, 10 pages…) with flexible frequency (3 times a week…),
+  or **set days**: weekdays only, weekends only, every Monday, any days you pick. Off days never hurt the score and the habit is hidden from Today.
 - Last 5 days at a glance, a color and an icon per habit, 6 ready-made templates.
 - An optional reminder per habit, at the time you choose, only when it is still to do.
 - A **note of the day** for each habit, like a small journal: write it from the Today screen, read it back in the habit's journal.
@@ -152,6 +157,12 @@ Sentier is not on the Play Store; the APK is downloaded from GitHub. On your And
 3. Tap **Install**. If Play Protect shows a warning, choose **Install anyway**: this is expected for apps from outside the Play Store.
 
 To update, install the new APK the same way: it replaces the previous version and **keeps all your data**.
+
+Updates keep your data because every release is signed with the same key, keeps the same app id (`app.sentier`)
+with a higher build number, and the database only ever changes through migrations (never by wiping it).
+As a safety net before installing a new version, open **Progress → Backup → Export** and keep the file somewhere safe:
+if anything goes wrong, **Import a backup** puts everything back (tasks, habits, history, points, badges and settings).
+Never uninstall the app to update it: uninstalling deletes its data.
 
 ## Compatibility
 

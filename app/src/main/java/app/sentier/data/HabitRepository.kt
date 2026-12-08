@@ -53,7 +53,7 @@ class HabitRepository(
         val completion = values.mapValues { (_, v) -> HabitScore.completionOf(v, habit.isNumeric, habit.target) }
         val start = minOf(habit.createdDay, logs.minOfOrNull { it.day } ?: habit.createdDay)
             .coerceAtLeast(today - HISTORY_DAYS)
-        val strength = HabitScore.compute(completion, habit.freqNum, habit.freqDen, start, today)
+        val strength = HabitScore.compute(completion, habit.freqNum, habit.freqDen, start, today, habit.weekdays)
         return HabitWithStats(habit, values, strength)
     }
 

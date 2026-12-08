@@ -17,7 +17,10 @@ import app.sentier.domain.StreakInfo
 import app.sentier.domain.Treasure
 import app.sentier.domain.Treasures
 import app.sentier.domain.Streaks
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.combine
@@ -25,7 +28,21 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 /** Gain affiché après une action (« +20 XP · +4 or »). */
-data class Gain(val xp: Int, val gold: Int)
+data class Gain(
+    val xp: Int,
+    val gold: Int,
+    /** Part de [xp] qui vient du bonus de la journée productive (0 s'il n'y en a pas). */
+    val bonusXp: Int = 0,
+)
+
+/** Une tâche ou une habitude vient d'être validée : de quoi féliciter (voir CheerHost). */
+data class Cheer(
+    val isTask: Boolean,
+    val name: String,
+    val gain: Gain,
+    /** Nombre de tâches validées aujourd'hui, celle-ci comprise (habitudes : nombre d'habitudes faites). */
+    val doneToday: Int,
+)
 
 data class GameState(
     val level: LevelInfo = GameRules.levelOf(0),
@@ -45,6 +62,11 @@ class GameRepository(
     private val clock: () -> LocalDate = { LocalDate.now() },
 ) {
     fun today(): LocalDate = clock()
+
+    private val _cheers = MutableSharedFlow<Cheer>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Validations à fêter par une petite pop-up (rien n'est reçu si aucun écran n'écoute). */
+    val cheers: SharedFlow<Cheer> = _cheers
 
     /** Un seul achat à la fois. */
     private val purchase = Mutex()
@@ -82,13 +104,25 @@ class GameRepository(
     /** Une tâche vient d'être validée. */
     suspend fun onTaskCompleted(task: Task): Gain {
         val xp = GameRules.xpFor(task.difficulty)
-        val gain = Gain(xp, GameRules.goldFor(xp))
-        dao.insertEvent(GameEvent(kind = GameEvent.TASK, refId = task.id, day = today().toEpochDay(), xp = gain.xp, gold = gain.gold))
+        var gain = Gain(xp, GameRules.goldFor(xp))
+        val day = today().toEpochDay()
+        dao.insertEvent(GameEvent(kind = GameEvent.TASK, refId = task.id, day = day, xp = gain.xp, gold = gain.gold))
+        val doneToday = dao.countKindOnDay(GameEvent.TASK, day)
+        // Journée productive : à partir de la 6e tâche, un bonus (une seule fois par jour).
+        if (doneToday > GameRules.BONUS_AFTER_TASKS && dao.countKindOnDay(GameEvent.DAILY_BONUS, day) == 0) {
+            val bonus = GameRules.DAILY_BONUS_XP
+            dao.insertEvent(GameEvent(kind = GameEvent.DAILY_BONUS, refId = 0, day = day, xp = bonus, gold = GameRules.goldFor(bonus)))
+            gain = Gain(gain.xp + bonus, gain.gold + GameRules.goldFor(bonus), bonusXp = bonus)
+        }
+        _cheers.tryEmit(Cheer(isTask = true, name = task.title, gain = gain, doneToday = doneToday))
         return gain
     }
 
-    /** La dernière validation d'une tâche est annulée. */
-    suspend fun onTaskUndone(taskId: Long) = dao.deleteLastEvent(GameEvent.TASK, taskId)
+    /** La dernière validation d'une tâche est annulée (et le bonus du jour avec elle s'il n'est plus mérité). */
+    suspend fun onTaskUndone(taskId: Long) {
+        dao.deleteLastEvent(GameEvent.TASK, taskId)
+        dao.removeBonusIfBelow(today().toEpochDay(), GameRules.BONUS_AFTER_TASKS)
+    }
 
     /**
      * Une habitude est faite (ou ne l'est plus) un jour donné.
@@ -103,6 +137,7 @@ class GameRepository(
         val xp = GameRules.xpFor(habit.difficulty)
         val gain = Gain(xp, GameRules.goldFor(xp))
         dao.insertEvent(GameEvent(kind = GameEvent.HABIT, refId = habit.id, day = day, xp = gain.xp, gold = gain.gold))
+        _cheers.tryEmit(Cheer(isTask = false, name = habit.name, gain = gain, doneToday = dao.countKindOnDay(GameEvent.HABIT, day)))
         return gain
     }
 

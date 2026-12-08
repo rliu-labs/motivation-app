@@ -27,6 +27,7 @@ object Notifier {
     const val CHANNEL = "rappels"
     const val CHANNEL_HABITS = "rappels-habitudes"
     const val CHANNEL_WEEKLY = "bilan-semaine"
+    const val CHANNEL_TASKS = "rappels-taches"
     private const val GROUP_EVENING = "app.sentier.SOIR"
     const val ID_MORNING = 1
     const val ID_EVENING = 2
@@ -65,6 +66,26 @@ object Notifier {
                 .setDescription(tr("Le rappel de chaque habitude, à l'heure choisie", "Each habit's reminder, at the chosen time"))
                 .build()
         )
+    }
+
+    fun ensureTaskChannel(context: Context) {
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_TASKS, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(tr("Rappels des tâches", "Task reminders"))
+                .setDescription(tr("Le rappel d'une tâche, à l'heure choisie", "A task's reminder, at the chosen time"))
+                .build()
+        )
+    }
+
+    /** Le rappel d'une tâche à son heure, avec un bouton « Fait ». */
+    fun showTask(context: Context, message: ReminderMessage) {
+        if (!canPost(context)) return
+        val item = message.items.firstOrNull() ?: return
+        ensureTaskChannel(context)
+        val id = itemId(item.type, item.id)
+        val builder = base(context, message.title, message.text, CHANNEL_TASKS)
+        builder.addAction(0, tr("Fait", "Done"), ReminderActionReceiver.intent(context, item.type, item.id, id))
+        post(context, id, builder.build())
     }
 
     /** Le bilan du dimanche : un résumé, et l'écran du bilan quand on le touche. */

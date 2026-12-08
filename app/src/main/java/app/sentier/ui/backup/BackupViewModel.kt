@@ -18,6 +18,7 @@ import app.sentier.data.AutoBackupSettings
 import app.sentier.data.BackupException
 import app.sentier.data.BackupFile
 import app.sentier.notify.HabitReminders
+import app.sentier.notify.TaskReminders
 import app.sentier.notify.Reminders
 import app.sentier.ui.common.app
 import app.sentier.widget.Widgets
@@ -88,6 +89,7 @@ class BackupViewModel(private val sentier: SentierApplication) : AndroidViewMode
                 sentier.backup.restore(file)
                 Reminders.apply(sentier, sentier.settings.currentReminders())
                 runCatching { HabitReminders.rescheduleAll(sentier) }
+                runCatching { TaskReminders.rescheduleAll(sentier) }
                 if (Widgets.anyPlaced(sentier)) runCatching { Widgets.updateAll(sentier) }
                 BackupUiState(message = tr("Données restaurées : ${file.tasks} tâches, ${file.habits} habitudes et tout ton historique.", "Data restored: ${file.tasks} tasks, ${file.habits} habits and all your history."))
             } catch (e: BackupException) {

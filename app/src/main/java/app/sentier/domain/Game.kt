@@ -23,6 +23,12 @@ object GameRules {
     /** L'or vaut un cinquième de l'XP gagnée. */
     fun goldFor(xp: Int): Int = xp / 5
 
+    /** Au-delà de ce nombre de tâches validées dans la journée, un bonus de points est versé (une fois par jour). */
+    const val BONUS_AFTER_TASKS = 5
+
+    /** XP du bonus de la journée productive. */
+    const val DAILY_BONUS_XP = 25
+
     /** Objectif de pas atteint. */
     const val STEPS_XP = 20
 

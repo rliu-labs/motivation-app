@@ -111,6 +111,21 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun todayFollowsMyOrderAndReorderingTodayKeepsOtherTasksInPlace() = runBlocking {
+        val a = repo.addTask("A", dueDay = today)
+        val other = repo.addTask("Autre jour", dueDay = today.plusDays(3))
+        val b = repo.addTask("B", dueDay = today)
+        val c = repo.addTask("C", dueDay = today.minusDays(1))
+        // Même ordre que « Mon ordre » : l'ordre de création, pas la priorité ni la date.
+        assertEquals(listOf(a, b, c), repo.observeToday().first().map { it.id })
+        repo.reorder(listOf(c, a, b))
+        assertEquals(listOf(c, a, b), repo.observeToday().first().map { it.id })
+        // L'onglet Tâches en « Mon ordre » voit le même ordre, et la tâche d'un autre jour n'a pas bougé.
+        val mine = repo.observeTasks(null).first().sortedWith(compareBy({ it.position }, { it.id })).map { it.id }
+        assertEquals(listOf(c, other, a, b), mine)
+    }
+
+    @Test
     fun reorderKeepsTheChosenOrder() = runBlocking {
         val a = repo.addTask("A")
         val b = repo.addTask("B")

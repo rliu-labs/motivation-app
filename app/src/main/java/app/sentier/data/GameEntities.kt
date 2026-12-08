@@ -38,9 +38,11 @@ data class GameEvent(
         const val FREEZE = 7
         /** Défi saisonnier réussi (ref_id = année × 100 + code du défi). */
         const val SEASON = 8
+        /** Bonus de la journée productive : plus de 5 tâches validées le même jour. */
+        const val DAILY_BONUS = 9
 
         /** Vrai pour les actions qui font avancer la série (pas les achats ni les bonus). */
-        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON
+        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS
     }
 }
 

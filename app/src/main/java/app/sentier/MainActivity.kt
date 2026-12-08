@@ -27,6 +27,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.sentier.data.AutoBackup
 import app.sentier.data.ThemeMode
 import app.sentier.notify.HabitReminders
+import app.sentier.notify.TaskReminders
 import app.sentier.notify.Notifier
 import app.sentier.notify.Reminders
 import app.sentier.ui.SentierRoot
@@ -87,6 +88,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             runCatching { Reminders.ensureScheduled(application as SentierApplication) }
             runCatching { HabitReminders.ensureScheduled(application as SentierApplication) }
+            runCatching { TaskReminders.ensureScheduled(application as SentierApplication) }
             runCatching { AutoBackup.ensureScheduled(application as SentierApplication) }
         }
         watchForNewDay()

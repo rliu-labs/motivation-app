@@ -72,6 +72,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.sentier.data.Habit
+import app.sentier.data.Weekdays
+import app.sentier.domain.describeWeekdays
 import app.sentier.domain.HabitTemplates
 import app.sentier.notify.Notifier
 import app.sentier.notify.ReminderContent
@@ -83,7 +85,7 @@ import kotlin.math.roundToInt
 /** Heure proposée pour un nouveau rappel d'habitude : 9 h. */
 private const val DEFAULT_HABIT_REMINDER = 9 * 60
 
-private enum class FreqMode(val label: String) { DAILY(tr("Chaque jour", "Every day")), WEEK(tr("Par semaine", "Per week")), MONTH(tr("Par mois", "Per month")) }
+private enum class FreqMode(val label: String) { DAILY(tr("Chaque jour", "Every day")), WEEK(tr("Par semaine", "Per week")), MONTH(tr("Par mois", "Per month")), DAYS(tr("Jours précis", "Set days")) }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -213,6 +215,7 @@ fun HabitEditScreen(
 
             Text(tr("Fréquence", "Frequency"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val mode = when {
+                h.weekdays != 0 -> FreqMode.DAYS
                 h.freqNum >= h.freqDen -> FreqMode.DAILY
                 h.freqDen == 7 -> FreqMode.WEEK
                 else -> FreqMode.MONTH
@@ -224,9 +227,10 @@ fun HabitEditScreen(
                         onClick = {
                             vm.edit {
                                 when (m) {
-                                    FreqMode.DAILY -> it.copy(freqNum = 1, freqDen = 1)
-                                    FreqMode.WEEK -> it.copy(freqNum = 3, freqDen = 7)
-                                    FreqMode.MONTH -> it.copy(freqNum = 10, freqDen = 30)
+                                    FreqMode.DAILY -> it.copy(freqNum = 1, freqDen = 1, weekdays = 0)
+                                    FreqMode.WEEK -> it.copy(freqNum = 3, freqDen = 7, weekdays = 0)
+                                    FreqMode.MONTH -> it.copy(freqNum = 10, freqDen = 30, weekdays = 0)
+                                    FreqMode.DAYS -> it.copy(freqNum = 1, freqDen = 1, weekdays = if (it.weekdays != 0) it.weekdays else Weekdays.WORK_DAYS)
                                 }
                             }
                         },
@@ -234,7 +238,44 @@ fun HabitEditScreen(
                     )
                 }
             }
-            if (mode != FreqMode.DAILY) {
+            if (mode == FreqMode.DAYS) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AssistChip(
+                        onClick = { vm.edit { it.copy(weekdays = Weekdays.WORK_DAYS) } },
+                        label = { Text(tr("En semaine", "Weekdays")) },
+                    )
+                    AssistChip(
+                        onClick = { vm.edit { it.copy(weekdays = Weekdays.WEEKEND) } },
+                        label = { Text(tr("Week-end", "Weekend")) },
+                    )
+                    AssistChip(
+                        onClick = { vm.edit { it.copy(weekdays = Weekdays.ALL) } },
+                        label = { Text(tr("Tous les jours", "Every day")) },
+                    )
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (d in java.time.DayOfWeek.entries) {
+                        val on = (h.weekdays and Weekdays.bit(d)) != 0
+                        FilterChip(
+                            selected = on,
+                            onClick = {
+                                // Au moins un jour reste choisi.
+                                vm.edit {
+                                    val next = it.weekdays xor Weekdays.bit(d)
+                                    if (next == 0) it else it.copy(weekdays = next)
+                                }
+                            },
+                            label = { Text(d.getDisplayName(java.time.format.TextStyle.SHORT, app.sentier.domain.Lang.locale).trimEnd('.')) },
+                        )
+                    }
+                }
+                Text(
+                    describeWeekdays(h.weekdays),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (mode == FreqMode.WEEK || mode == FreqMode.MONTH) {
                 val max = if (mode == FreqMode.WEEK) 6 else 29
                 Stepper(
                     label = if (mode == FreqMode.WEEK) tr("Fois par semaine", "Times per week") else tr("Fois par mois", "Times per month"),

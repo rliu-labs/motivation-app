@@ -63,7 +63,7 @@ class HabitEditViewModel(
     fun applyTemplate(t: HabitTemplate) = edit {
         it.copy(
             name = t.name, icon = t.icon, color = t.color, type = t.type, target = t.target, unit = t.unit,
-            freqNum = t.freqNum, freqDen = t.freqDen,
+            freqNum = t.freqNum, freqDen = t.freqDen, weekdays = 0,
         )
     }
 
@@ -75,7 +75,7 @@ class HabitEditViewModel(
             unit = h.unit.trim(),
             target = if (h.isNumeric) h.target.coerceAtLeast(0.1) else 1.0,
             freqNum = h.freqNum.coerceIn(1, h.freqDen.coerceAtLeast(1)),
-        )
+        ).let { if (it.weekdays != 0) it.copy(freqNum = 1, freqDen = 1) else it }
         val saved = if (isNew) clean.copy(id = repo.addHabit(clean)) else clean.also { repo.update(it) }
         context?.let { runCatching { HabitReminders.update(it, saved) } }
         onDone()

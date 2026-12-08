@@ -10,6 +10,7 @@ import app.sentier.domain.HabitTemplates
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -46,6 +47,9 @@ class MigrationTest {
         habits.setValue(habits.getHabit(id)!!, LocalDate.of(2026, 11, 25), 2.0)
         // Étape 4 : rappel par habitude, vide par défaut.
         assertEquals(null, habits.getHabit(id)!!.reminderMinute)
+        // Étape 6 : jours précis (aucun par défaut) et rappel de tâche (aucun par défaut).
+        assertEquals(0, habits.getHabit(id)!!.weekdays)
+        assertEquals(null, db.taskDao().getTask(tasks.single().id)!!.reminderMinute)
         habits.update(habits.getHabit(id)!!.copy(reminderMinute = 7 * 60))
         assertEquals(listOf(7 * 60), db.habitDao().habitsWithReminder().map { it.reminderMinute })
         // Étape 5 : note du jour attachée à l'habitude.
@@ -60,5 +64,22 @@ class MigrationTest {
         game.onStepsGoal(20_000)
         assertEquals(20, game.observe().first().totalXp)
         db.close()
+    }
+
+    /**
+     * Garde-fou pour les mises à jour : chaque version du schéma a sa migration depuis la précédente
+     * (sinon Room refuserait d'ouvrir la base de l'utilisateur), et son schéma est exporté.
+     */
+    @Test
+    fun everySchemaVersionHasItsMigration() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = AppDatabase.create(context, inMemory = true)
+        val version = db.openHelper.readableDatabase.version
+        db.close()
+        val steps = AppDatabase.MIGRATIONS.map { it.startVersion to it.endVersion }
+        assertEquals((1 until version).map { it to it + 1 }, steps)
+        for (v in 2..version) {
+            assertTrue("Schéma $v absent de app/schemas", java.io.File("schemas/app.sentier.data.AppDatabase/$v.json").exists())
+        }
     }
 }

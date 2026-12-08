@@ -217,6 +217,8 @@ class Settings(private val context: Context) {
             p[Keys.taskView]?.let { put("task_view", it) }
             p[Keys.celebratedLevel]?.let { put("celebrated_level", it) }
             p[Keys.celebratedBadges]?.let { put("celebrated_badges", JSONArray(it.toList())) }
+            p[Keys.language]?.let { put("language", it) }
+            p[Keys.healthAuto]?.let { put("health_sleep_sport", it) }
         }
     }
 
@@ -250,6 +252,9 @@ class Settings(private val context: Context) {
         o.optJSONArray("celebrated_badges")?.let { a ->
             p[Keys.celebratedBadges] = (0 until a.length()).mapNotNull { a.opt(it) as? String }.filter { it.length <= 40 }.toSet()
         }
+        // La langue choisie s'applique à la prochaine ouverture de l'appli.
+        o.optString("language").takeIf { v -> AppLanguage.entries.any { it.name == v } }?.let { p[Keys.language] = it }
+        bool("health_sleep_sport")?.let { p[Keys.healthAuto] = it }
         p.remove(Keys.adaptiveDay)
         // Le capteur repart de zéro : son compteur est propre à chaque téléphone.
         p.remove(Keys.sensorLastCounter)
