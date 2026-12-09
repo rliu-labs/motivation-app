@@ -225,4 +225,21 @@ class GameRepositoryTest {
         assertEquals("star", history.last().icon)
         assertEquals("gift", history.first().icon) // récompense supprimée : icône par défaut
     }
+
+    @Test
+    fun appRewardsAreBoughtOnceWithGoldAndDoNotCountAsActivity() = runBlocking {
+        val theme = app.sentier.domain.Cosmetics.byKey("theme_ocean")!! // 60 or
+        assertFalse(game.buyItem(theme)) // pas d'or
+        db.gameDao().insertEvent(GameEvent(kind = GameEvent.STEPS, refId = 0, day = today.minusDays(5).toEpochDay(), xp = 0, gold = 100))
+        assertTrue(game.buyItem(theme))
+        assertFalse(game.buyItem(theme)) // déjà à soi : pas de second achat
+        assertFalse(game.buyItem(app.sentier.domain.Cosmetics.default(app.sentier.domain.CosmeticKind.THEME))) // offert : rien à acheter
+        assertEquals(setOf(theme.id), game.ownedItems().first())
+        val state = game.observe().first()
+        assertEquals(40, state.gold)
+        // L'achat n'est pas une action : il ne prolonge pas la série et ne compte pas comme une récompense réelle.
+        assertEquals(0, state.streak.current)
+        assertFalse(state.badges.first { it.id == "reward_1" }.unlocked)
+        assertTrue(game.purchases().first().isEmpty())
+    }
 }

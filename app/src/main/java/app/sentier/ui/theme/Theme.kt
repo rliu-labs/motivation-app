@@ -7,6 +7,7 @@ package app.sentier.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -14,6 +15,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 
 private val Green = Color(0xFF2E7D5B)
@@ -61,13 +63,42 @@ val ListPalette: List<Long> = listOf(
     0xFFEF5350, 0xFF26A69A, 0xFF8D6E63, 0xFF5C6BC0,
 )
 
+/** Palette d'un thème acheté, tirée de sa couleur principale. */
+internal fun accentScheme(seed: Color, dark: Boolean): ColorScheme =
+    if (dark) {
+        darkColorScheme(
+            primary = lerp(seed, Color.White, 0.55f),
+            onPrimary = lerp(seed, Color.Black, 0.65f),
+            primaryContainer = lerp(seed, Color.Black, 0.45f),
+            onPrimaryContainer = lerp(seed, Color.White, 0.8f),
+            secondary = lerp(seed, Color.White, 0.65f),
+            tertiary = lerp(seed, Color.White, 0.4f),
+            background = lerp(Color(0xFF101010), seed, 0.08f),
+            surface = lerp(Color(0xFF101010), seed, 0.08f),
+        )
+    } else {
+        lightColorScheme(
+            primary = seed,
+            onPrimary = Color.White,
+            primaryContainer = lerp(seed, Color.White, 0.8f),
+            onPrimaryContainer = lerp(seed, Color.Black, 0.75f),
+            secondary = lerp(seed, Color.Black, 0.25f),
+            tertiary = lerp(seed, Color.Black, 0.1f),
+            background = lerp(Color.White, seed, 0.05f),
+            surface = lerp(Color.White, seed, 0.05f),
+        )
+    }
+
+/** [accent] : couleur d'un thème acheté (null : couleurs d'origine, celles du téléphone si possible). */
 @Composable
 fun SentierTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    accent: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = when {
+        accent != null -> accentScheme(accent, darkTheme)
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
