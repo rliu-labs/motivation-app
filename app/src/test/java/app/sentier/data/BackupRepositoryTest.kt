@@ -213,4 +213,24 @@ class BackupRepositoryTest {
         val internal = setOf("android_metadata", "room_master_table", "sqlite_sequence")
         assertEquals((tables - internal).sorted(), BackupRepository.TABLES.sorted())
     }
+
+    @Test
+    fun purchaseHistorySurvivesBackupAndOldBackupsRebuildIt() = runBlocking {
+        fill()
+        val game = GameRepository(source.gameDao()) { today }
+        val reward = game.observe().first().rewards.first { it.name == "Un café en terrasse" }
+        source.gameDao().insertEvent(GameEvent(kind = GameEvent.STEPS, refId = 0, day = today.toEpochDay(), xp = 0, gold = 100))
+        assertTrue(game.buy(reward))
+        val text = BackupRepository(source, settings).export()
+
+        val repo = BackupRepository(target, settings)
+        repo.restore(repo.read(text))
+        assertEquals(listOf("Un café en terrasse"), target.gameDao().observePurchases().first().map { it.name })
+
+        // Sauvegarde d'avant l'historique (schéma 6, sans la table) : il est reconstitué depuis le journal.
+        val old = JSONObject(text).put("schema", 6)
+        old.getJSONObject("tables").remove("reward_purchase")
+        repo.restore(repo.read(old.toString()))
+        assertEquals(listOf("Un café en terrasse"), target.gameDao().observePurchases().first().map { it.name })
+    }
 }

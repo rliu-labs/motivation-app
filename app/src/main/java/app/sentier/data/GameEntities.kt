@@ -57,6 +57,22 @@ data class Reward(
     val position: Int = 0,
 )
 
+/**
+ * Historique des récompenses obtenues. Le nom, l'icône et le prix sont recopiés au moment de l'achat :
+ * l'historique reste juste même si la récompense est ensuite renommée, changée de prix ou supprimée.
+ * L'or dépensé, lui, reste compté par le journal du jeu (un événement d'achat).
+ */
+@Entity(tableName = "reward_purchase", indices = [Index("day")])
+data class RewardPurchase(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "reward_id") val rewardId: Long,
+    val name: String,
+    val icon: String,
+    val cost: Int,
+    val day: Long,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)
+
 data class GameTotals(val xp: Int, val gold: Int)
 
 data class KindCount(val kind: Int, val count: Int)

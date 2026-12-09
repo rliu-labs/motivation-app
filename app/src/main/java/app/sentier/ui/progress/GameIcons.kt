@@ -69,5 +69,8 @@ object GameIcons {
         "snow" to Icons.Filled.AcUnit,
     )
 
+    /** Icônes proposées pour une récompense réelle. */
+    val rewardChoices = listOf("gift", "tv", "cake", "game", "star", "heart", "beach", "sport", "map", "sun", "moon", "celebration")
+
     fun of(name: String): ImageVector = byName[name] ?: Icons.Filled.Redeem
 }
