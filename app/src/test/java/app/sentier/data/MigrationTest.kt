@@ -55,6 +55,9 @@ class MigrationTest {
         // Étape 5 : note du jour attachée à l'habitude.
         habits.setNote(id, LocalDate.of(2026, 11, 25), "Première note")
         assertEquals(listOf("Première note"), db.habitDao().observeNotes(id).first().map { it.text })
+        // Étape 8 : humeur du jour, table créée par la migration.
+        db.habitDao().putMood(Mood(20_000, 4, 1L))
+        assertEquals(4, db.habitDao().observeMood(20_000).first()!!.level)
         db.habitDao().putSteps(DailySteps(20_000, 1234))
         assertEquals(1234L, db.habitDao().observeTotalSteps().first())
 

@@ -87,4 +87,18 @@ interface HabitDao {
 
     @Query("SELECT COALESCE(SUM(steps), 0) FROM daily_steps")
     fun observeTotalSteps(): Flow<Long>
+
+    // --- Humeur du jour ---
+
+    @Query("SELECT * FROM mood WHERE day >= :fromDay ORDER BY day")
+    fun observeMoodsSince(fromDay: Long): Flow<List<Mood>>
+
+    @Query("SELECT * FROM mood WHERE day = :day")
+    fun observeMood(day: Long): Flow<Mood?>
+
+    @Upsert
+    suspend fun putMood(mood: Mood)
+
+    @Query("DELETE FROM mood WHERE day = :day")
+    suspend fun deleteMood(day: Long)
 }

@@ -5,6 +5,9 @@
  */
 package app.sentier.data
 
+import app.sentier.domain.HealthLink
+import app.sentier.domain.MoodAverage
+import app.sentier.domain.MoodInsights
 import app.sentier.domain.tr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -48,6 +51,16 @@ data class Stats(
     val xp: Int = 0,
     val activeDays: Int = 0,
     val habitRates: List<HabitRate> = emptyList(),
+    /** Humeur moyenne de chaque barre (1 à 5), 0 quand rien n'est noté ; même ordre que [buckets]. */
+    val moodLevels: List<Float> = emptyList(),
+    /** Nombre de jours notés sur la période. */
+    val moodDays: Int = 0,
+    /** Humeur moyenne sur la période, 0 si rien n'est noté. */
+    val moodAverage: Double = 0.0,
+    /** Pas des bonnes journées (humeur 4-5) comparés aux autres jours notés. */
+    val stepsByMood: MoodAverage = MoodAverage(0.0, 0, 0.0, 0),
+    /** Heures de sommeil des bonnes journées comparées aux autres (vide sans habitude de sommeil chiffrée). */
+    val sleepByMood: MoodAverage = MoodAverage(0.0, 0, 0.0, 0),
     val loading: Boolean = true,
 )
 
@@ -113,8 +126,9 @@ class StatsRepository(
             habitDao.observeStepsSince(from),
             gameDao.observeEventsSince(from),
             habits.observeHabitsWithStats(),
-        ) { steps, events, habitStats ->
-            build(period, today, steps.associate { it.day to it.steps }, events, habitStats)
+            habitDao.observeMoodsSince(from),
+        ) { steps, events, habitStats, moods ->
+            build(period, today, steps.associate { it.day to it.steps }, events, habitStats, moods.associate { it.day to it.level })
         }
     }
 
@@ -137,6 +151,7 @@ class StatsRepository(
             steps: Map<Long, Long>,
             events: List<GameEvent>,
             habitStats: List<HabitWithStats>,
+            moods: Map<Long, Int> = emptyMap(),
         ): Stats {
             val start = firstDay(period, today)
             val first = start.toEpochDay()
@@ -168,6 +183,18 @@ class StatsRepository(
                 val days = (last - since + 1).toInt().coerceAtLeast(1)
                 HabitRate(h.habit.name, h.habit.color, (since..last).count { h.isDoneOn(it) }, days)
             }
+            val moodRange = moods.filterKeys { it in first..last }
+            val moodLevels = when (period) {
+                StatsPeriod.WEEK, StatsPeriod.MONTH -> (first..last).map { MoodInsights.average(moodRange, it..it).toFloat() }
+                StatsPeriod.YEAR -> (0L..11L).map { m ->
+                    val month = start.plusMonths(m)
+                    MoodInsights.average(moodRange, month.toEpochDay()..month.plusMonths(1).minusDays(1).toEpochDay()).toFloat()
+                }
+            }
+            // Heures de sommeil par jour : l'habitude de sommeil chiffrée, qu'elle soit saisie à la main ou lue dans Health Connect.
+            val sleep = habitStats.filter { !it.habit.archived && HealthLink.isSleep(it.habit) }
+                .flatMap { h -> h.values.mapNotNull { (day, v) -> HealthLink.sleepHours(h.habit, v)?.let { day to it } } }
+                .toMap()
             return Stats(
                 period = period,
                 buckets = buckets,
@@ -181,6 +208,11 @@ class StatsRepository(
                 xp = inRange.sumOf { it.xp },
                 activeDays = inRange.filter { GameEvent.isActivity(it.kind) }.map { it.day }.distinct().size,
                 habitRates = rates,
+                moodLevels = moodLevels,
+                moodDays = moodRange.size,
+                moodAverage = MoodInsights.average(moodRange, first..last),
+                stepsByMood = MoodInsights.compare(moodRange, stepDays.mapValues { it.value.toDouble() }),
+                sleepByMood = MoodInsights.compare(moodRange, sleep),
                 loading = false,
             )
         }

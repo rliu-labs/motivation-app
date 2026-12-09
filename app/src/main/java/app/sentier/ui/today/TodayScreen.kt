@@ -134,6 +134,7 @@ fun TodayScreen(
             }
             item { ProgressCard(done = state.done.size, total = state.total) }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
+            item { MoodCard() }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
             if (todayHabits.isNotEmpty()) {
                 item { SectionHeader(tr("Habitudes du jour", "Today's habits")) }

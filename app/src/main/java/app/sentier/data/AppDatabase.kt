@@ -16,9 +16,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Task::class, TaskList::class, Habit::class, HabitLog::class, DailySteps::class,
-        GameEvent::class, Reward::class, HabitNote::class, RewardPurchase::class,
+        GameEvent::class, Reward::class, HabitNote::class, RewardPurchase::class, Mood::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
          * chaque changement de schéma ajoute ici sa migration (vérifié par MigrationTest), pour que
          * la mise à jour de l'appli garde toutes les données.
          */
-        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7) }
+        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8) }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -136,6 +136,17 @@ abstract class AppDatabase : RoomDatabase() {
                     "FROM game_event e LEFT JOIN reward r ON r.id = e.ref_id WHERE e.kind = ${GameEvent.PURCHASE} ORDER BY e.id",
                 arrayOf<Any>(tr("Récompense supprimée", "Deleted reward")),
             )
+        }
+
+
+        /** Humeur du jour : nouvelle table, rien n'est perdu. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `mood` (`day` INTEGER NOT NULL, `level` INTEGER NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, PRIMARY KEY(`day`))"
+                )
+            }
         }
 
         /** Ajoute une colonne sauf si elle existe déjà (une migration rejouée ne doit jamais échouer). */

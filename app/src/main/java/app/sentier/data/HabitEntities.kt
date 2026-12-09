@@ -97,6 +97,14 @@ data class DailySteps(
     val steps: Long,
 )
 
+/** Humeur du jour, de 1 (très difficile) à 5 (super), notée le soir. Un seul enregistrement par jour. */
+@Entity(tableName = "mood")
+data class Mood(
+    @PrimaryKey val day: Long,
+    val level: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
 /** Jours de la semaine en masque de bits : lundi = 1 … dimanche = 64. */
 object Weekdays {
     const val WORK_DAYS = 0b0011111

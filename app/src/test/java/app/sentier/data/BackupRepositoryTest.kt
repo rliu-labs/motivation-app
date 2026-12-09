@@ -182,6 +182,24 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun moodsSurviveBackupAndOlderBackupsStillRestore() = runBlocking {
+        fill()
+        source.habitDao().putMood(Mood(today.toEpochDay(), 5, 1L))
+        source.habitDao().putMood(Mood(today.minusDays(1).toEpochDay(), 2, 1L))
+        val text = BackupRepository(source, settings).export()
+
+        val repo = BackupRepository(target, settings)
+        repo.restore(repo.read(text))
+        assertEquals(listOf(2, 5), target.habitDao().observeMoodsSince(0).first().map { it.level })
+
+        // Sauvegarde du schéma 7 (avant l'humeur, sans la table) : toujours lisible, aucune humeur.
+        val old = JSONObject(text).put("schema", 7)
+        old.getJSONObject("tables").remove("mood")
+        repo.restore(repo.read(old.toString()))
+        assertTrue(target.habitDao().observeMoodsSince(0).first().isEmpty())
+    }
+
+    @Test
     fun newFieldsSurviveBackupAndOlderBackupsStillRestore() = runBlocking {
         fill()
         val water = source.habitDao().observeHabits().first().single()

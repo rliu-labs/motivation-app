@@ -124,7 +124,7 @@ class BackupRepository(
         const val FORMAT = "sentier-sauvegarde"
 
         /** Version du schéma de la base (voir AppDatabase). */
-        const val SCHEMA = 7
+        const val SCHEMA = 8
 
         /** Plus ancienne version encore lisible : les colonnes ajoutées depuis gardent leur valeur par défaut. */
         const val MIN_SCHEMA = 3
@@ -133,10 +133,10 @@ class BackupRepository(
         const val MAX_CHARS = 30_000_000
 
         /** Tables sauvegardées, les tables liées après celles dont elles dépendent. */
-        val TABLES = listOf("task_list", "task", "habit", "habit_log", "habit_note", "daily_steps", "game_event", "reward", "reward_purchase")
+        val TABLES = listOf("task_list", "task", "habit", "habit_log", "habit_note", "mood", "daily_steps", "game_event", "reward", "reward_purchase")
 
-        /** Tables présentes dans toute sauvegarde lisible (les notes n'existent que depuis le schéma 5). */
-        private val REQUIRED_TABLES = TABLES - "habit_note" - "reward_purchase"
+        /** Tables présentes dans toute sauvegarde lisible (les notes n'existent que depuis le schéma 5, les achats depuis le 7, l'humeur depuis le 8). */
+        private val REQUIRED_TABLES = TABLES - "habit_note" - "reward_purchase" - "mood"
 
         /** Nom proposé pour le fichier de sauvegarde. */
         fun fileName(day: java.time.LocalDate): String = "sentier-sauvegarde-$day.json"
