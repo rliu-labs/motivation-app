@@ -87,8 +87,8 @@ class ScreenshotTest {
             rule.onNodeWithText("Progrès").performClick()
             waitFor("Boutique de récompenses")
             save(scenario, "progres")
-            rule.onNodeWithText("Défis de la semaine", substring = true).performScrollTo()
-            waitFor("Défis de la semaine")
+            rule.onNodeWithText("Quêtes de la semaine", substring = true).performScrollTo()
+            waitFor("Quêtes de la semaine")
             save(scenario, "defis")
 
             rule.onNodeWithText("Statistiques").performScrollTo().performClick()

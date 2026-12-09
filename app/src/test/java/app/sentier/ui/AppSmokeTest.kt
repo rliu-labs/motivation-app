@@ -142,8 +142,8 @@ class AppSmokeTest {
     @Test
     fun openChallengesAndTreasures() {
         rule.onNodeWithText("Progrès").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Défis de la semaine (0 sur 6)")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Défis de la semaine (0 sur 6)").performScrollTo().assertIsDisplayed()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Quêtes de la semaine (0 sur 3)")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Quêtes de la semaine (0 sur 3)").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("La route de la soie").performScrollTo().assertIsDisplayed()
         // Le défi saisonnier en cours peut afficher le même conseil, selon la date.
         rule.onAllNodesWithText("Ajoute l'habitude « Faire du sport » pour relever ce défi.").onFirst().assertExists()

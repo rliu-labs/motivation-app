@@ -38,7 +38,7 @@ class ChallengesTest {
             WeekActivity(weekStart = 0, today = 3, steps = 70_000, tasks = 4, hardTasks = 3, habits = 15, activeDays = 4, sportRun = 9, hasSport = true)
         )
         val done = week.filter { it.done }.map { it.title }.toSet()
-        assertEquals(setOf("La route de la soie", "Esprit olympique", "Les travaux d'Hercule", "Le rituel du maté"), done)
+        assertEquals(setOf("La route de la soie", "Esprit olympique", "Les travaux d'Hercule", "Le rituel du maté", "Petit tour"), done)
         val sport = week.first { it.title == "Esprit olympique" }
         assertEquals(7L, sport.current)
         assertNull(sport.hint)

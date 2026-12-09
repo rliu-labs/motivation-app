@@ -64,13 +64,13 @@ class ChallengeRepositoryTest {
         assertEquals(4L, week.list.first { it.title == "Kaizen" }.current)
 
         val done = challenges.sync().quests.map { it.title }
-        assertEquals(listOf("La route de la soie", "Esprit olympique"), done)
+        assertEquals(listOf("La route de la soie", "Esprit olympique", "Petit tour"), done)
         assertTrue(challenges.sync().quests.isEmpty())
-        assertEquals(setOf(0, 1), challenges.observe().first().rewarded)
+        assertEquals(setOf(0, 1, 6), challenges.observe().first().rewarded)
 
         val state = game.observe().first()
         // 7 séances (10 XP chacune) + 60 + 80 de bonus.
-        assertEquals(70 + 60 + 80, state.totalXp)
+        assertEquals(70 + 60 + 80 + 40, state.totalXp)
         assertTrue(state.badges.first { it.id == "challenge_1" }.unlocked)
         assertTrue(state.treasures.first { it.id == "panama" }.owned)
         // Le bonus ne compte pas comme une journée d'action de plus.
@@ -94,9 +94,9 @@ class ChallengeRepositoryTest {
     @Test
     fun bonusIsPaidOnceWhenAllThreeQuestsAreDone() = runBlocking {
         val threeQuests = ChallengeRepository(db.gameDao(), db.habitDao(), game, { today }) { all, _, _ ->
-            all.filter { it.index in setOf(3, 4, 2) }
+            all.filter { it.index in setOf(3, 4, 7) }
         }
-        repeat(10) { i ->
+        repeat(15) { i ->
             val id = tasks.addTask("Tâche $i")
             tasks.update(db.taskDao().getTask(id)!!.copy(difficulty = if (i < 3) 3 else 1))
             tasks.complete(id)
@@ -122,7 +122,7 @@ class ChallengeRepositoryTest {
     @Test
     fun bonusWaitsForTheLastQuest() = runBlocking {
         val threeQuests = ChallengeRepository(db.gameDao(), db.habitDao(), game, { today }) { all, _, _ ->
-            all.filter { it.index in setOf(3, 4, 2) }
+            all.filter { it.index in setOf(3, 4, 7) }
         }
         tasks.complete(tasks.addTask("Seule"))
         assertFalse(threeQuests.sync().bonus)
