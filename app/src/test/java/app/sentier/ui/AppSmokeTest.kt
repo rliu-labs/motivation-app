@@ -144,9 +144,8 @@ class AppSmokeTest {
         rule.onNodeWithText("Progrès").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Quêtes de la semaine (0 sur 3)")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Quêtes de la semaine (0 sur 3)").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("La route de la soie").performScrollTo().assertIsDisplayed()
-        // Le défi saisonnier en cours peut afficher le même conseil, selon la date.
-        rule.onAllNodesWithText("Ajoute l'habitude « Faire du sport » pour relever ce défi.").onFirst().assertExists()
+        // Les trois quêtes dépendent de la date : on vérifie le gros bonus, toujours présent.
+        rule.onNodeWithText("Gros bonus de la semaine").performScrollTo().assertIsDisplayed()
 
         rule.onNodeWithText("Voyage").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Tour du monde")).fetchSemanticsNodes().isNotEmpty() }
