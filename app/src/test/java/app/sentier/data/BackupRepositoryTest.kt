@@ -62,17 +62,20 @@ class BackupRepositoryTest {
         settings.addTreasuresSeen(listOf("compass"))
         settings.setLanguage(AppLanguage.EN)
         settings.setHealthAuto(true)
+        settings.setFreezeNotified(3)
         val text = BackupRepository(source, settings).export()
 
         // Réglages modifiés entre-temps : la restauration les remet.
         settings.setGoal(6_000)
         settings.setLanguage(AppLanguage.FR)
         settings.setHealthAuto(false)
+        settings.setFreezeNotified(0)
         val repo = BackupRepository(target, settings)
         val file = repo.read(text)
         assertEquals(3, file.tasks)
         assertEquals(1, file.habits)
         repo.restore(file)
+        assertEquals(3, settings.freezeNotified())
 
         val tasks = target.taskDao()
         assertEquals(

@@ -386,12 +386,29 @@ private fun StreakCard(state: GameState, onBuyFreeze: () -> Unit) {
                         tr("Gels de série : ${s.freezes} sur ${Streaks.MAX_FREEZES}", "Streak freezes: ${s.freezes} of ${Streaks.MAX_FREEZES}"),
                         style = MaterialTheme.typography.titleSmall,
                     )
+                    Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(Streaks.MAX_FREEZES) { i ->
+                            Icon(
+                                Icons.Filled.AcUnit,
+                                contentDescription = null,
+                                tint = if (i < s.freezes) Color(0xFF039BE5) else MaterialTheme.colorScheme.outlineVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
                     Text(
-                        tr("Quand il ne reste plus de jour de repos, un gel protège la série pour un jour manqué. ", "When no rest days are left, a freeze protects the streak for one missed day. ") +
-                            tr("Un gel est offert chaque trimestre.", "You get a free freeze every quarter."),
+                        tr("Un jour sans action, quand il ne reste plus de jour de repos, un gel est utilisé tout seul pour protéger la série et tu es prévenu par une notification. ", "On a day with no action, when no rest days are left, a freeze is used automatically to protect the streak and you get a notification. ") +
+                            tr("Un gel est offert chaque trimestre, ou s'achète ici (${Streaks.MAX_FREEZES} au plus).", "You get a free freeze every quarter, or you can buy one here (${Streaks.MAX_FREEZES} at most)."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (s.freezesUsed > 0) {
+                        Text(
+                            tr("Déjà utilisés : ${s.freezesUsed}", "Used so far: ${s.freezesUsed}"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 val canBuy = s.freezes < Streaks.MAX_FREEZES && state.gold >= Streaks.FREEZE_COST
                 FilledTonalButton(onClick = onBuyFreeze, enabled = canBuy, modifier = Modifier.padding(start = 8.dp)) {
