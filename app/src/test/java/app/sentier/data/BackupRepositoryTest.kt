@@ -272,5 +272,6 @@ class BackupRepositoryTest {
         assertEquals("confetti_gold", settings.equipped.first().confetti.key)
         // Réglages partagés entre les tests : on remet l'effet d'origine.
         settings.equip(app.sentier.domain.Cosmetics.default(app.sentier.domain.CosmeticKind.CONFETTI))
+        Unit
     }
 }
