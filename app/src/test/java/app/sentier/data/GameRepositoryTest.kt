@@ -193,4 +193,36 @@ class GameRepositoryTest {
         game.deleteReward(reward)
         assertNull(game.observe().first().rewards.firstOrNull { it.id == id })
     }
+
+    @Test
+    fun purchasesAreKeptInHistoryEvenIfTheRewardChanges() = runBlocking {
+        val id = game.addReward("Un resto", 5, icon = "cake")
+        val reward = game.observe().first().rewards.first { it.id == id }
+        repeat(5) { tasks.complete(tasks.addTask("T$it")) } // 10 or
+        assertTrue(game.buy(reward))
+        assertFalse(game.buy(reward.copy(cost = 500))) // pas assez d'or : rien dans l'historique
+        // La récompense est renommée puis supprimée : l'historique garde ce qui a été obtenu.
+        game.updateReward(reward.copy(name = "Autre chose", cost = 9))
+        game.deleteReward(reward)
+        val history = game.purchases().first()
+        assertEquals(1, history.size)
+        assertEquals("Un resto", history.single().name)
+        assertEquals("cake", history.single().icon)
+        assertEquals(5, history.single().cost)
+        assertEquals(today.toEpochDay(), history.single().day)
+    }
+
+    @Test
+    fun historyCanBeRebuiltFromTheGameLog() = runBlocking {
+        val id = game.addReward("Un café", 3, icon = "star")
+        db.gameDao().insertEvent(GameEvent(kind = GameEvent.PURCHASE, refId = id, day = 20_000, xp = 0, gold = -3))
+        db.gameDao().insertEvent(GameEvent(kind = GameEvent.PURCHASE, refId = 9_999, day = 20_001, xp = 0, gold = -7))
+        AppDatabase.backfillPurchases(db.openHelper.writableDatabase)
+        val history = game.purchases().first()
+        assertEquals(listOf(20_001L, 20_000L), history.map { it.day })
+        assertEquals(listOf(7, 3), history.map { it.cost })
+        assertEquals("Un café", history.last().name)
+        assertEquals("star", history.last().icon)
+        assertEquals("gift", history.first().icon) // récompense supprimée : icône par défaut
+    }
 }

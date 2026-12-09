@@ -177,7 +177,10 @@ class GameRepository(
     suspend fun buy(reward: Reward): Boolean = purchase.withLock {
         // Le verrou empêche deux appuis rapides de dépenser deux fois le même or.
         if (dao.gold() < reward.cost) return@withLock false
-        dao.insertEvent(GameEvent(kind = GameEvent.PURCHASE, refId = reward.id, day = today().toEpochDay(), xp = 0, gold = -reward.cost))
+        val day = today().toEpochDay()
+        dao.insertEvent(GameEvent(kind = GameEvent.PURCHASE, refId = reward.id, day = day, xp = 0, gold = -reward.cost))
+        // Le nom, l'icône et le prix sont recopiés : l'historique reste juste si la récompense change plus tard.
+        dao.insertPurchase(RewardPurchase(rewardId = reward.id, name = reward.name, icon = reward.icon, cost = reward.cost, day = day))
         true
     }
 
@@ -189,8 +192,11 @@ class GameRepository(
         true
     }
 
-    suspend fun addReward(name: String, cost: Int): Long =
-        dao.insertReward(Reward(name = name.trim(), cost = cost.coerceAtLeast(1)))
+    /** Récompenses déjà obtenues, la plus récente d'abord. */
+    fun purchases(): Flow<List<RewardPurchase>> = dao.observePurchases()
+
+    suspend fun addReward(name: String, cost: Int, icon: String = "gift"): Long =
+        dao.insertReward(Reward(name = name.trim(), cost = cost.coerceAtLeast(1), icon = icon))
 
     suspend fun updateReward(reward: Reward) = dao.updateReward(reward.copy(name = reward.name.trim(), cost = reward.cost.coerceAtLeast(1)))
     suspend fun deleteReward(reward: Reward) = dao.deleteReward(reward)
