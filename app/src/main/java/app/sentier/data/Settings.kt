@@ -116,7 +116,13 @@ class Settings(private val context: Context) {
         val autoBackupError = stringPreferencesKey("auto_backup_error")
         val healthAuto = booleanPreferencesKey("health_sleep_sport")
         val language = stringPreferencesKey("language")
+        val freezeNotified = intPreferencesKey("freeze_notified_used")
     }
+
+    /** Nombre de gels déjà annoncés par notification (null tant que la première vérification n'a pas eu lieu). */
+    suspend fun freezeNotified(): Int? = context.dataStore.data.first()[Keys.freezeNotified]
+
+    suspend fun setFreezeNotified(used: Int) = context.dataStore.edit { it[Keys.freezeNotified] = used.coerceAtLeast(0) }
 
     /** Langue de l'appli. Français par défaut, comme avant l'arrivée de l'anglais. */
     val language: Flow<AppLanguage> = context.dataStore.data.map { p ->
@@ -219,6 +225,7 @@ class Settings(private val context: Context) {
             p[Keys.celebratedBadges]?.let { put("celebrated_badges", JSONArray(it.toList())) }
             p[Keys.language]?.let { put("language", it) }
             p[Keys.healthAuto]?.let { put("health_sleep_sport", it) }
+            p[Keys.freezeNotified]?.let { put("freeze_notified_used", it) }
         }
     }
 
@@ -255,6 +262,7 @@ class Settings(private val context: Context) {
         // La langue choisie s'applique à la prochaine ouverture de l'appli.
         o.optString("language").takeIf { v -> AppLanguage.entries.any { it.name == v } }?.let { p[Keys.language] = it }
         bool("health_sleep_sport")?.let { p[Keys.healthAuto] = it }
+        int("freeze_notified_used", 0..100_000)?.let { p[Keys.freezeNotified] = it }
         p.remove(Keys.adaptiveDay)
         // Le capteur repart de zéro : son compteur est propre à chaque téléphone.
         p.remove(Keys.sensorLastCounter)

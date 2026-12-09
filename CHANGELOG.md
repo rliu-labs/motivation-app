@@ -3,6 +3,24 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.24.0] - 2026-12-08
+
+Le gel de série te prévient quand il te sauve.
+
+### Ajouté
+- Notification « Un gel a protégé ta série » : dès qu'un gel est utilisé pour un jour manqué, avec la série
+  qui continue et le nombre de gels restants. Vérifié à l'ouverture de l'appli et une fois par jour en arrière-plan.
+  Au premier lancement de cette version, rien n'est annoncé pour les gels déjà utilisés.
+- Carte de la série plus claire : flocons pleins ou vides pour les gels en réserve (2 au plus), explication
+  de l'usage automatique, et nombre de gels déjà utilisés.
+
+### Modifié
+- Pas de changement de schéma de la base (toujours version 6, aucune migration nécessaire). Le nombre de gels
+  déjà annoncés est un réglage, inclus dans la sauvegarde JSON ; les anciennes sauvegardes restent lisibles.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
+
 ## [0.23.0] - 2026-12-08
 
 Ordre des tâches, jours précis pour les habitudes, rappels de tâches et félicitations.
