@@ -17,6 +17,10 @@ Historique des récompenses réelles et choix de l'icône.
 - Base de données en version 7 (migration 6→7 : nouvelle table d'historique, reconstituée depuis tes
   achats passés, rien n'est perdu). La sauvegarde JSON inclut l'historique ; les anciennes sauvegardes
   restent lisibles et l'historique est alors reconstitué.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
+
 ## [0.24.0] - 2026-12-08
 
 Le gel de série te prévient quand il te sauve.
