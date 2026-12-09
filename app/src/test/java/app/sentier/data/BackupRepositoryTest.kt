@@ -254,4 +254,24 @@ class BackupRepositoryTest {
         repo.restore(repo.read(old.toString()))
         assertEquals(listOf("Un café en terrasse"), target.gameDao().observePurchases().first().map { it.name })
     }
+
+    @Test
+    fun appRewardsAndTheirChoiceSurviveBackup() = runBlocking {
+        fill()
+        val game = GameRepository(source.gameDao()) { today }
+        source.gameDao().insertEvent(GameEvent(kind = GameEvent.STEPS, refId = 0, day = today.toEpochDay(), xp = 0, gold = 100))
+        val confetti = app.sentier.domain.Cosmetics.byKey("confetti_gold")!!
+        assertTrue(game.buyItem(confetti))
+        settings.equip(confetti)
+        val text = BackupRepository(source, settings).export()
+
+        settings.equip(app.sentier.domain.Cosmetics.default(app.sentier.domain.CosmeticKind.CONFETTI))
+        val repo = BackupRepository(target, settings)
+        repo.restore(repo.read(text))
+        assertEquals(setOf(confetti.id), GameRepository(target.gameDao()) { today }.ownedItems().first())
+        assertEquals("confetti_gold", settings.equipped.first().confetti.key)
+        // Réglages partagés entre les tests : on remet l'effet d'origine.
+        settings.equip(app.sentier.domain.Cosmetics.default(app.sentier.domain.CosmeticKind.CONFETTI))
+        Unit
+    }
 }

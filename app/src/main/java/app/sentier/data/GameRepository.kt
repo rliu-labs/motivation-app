@@ -6,6 +6,7 @@
 package app.sentier.data
 
 import app.sentier.domain.Badge
+import app.sentier.domain.Cosmetic
 import app.sentier.domain.Badges
 import app.sentier.domain.GameRules
 import app.sentier.domain.WorldTour
@@ -25,6 +26,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 /** Gain affiché après une action (« +20 XP · +4 or »). */
@@ -197,6 +199,16 @@ class GameRepository(
         val state = observe().first()
         if (state.streak.freezes >= Streaks.MAX_FREEZES || dao.gold() < Streaks.FREEZE_COST) return@withLock false
         dao.insertEvent(GameEvent(kind = GameEvent.FREEZE, refId = 0, day = today().toEpochDay(), xp = 0, gold = -Streaks.FREEZE_COST))
+        true
+    }
+
+    /** Identifiants des récompenses de l'appli déjà achetées. */
+    fun ownedItems(): Flow<Set<Int>> = dao.observeRefDays(GameEvent.ITEM).map { rows -> rows.map { it.refId.toInt() }.toSet() }
+
+    /** Achète une récompense de l'appli si l'or suffit et qu'elle n'est pas déjà à soi. */
+    suspend fun buyItem(item: Cosmetic): Boolean = purchase.withLock {
+        if (item.cost <= 0 || dao.countEventsEver(GameEvent.ITEM, item.id.toLong()) > 0 || dao.gold() < item.cost) return@withLock false
+        dao.insertEvent(GameEvent(kind = GameEvent.ITEM, refId = item.id.toLong(), day = today().toEpochDay(), xp = 0, gold = -item.cost))
         true
     }
 

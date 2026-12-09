@@ -76,6 +76,9 @@ private val ConfettiColors = listOf(
     Color(0xFFAB47BC), Color(0xFF26A69A), Color(0xFFFF9800),
 )
 
+/** Couleurs des confettis, selon l'effet équipé. */
+val LocalConfettiColors = androidx.compose.runtime.staticCompositionLocalOf { ConfettiColors }
+
 private class Piece(
     val x: Float, val vx: Float, val vy: Float, val spin: Float,
     val color: Color, val w: Float, val h: Float, val sway: Float,
@@ -85,7 +88,8 @@ private class Piece(
 @Composable
 fun Confetti(trigger: Any, modifier: Modifier = Modifier) {
     if (animationsOff()) return
-    val pieces = remember(trigger) {
+    val colors = LocalConfettiColors.current
+    val pieces = remember(trigger, colors) {
         val r = Random(trigger.hashCode())
         List(140) {
             val angle = Math.toRadians(r.nextDouble(-120.0, -60.0))
@@ -95,7 +99,7 @@ fun Confetti(trigger: Any, modifier: Modifier = Modifier) {
                 vx = (cos(angle) * speed * 0.35).toFloat(),
                 vy = (sin(angle) * speed).toFloat(),
                 spin = r.nextFloat() * 720f - 360f,
-                color = ConfettiColors[r.nextInt(ConfettiColors.size)],
+                color = colors[r.nextInt(colors.size)],
                 w = r.nextFloat() * 6f + 6f,
                 h = r.nextFloat() * 4f + 4f,
                 sway = r.nextFloat() * 6.28f,

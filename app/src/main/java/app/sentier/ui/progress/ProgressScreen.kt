@@ -80,6 +80,8 @@ import app.sentier.data.GameState
 import app.sentier.domain.AppLanguage
 import app.sentier.ui.common.AppLocale
 import app.sentier.data.Reward
+import app.sentier.domain.CosmeticKind
+import app.sentier.domain.Cosmetics
 import app.sentier.data.RewardPurchase
 import app.sentier.data.ThemeMode
 import app.sentier.domain.Badge
@@ -100,6 +102,9 @@ private fun languageLabel(l: AppLanguage): String = when (l) {
 /** Couleur de l'or, lisible sur fond clair et sombre. */
 val GoldColor = Color(0xFFE0A100)
 
+/** Icône de profil équipée, montrée à côté du niveau. */
+val LocalAvatar = androidx.compose.runtime.staticCompositionLocalOf { Cosmetics.default(CosmeticKind.AVATAR) }
+
 @Composable
 fun ProgressScreen(
     onOpenCredits: () -> Unit,
@@ -112,6 +117,8 @@ fun ProgressScreen(
     val challenges by vm.challenges.collectAsStateWithLifecycle()
     val seasons by vm.seasons.collectAsStateWithLifecycle()
     val purchases by vm.purchases.collectAsStateWithLifecycle()
+    val owned by vm.ownedItems.collectAsStateWithLifecycle()
+    val equipped by vm.equipped.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
     val language by vm.language.collectAsStateWithLifecycle()
     val activity = LocalContext.current as? Activity
@@ -194,6 +201,8 @@ fun ProgressScreen(
                 }
             }
         }
+
+        AppRewardsSection(state.gold, owned, equipped, onBuy = vm::buyItem, onEquip = vm::equip)
 
         val unlocked = state.badges.count { it.unlocked }
         SectionHeader(tr("Badges ($unlocked sur ${state.badges.size})", "Badges ($unlocked of ${state.badges.size})"))
@@ -320,6 +329,9 @@ private fun LevelCard(state: GameState) {
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val avatar = LocalAvatar.current
+                Icon(GameIcons.of(avatar.icon), contentDescription = null, tint = Color(avatar.color), modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(tr("Niveau ${state.level.level}", "Level ${state.level.level}"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Icon(Icons.Filled.Paid, contentDescription = null, tint = GoldColor)
                 Spacer(Modifier.width(6.dp))
@@ -649,6 +661,8 @@ fun GameSummary(state: GameState, onClick: () -> Unit, modifier: Modifier = Modi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        val avatar = LocalAvatar.current
+        Icon(GameIcons.of(avatar.icon), contentDescription = null, tint = Color(avatar.color), modifier = Modifier.size(18.dp))
         Text(tr("Niveau ${state.level.level}", "Level ${state.level.level}"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         LinearProgressIndicator(
             progress = { state.level.progress },

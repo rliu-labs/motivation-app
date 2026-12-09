@@ -35,6 +35,11 @@ import app.sentier.ui.SentierRoot
 import app.sentier.ui.onboarding.OnboardingScreen
 import app.sentier.ui.onboarding.OnboardingViewModel
 import app.sentier.ui.theme.SentierTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import app.sentier.domain.Cosmetics
+import app.sentier.domain.Equipped
+import app.sentier.ui.celebrate.LocalConfettiColors
+import app.sentier.ui.progress.LocalAvatar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -111,13 +116,20 @@ class MainActivity : ComponentActivity() {
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
-            SentierTheme(darkTheme = dark) {
+            val equipped by settings.equipped.collectAsStateWithLifecycle(Equipped())
+            val accent = equipped.theme.takeIf { it.cost > 0 }?.let { androidx.compose.ui.graphics.Color(it.color) }
+            SentierTheme(darkTheme = dark, accent = accent) {
+              CompositionLocalProvider(
+                LocalConfettiColors provides Cosmetics.confettiColors(equipped.confetti.key).map { androidx.compose.ui.graphics.Color(it) },
+                LocalAvatar provides equipped.avatar,
+              ) {
                 var showOnboarding by remember { mutableStateOf(firstLaunch) }
                 if (showOnboarding) {
                     OnboardingScreen(onDone = { showOnboarding = false })
                 } else {
                     SentierRoot(openRequest = openRequest, onOpenHandled = { openRequest = null })
                 }
+              }
             }
         }
     }

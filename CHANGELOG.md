@@ -3,6 +3,23 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.29.0] - 2026-12-09
+
+Récompenses de l'appli, achetées avec l'or.
+
+### Ajouté
+- Section « Récompenses de l'appli » dans Progrès : 4 thèmes de couleurs, 5 icônes de profil (montrées à côté du
+  niveau) et 3 effets de confettis. On les achète avec l'or, une seule fois, puis on les équipe quand on veut ;
+  le choix d'origine reste toujours disponible, gratuitement.
+
+### Modifié
+- Aucun changement de schéma : l'achat est une ligne du journal du jeu, donc déjà dans la sauvegarde JSON, et le
+  choix équipé est dans les réglages sauvegardés. Un achat ne compte ni dans la série ni dans les badges de la
+  boutique de récompenses réelles. Rien n'est perdu à la mise à jour.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
+
 ## [0.28.0] - 2026-12-09
 
 Quêtes de la semaine.

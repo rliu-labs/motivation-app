@@ -17,6 +17,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.sentier.domain.AppLanguage
+import app.sentier.domain.CosmeticKind
+import app.sentier.domain.Cosmetics
+import app.sentier.domain.Cosmetic
+import app.sentier.domain.Equipped
 import app.sentier.domain.tr
 import app.sentier.domain.Journeys
 import app.sentier.domain.WorldTour
@@ -117,6 +121,9 @@ class Settings(private val context: Context) {
         val healthAuto = booleanPreferencesKey("health_sleep_sport")
         val language = stringPreferencesKey("language")
         val freezeNotified = intPreferencesKey("freeze_notified_used")
+        val equippedTheme = stringPreferencesKey("equipped_theme")
+        val equippedAvatar = stringPreferencesKey("equipped_avatar")
+        val equippedConfetti = stringPreferencesKey("equipped_confetti")
     }
 
     /** Nombre de gels déjà annoncés par notification (null tant que la première vérification n'a pas eu lieu). */
@@ -226,6 +233,9 @@ class Settings(private val context: Context) {
             p[Keys.language]?.let { put("language", it) }
             p[Keys.healthAuto]?.let { put("health_sleep_sport", it) }
             p[Keys.freezeNotified]?.let { put("freeze_notified_used", it) }
+            p[Keys.equippedTheme]?.let { put("equipped_theme", it) }
+            p[Keys.equippedAvatar]?.let { put("equipped_avatar", it) }
+            p[Keys.equippedConfetti]?.let { put("equipped_confetti", it) }
         }
     }
 
@@ -263,11 +273,32 @@ class Settings(private val context: Context) {
         o.optString("language").takeIf { v -> AppLanguage.entries.any { it.name == v } }?.let { p[Keys.language] = it }
         bool("health_sleep_sport")?.let { p[Keys.healthAuto] = it }
         int("freeze_notified_used", 0..100_000)?.let { p[Keys.freezeNotified] = it }
+        listOf(
+            Triple("equipped_theme", Keys.equippedTheme, CosmeticKind.THEME),
+            Triple("equipped_avatar", Keys.equippedAvatar, CosmeticKind.AVATAR),
+            Triple("equipped_confetti", Keys.equippedConfetti, CosmeticKind.CONFETTI),
+        ).forEach { (name, key, kind) ->
+            o.optString(name).takeIf { v -> Cosmetics.byKey(v)?.kind == kind }?.let { p[key] = it }
+        }
         p.remove(Keys.adaptiveDay)
         // Le capteur repart de zéro : son compteur est propre à chaque téléphone.
         p.remove(Keys.sensorLastCounter)
         p.remove(Keys.sensorDay)
         p.remove(Keys.sensorToday)
+    }
+
+    /** Récompenses de l'appli équipées (ce qui n'existe plus ou n'est pas du bon type est ignoré). */
+    val equipped: Flow<Equipped> = context.dataStore.data.map { p ->
+        fun pick(key: Preferences.Key<String>, kind: CosmeticKind) = Cosmetics.byKey(p[key])?.takeIf { it.kind == kind } ?: Cosmetics.default(kind)
+        Equipped(pick(Keys.equippedTheme, CosmeticKind.THEME), pick(Keys.equippedAvatar, CosmeticKind.AVATAR), pick(Keys.equippedConfetti, CosmeticKind.CONFETTI))
+    }
+
+    suspend fun equip(item: Cosmetic) = context.dataStore.edit {
+        it[when (item.kind) {
+            CosmeticKind.THEME -> Keys.equippedTheme
+            CosmeticKind.AVATAR -> Keys.equippedAvatar
+            CosmeticKind.CONFETTI -> Keys.equippedConfetti
+        }] = item.key
     }
 
     /** Trésors déjà annoncés à l'écran. */

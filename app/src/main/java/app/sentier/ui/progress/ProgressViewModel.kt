@@ -18,6 +18,8 @@ import app.sentier.data.RewardPurchase
 import app.sentier.data.Settings
 import app.sentier.data.ThemeMode
 import app.sentier.domain.AppLanguage
+import app.sentier.domain.Cosmetic
+import app.sentier.domain.Equipped
 import app.sentier.domain.Lang
 import app.sentier.domain.SeasonsState
 import app.sentier.ui.common.AppLocale
@@ -60,6 +62,17 @@ class ProgressViewModel(
     }
 
     fun buy(reward: Reward) = viewModelScope.launch { game.buy(reward) }
+
+    /** Récompenses de l'appli : achetées, équipées. */
+    val ownedItems: StateFlow<Set<Int>> = game.ownedItems()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    val equipped: StateFlow<Equipped> = settings.equipped
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Equipped())
+
+    fun buyItem(item: Cosmetic) = viewModelScope.launch { if (game.buyItem(item)) settings.equip(item) }
+
+    fun equip(item: Cosmetic) = viewModelScope.launch { settings.equip(item) }
 
     fun buyFreeze() = viewModelScope.launch { game.buyFreeze() }
 
