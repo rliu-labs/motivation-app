@@ -30,7 +30,7 @@ class ChallengesTest {
     @Test
     fun challengesFollowTheWeek() {
         val empty = Challenges.of(WeekActivity(weekStart = 0, today = 3))
-        assertEquals(6, empty.size)
+        assertEquals(8, empty.size)
         assertTrue(empty.none { it.done })
         assertNotNull(empty.first { it.title == "Esprit olympique" }.hint)
 
@@ -38,7 +38,7 @@ class ChallengesTest {
             WeekActivity(weekStart = 0, today = 3, steps = 70_000, tasks = 4, hardTasks = 3, habits = 15, activeDays = 4, sportRun = 9, hasSport = true)
         )
         val done = week.filter { it.done }.map { it.title }.toSet()
-        assertEquals(setOf("La route de la soie", "Esprit olympique", "Les travaux d'Hercule", "Le rituel du maté"), done)
+        assertEquals(setOf("La route de la soie", "Esprit olympique", "Les travaux d'Hercule", "Le rituel du maté", "Petit tour"), done)
         val sport = week.first { it.title == "Esprit olympique" }
         assertEquals(7L, sport.current)
         assertNull(sport.hint)
@@ -48,7 +48,25 @@ class ChallengesTest {
 
     @Test
     fun keysAreUniquePerWeekAndChallenge() {
-        val keys = (0L..3L).flatMap { w -> (0..5).map { Challenges.keyOf(20_000 + w * 7, it) } }
+        val keys = (0L..3L).flatMap { w -> (0..7).map { Challenges.keyOf(20_000 + w * 7, it) } }
         assertEquals(keys.size, keys.toSet().size)
+    }
+
+    @Test
+    fun threeQuestsAreDrawnPerWeekAndStayStable() {
+        val all = Challenges.of(WeekActivity(weekStart = 0, today = 0))
+        val seen = mutableSetOf<Set<Int>>()
+        for (w in 0L until 60L) {
+            val monday = 20_000 + w * 7
+            val q = Challenges.quests(all, monday, hasSport = true)
+            assertEquals(3, q.size)
+            assertEquals(q, Challenges.quests(all, monday, hasSport = true))
+            assertFalse(q.map { it.index }.containsAll(listOf(0, 6)))
+            assertFalse(q.map { it.index }.containsAll(listOf(3, 7)))
+            assertTrue(Challenges.quests(all, monday, hasSport = false).none { it.index == 1 })
+            assertEquals(3, Challenges.quests(all, monday, hasSport = false).size)
+            seen += q.map { it.index }.toSet()
+        }
+        assertTrue("le tirage doit varier d'une semaine à l'autre", seen.size > 3)
     }
 }

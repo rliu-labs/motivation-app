@@ -22,6 +22,8 @@ class ChallengeRepository(
     private val habitDao: HabitDao,
     private val game: GameRepository,
     private val clock: () -> LocalDate = { LocalDate.now() },
+    /** Le tirage des quêtes de la semaine (remplaçable dans les tests). */
+    private val drawQuests: (List<Challenge>, Long, Boolean) -> List<Challenge> = Challenges::quests,
 ) {
     fun observe(): Flow<WeekChallenges> {
         val today = clock()
@@ -55,18 +57,25 @@ class ChallengeRepository(
             WeekChallenges(
                 weekStart = weekStart,
                 daysLeft = ChronoUnit.DAYS.between(today, monday.plusDays(6)).toInt(),
-                list = Challenges.of(activity),
+                list = drawQuests(Challenges.of(activity), weekStart, activity.hasSport),
                 rewarded = rewarded,
+                bonusPaid = events.any { it.kind == GameEvent.QUEST_BONUS && it.refId == weekStart },
             )
         }
     }
 
-    /** Verse le bonus des défis relevés cette semaine. Renvoie ceux qui viennent d'être récompensés. */
-    suspend fun sync(): List<Challenge> {
+    /** Ce qui vient d'être versé : les quêtes accomplies, et le gros bonus si les trois le sont. */
+    data class Paid(val quests: List<Challenge>, val bonus: Boolean)
+
+    /** Verse le bonus des quêtes accomplies cette semaine, puis le gros bonus quand les trois le sont. */
+    suspend fun sync(): Paid {
         val week = observe().first()
-        return week.list.filter { it.done && it.index !in week.rewarded }.filter { c ->
+        val paid = week.list.filter { it.done && it.index !in week.rewarded }.filter { c ->
             game.onChallengeDone(Challenges.keyOf(week.weekStart, c.index), c.xp) != null
         }
+        val bonus = week.allDone && !week.bonusPaid &&
+            game.onQuestBonus(week.weekStart, Challenges.QUEST_BONUS_XP) != null
+        return Paid(paid, bonus)
     }
 
     private fun isSport(h: Habit): Boolean = h.icon == "sport" || h.name.contains("sport", ignoreCase = true)

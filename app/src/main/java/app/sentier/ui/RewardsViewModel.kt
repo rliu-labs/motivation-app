@@ -44,6 +44,9 @@ class RewardsViewModel(
     private val _challengeDone = MutableSharedFlow<Challenge>(extraBufferCapacity = 8)
     /** Défis qui viennent d'être relevés. */
     val challengeDone: SharedFlow<Challenge> = _challengeDone
+    private val _questBonus = MutableSharedFlow<Unit>(extraBufferCapacity = 2)
+    /** Les trois quêtes de la semaine viennent d'être accomplies. */
+    val questBonus: SharedFlow<Unit> = _questBonus
 
     /** Trésors gagnés pas encore annoncés (le plus précieux en dernier). */
     val newTreasures: StateFlow<List<Treasure>> =
@@ -93,8 +96,11 @@ class RewardsViewModel(
     init {
         viewModelScope.launch {
             challenges.observe().collect { week ->
-                if (week.list.any { it.done && it.index !in week.rewarded }) {
-                    runCatching { challenges.sync() }.getOrDefault(emptyList()).forEach { _challengeDone.tryEmit(it) }
+                if (week.list.any { it.done && it.index !in week.rewarded } || (week.allDone && !week.bonusPaid)) {
+                    runCatching { challenges.sync() }.getOrNull()?.let { paid ->
+                        paid.quests.forEach { _challengeDone.tryEmit(it) }
+                        if (paid.bonus) _questBonus.tryEmit(Unit)
+                    }
                 }
             }
         }

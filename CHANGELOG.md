@@ -3,6 +3,16 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.28.0] - 2026-12-09
+
+Quêtes de la semaine.
+
+### Ajouté
+- Chaque lundi, trois quêtes sont tirées au sort parmi huit défis (le même tirage toute la semaine). Le défi de sport n'est proposé que si une habitude de sport existe, et deux défis proches ne sortent jamais ensemble.
+- Un gros bonus de 150 XP (et son or) quand les trois quêtes sont accomplies, avec confettis et message de félicitations.
+- Deux nouveaux défis : « Petit tour » (40 000 pas) et « Le grand ménage » (15 tâches).
+- Aucun changement de schéma : la base reste en version 8, les données existantes et la sauvegarde JSON sont conservées (le bonus est un nouveau type d'événement du journal du jeu).
+
 ## [0.27.0] - 2026-12-09
 
 Humeur du jour.

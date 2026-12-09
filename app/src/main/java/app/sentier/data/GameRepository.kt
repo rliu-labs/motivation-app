@@ -165,6 +165,14 @@ class GameRepository(
         return gain
     }
 
+    /** Les trois quêtes de la semaine sont accomplies : le gros bonus n'est versé qu'une fois par semaine. */
+    suspend fun onQuestBonus(weekStart: Long, xp: Int, day: Long = today().toEpochDay()): Gain? {
+        if (dao.countEventsEver(GameEvent.QUEST_BONUS, weekStart) > 0) return null
+        val gain = Gain(xp, GameRules.goldFor(xp))
+        dao.insertEvent(GameEvent(kind = GameEvent.QUEST_BONUS, refId = weekStart, day = day, xp = gain.xp, gold = gain.gold))
+        return gain
+    }
+
     /** Un défi saisonnier est réussi. Son bonus n'est versé qu'une fois ; renvoie null si déjà fait. */
     suspend fun onSeasonDone(key: Long, xp: Int, day: Long = today().toEpochDay()): Gain? {
         if (dao.countEventsEver(GameEvent.SEASON, key) > 0) return null
