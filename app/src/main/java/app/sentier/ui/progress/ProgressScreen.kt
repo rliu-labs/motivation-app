@@ -79,6 +79,7 @@ import app.sentier.data.GameState
 import app.sentier.domain.AppLanguage
 import app.sentier.ui.common.AppLocale
 import app.sentier.data.Reward
+import app.sentier.data.RewardPurchase
 import app.sentier.data.ThemeMode
 import app.sentier.domain.Badge
 import app.sentier.domain.Challenge
@@ -108,6 +109,7 @@ fun ProgressScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val challenges by vm.challenges.collectAsStateWithLifecycle()
     val seasons by vm.seasons.collectAsStateWithLifecycle()
+    val purchases by vm.purchases.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
     val language by vm.language.collectAsStateWithLifecycle()
     val activity = LocalContext.current as? Activity
@@ -116,6 +118,7 @@ fun ProgressScreen(
     var buying by remember { mutableStateOf<Reward?>(null) }
     var editing by remember { mutableStateOf<Reward?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var showAllPurchases by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(
@@ -177,6 +180,16 @@ fun ProgressScreen(
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(tr("Ajouter une récompense", "Add a reward"))
+        }
+
+        if (purchases.isNotEmpty()) {
+            SectionHeader(tr("Ce que tu t'es offert (${purchases.size})", "What you treated yourself to (${purchases.size})"))
+            for (p in if (showAllPurchases) purchases else purchases.take(5)) PurchaseRow(p)
+            if (purchases.size > 5) {
+                TextButton(onClick = { showAllPurchases = !showAllPurchases }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Text(if (showAllPurchases) tr("Voir moins", "Show less") else tr("Tout voir", "Show all"))
+                }
+            }
         }
 
         val unlocked = state.badges.count { it.unlocked }
@@ -290,7 +303,7 @@ fun ProgressScreen(
         RewardDialog(
             initial = editing,
             onDismiss = { creating = false; editing = null },
-            onSave = { name, cost -> vm.save(editing, name, cost); creating = false; editing = null },
+            onSave = { name, cost, icon -> vm.save(editing, name, cost, icon); creating = false; editing = null },
             onDelete = editing?.let { r -> { vm.delete(r); editing = null } },
         )
     }
@@ -373,12 +386,29 @@ private fun StreakCard(state: GameState, onBuyFreeze: () -> Unit) {
                         tr("Gels de série : ${s.freezes} sur ${Streaks.MAX_FREEZES}", "Streak freezes: ${s.freezes} of ${Streaks.MAX_FREEZES}"),
                         style = MaterialTheme.typography.titleSmall,
                     )
+                    Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(Streaks.MAX_FREEZES) { i ->
+                            Icon(
+                                Icons.Filled.AcUnit,
+                                contentDescription = null,
+                                tint = if (i < s.freezes) Color(0xFF039BE5) else MaterialTheme.colorScheme.outlineVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
                     Text(
-                        tr("Quand il ne reste plus de jour de repos, un gel protège la série pour un jour manqué. ", "When no rest days are left, a freeze protects the streak for one missed day. ") +
-                            tr("Un gel est offert chaque trimestre.", "You get a free freeze every quarter."),
+                        tr("Un jour sans action, quand il ne reste plus de jour de repos, un gel est utilisé tout seul pour protéger la série et tu es prévenu par une notification. ", "On a day with no action, when no rest days are left, a freeze is used automatically to protect the streak and you get a notification. ") +
+                            tr("Un gel est offert chaque trimestre, ou s'achète ici (${Streaks.MAX_FREEZES} au plus).", "You get a free freeze every quarter, or you can buy one here (${Streaks.MAX_FREEZES} at most)."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (s.freezesUsed > 0) {
+                        Text(
+                            tr("Déjà utilisés : ${s.freezesUsed}", "Used so far: ${s.freezesUsed}"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 val canBuy = s.freezes < Streaks.MAX_FREEZES && state.gold >= Streaks.FREEZE_COST
                 FilledTonalButton(onClick = onBuyFreeze, enabled = canBuy, modifier = Modifier.padding(start = 8.dp)) {
@@ -469,6 +499,22 @@ private fun RewardRow(reward: Reward, affordable: Boolean, onBuy: () -> Unit, on
 }
 
 @Composable
+private fun PurchaseRow(p: RewardPurchase) {
+    val date = java.time.LocalDate.ofEpochDay(p.day)
+        .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(app.sentier.domain.Lang.locale))
+    ListItem(
+        headlineContent = { Text(p.name) },
+        supportingContent = { Text(tr("$date · ${p.cost} or", "$date · ${p.cost} gold")) },
+        leadingContent = {
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(GoldColor.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center,
+            ) { Icon(GameIcons.of(p.icon), contentDescription = null, tint = GoldColor) }
+        },
+    )
+}
+
+@Composable
 private fun BadgeRow(badge: Badge) {
     val color = if (badge.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     ListItem(
@@ -498,11 +544,12 @@ private fun BadgeRow(badge: Badge) {
 private fun RewardDialog(
     initial: Reward?,
     onDismiss: () -> Unit,
-    onSave: (String, Int) -> Unit,
+    onSave: (String, Int, String) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var cost by remember { mutableStateOf(initial?.cost?.toString() ?: "20") }
+    var icon by remember { mutableStateOf(initial?.icon ?: "gift") }
     val costValue = cost.toIntOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -524,6 +571,21 @@ private fun RewardDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (line in GameIcons.rewardChoices.chunked(6)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (name in line) {
+                                val chosen = name == icon
+                                Box(
+                                    Modifier.size(40.dp).clip(CircleShape)
+                                        .background(if (chosen) GoldColor.copy(alpha = 0.35f) else GoldColor.copy(alpha = 0.10f))
+                                        .selectable(selected = chosen, role = Role.RadioButton, onClick = { icon = name }),
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(GameIcons.of(name), contentDescription = null, tint = GoldColor, modifier = Modifier.size(22.dp)) }
+                            }
+                        }
+                    }
+                }
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) { Text(tr("Supprimer cette récompense", "Delete this reward"), color = MaterialTheme.colorScheme.error) }
                 }
@@ -531,7 +593,7 @@ private fun RewardDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(name, costValue ?: 1) },
+                onClick = { onSave(name, costValue ?: 1, icon) },
                 enabled = name.isNotBlank() && costValue != null && costValue > 0,
             ) { Text(tr("Enregistrer", "Save")) }
         },

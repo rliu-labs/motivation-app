@@ -16,9 +16,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Task::class, TaskList::class, Habit::class, HabitLog::class, DailySteps::class,
-        GameEvent::class, Reward::class, HabitNote::class, Mood::class,
+        GameEvent::class, Reward::class, HabitNote::class, RewardPurchase::class, Mood::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
          * chaque changement de schéma ajoute ici sa migration (vérifié par MigrationTest), pour que
          * la mise à jour de l'appli garde toutes les données.
          */
-        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7) }
+        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8) }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -112,8 +112,35 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        /** Humeur du jour : nouvelle table, rien n'est perdu. */
+        /**
+         * Historique des récompenses obtenues. Les achats déjà faits y sont reconstitués depuis le journal
+         * du jeu (nom et icône de la récompense si elle existe encore). Rien n'est perdu ni modifié.
+         */
         val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reward_purchase` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`reward_id` INTEGER NOT NULL, `name` TEXT NOT NULL, `icon` TEXT NOT NULL, `cost` INTEGER NOT NULL, " +
+                        "`day` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_reward_purchase_day` ON `reward_purchase` (`day`)")
+                backfillPurchases(db)
+            }
+        }
+
+        /** Reconstitue l'historique depuis les achats du journal (utilisé par la migration et la restauration d'une ancienne sauvegarde). */
+        internal fun backfillPurchases(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "INSERT INTO reward_purchase (reward_id, name, icon, cost, day, created_at) " +
+                    "SELECT e.ref_id, COALESCE(r.name, ?), COALESCE(r.icon, 'gift'), -e.gold, e.day, e.created_at " +
+                    "FROM game_event e LEFT JOIN reward r ON r.id = e.ref_id WHERE e.kind = ${GameEvent.PURCHASE} ORDER BY e.id",
+                arrayOf<Any>(tr("Récompense supprimée", "Deleted reward")),
+            )
+        }
+
+
+        /** Humeur du jour : nouvelle table, rien n'est perdu. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `mood` (`day` INTEGER NOT NULL, `level` INTEGER NOT NULL, " +

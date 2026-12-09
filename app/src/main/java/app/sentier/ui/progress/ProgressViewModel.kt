@@ -14,6 +14,7 @@ import app.sentier.data.GameRepository
 import app.sentier.data.GameState
 import app.sentier.data.SeasonRepository
 import app.sentier.data.Reward
+import app.sentier.data.RewardPurchase
 import app.sentier.data.Settings
 import app.sentier.data.ThemeMode
 import app.sentier.domain.AppLanguage
@@ -62,9 +63,13 @@ class ProgressViewModel(
 
     fun buyFreeze() = viewModelScope.launch { game.buyFreeze() }
 
-    fun save(reward: Reward?, name: String, cost: Int) = viewModelScope.launch {
+    /** Récompenses déjà obtenues (historique). */
+    val purchases: StateFlow<List<RewardPurchase>> = game.purchases()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun save(reward: Reward?, name: String, cost: Int, icon: String) = viewModelScope.launch {
         if (name.isBlank()) return@launch
-        if (reward == null) game.addReward(name, cost) else game.updateReward(reward.copy(name = name, cost = cost))
+        if (reward == null) game.addReward(name, cost, icon) else game.updateReward(reward.copy(name = name, cost = cost, icon = icon))
     }
 
     fun delete(reward: Reward) = viewModelScope.launch { game.deleteReward(reward) }

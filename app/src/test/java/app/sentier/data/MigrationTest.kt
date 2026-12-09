@@ -55,7 +55,7 @@ class MigrationTest {
         // Étape 5 : note du jour attachée à l'habitude.
         habits.setNote(id, LocalDate.of(2026, 11, 25), "Première note")
         assertEquals(listOf("Première note"), db.habitDao().observeNotes(id).first().map { it.text })
-        // Étape 7 : humeur du jour, table créée par la migration.
+        // Étape 8 : humeur du jour, table créée par la migration.
         db.habitDao().putMood(Mood(20_000, 4, 1L))
         assertEquals(4, db.habitDao().observeMood(20_000).first()!!.level)
         db.habitDao().putSteps(DailySteps(20_000, 1234))
@@ -64,6 +64,8 @@ class MigrationTest {
         // Étape 3 : récompenses d'exemple créées par la migration, jeu utilisable.
         val game = GameRepository(db.gameDao()) { LocalDate.of(2026, 11, 25) }
         assertEquals(3, game.observe().first().rewards.size)
+        // Étape 7 : historique des récompenses obtenues, vide au départ.
+        assertTrue(game.purchases().first().isEmpty())
         game.onStepsGoal(20_000)
         assertEquals(20, game.observe().first().totalXp)
         db.close()
