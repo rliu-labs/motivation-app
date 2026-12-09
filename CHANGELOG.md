@@ -3,6 +3,24 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.25.0] - 2026-12-09
+
+Humeur du jour.
+
+### Ajouté
+- Humeur du jour : dans Aujourd'hui, une carte avec cinq emojis (de « Très dur » à « Super ») pour noter sa
+  journée le soir. Un seul choix par jour, modifiable ; toucher à nouveau l'emoji choisi l'efface.
+- Dans Statistiques, une section « Humeur » : humeur moyenne, graphique sur 7 jours, 30 jours ou 12 mois, et
+  comparaison des jours « bien » ou « super » avec les autres (pas et heures de sommeil, à partir de trois jours
+  de chaque côté). Le sommeil vient de l'habitude de sommeil chiffrée, saisie à la main ou lue dans Health Connect.
+
+### Modifié
+- Base de données en version 7 (migration 6→7 : nouvelle table « humeur », rien n'est perdu). La sauvegarde
+  JSON inclut l'humeur ; les anciennes sauvegardes restent lisibles.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
+
 ## [0.23.0] - 2026-12-08
 
 Ordre des tâches, jours précis pour les habitudes, rappels de tâches et félicitations.

@@ -65,6 +65,13 @@ object HealthLink {
         else -> null
     }
 
+    /** Heures de sommeil d'une valeur d'habitude de sommeil chiffrée, ou null si ce n'est pas exploitable. */
+    fun sleepHours(habit: Habit, value: Double): Double? = when {
+        !isSleep(habit) || !habit.isNumeric || value <= 0.0 -> null
+        isMinutes(habit.unit) -> value / 60.0
+        else -> value
+    }
+
     private fun isMinutes(unit: String): Boolean = unit.trim().lowercase().let { it.startsWith("min") || it == "mn" }
     private fun isHours(unit: String): Boolean = unit.trim().lowercase().let { it.startsWith("heure") || it.startsWith("hour") || it == "h" }
 }

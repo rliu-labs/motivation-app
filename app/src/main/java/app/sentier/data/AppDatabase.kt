@@ -16,9 +16,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Task::class, TaskList::class, Habit::class, HabitLog::class, DailySteps::class,
-        GameEvent::class, Reward::class, HabitNote::class,
+        GameEvent::class, Reward::class, HabitNote::class, Mood::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
          * chaque changement de schéma ajoute ici sa migration (vérifié par MigrationTest), pour que
          * la mise à jour de l'appli garde toutes les données.
          */
-        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6) }
+        val MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7) }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -109,6 +109,16 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 addColumnIfMissing(db, "habit", "weekdays", "INTEGER NOT NULL DEFAULT 0")
                 addColumnIfMissing(db, "task", "reminder_minute", "INTEGER")
+            }
+        }
+
+        /** Humeur du jour : nouvelle table, rien n'est perdu. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `mood` (`day` INTEGER NOT NULL, `level` INTEGER NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, PRIMARY KEY(`day`))"
+                )
             }
         }
 

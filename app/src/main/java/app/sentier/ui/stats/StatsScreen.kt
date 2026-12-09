@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.sentier.data.Stats
+import app.sentier.domain.Lang
+import app.sentier.domain.Moods
 import app.sentier.data.StatsPeriod
 import app.sentier.data.YearActivity
 import app.sentier.ui.common.SectionHeader
@@ -114,6 +116,47 @@ private fun StatsContent(s: Stats, goal: Int, year: YearActivity?) {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         ) {
             YearHeatmap(year, Modifier.padding(16.dp))
+        }
+    }
+
+    SectionHeader(tr("Humeur", "Mood"))
+    if (s.moodDays == 0) {
+        Text(
+            tr("Note ton humeur chaque soir dans Aujourd'hui : le graphique la croisera avec tes pas et ton sommeil.", "Note your mood each evening in Today: the chart will compare it with your steps and sleep."),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+    } else {
+        ChartCard(
+            summary = tr(
+                "${s.moodDays} jours notés · humeur moyenne ${Moods.emoji(Math.round(s.moodAverage).toInt())} ${"%.1f".format(Lang.locale, s.moodAverage)} sur 5",
+                "${s.moodDays} days noted · average mood ${Moods.emoji(Math.round(s.moodAverage).toInt())} ${"%.1f".format(Lang.locale, s.moodAverage)} out of 5",
+            ),
+            values = s.moodLevels,
+            labels = s.buckets.map { it.label },
+            color = MaterialTheme.colorScheme.secondary,
+            reference = Moods.MAX.toFloat(),
+            description = tr("Graphique de l'humeur $per", "Mood chart $per"),
+        )
+        val steps = s.stepsByMood
+        val sleep = s.sleepByMood
+        if (steps.comparable || sleep.comparable) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(tr("Les jours « bien » ou « super » comparés aux autres", "“Good” or “great” days compared with the others"), style = MaterialTheme.typography.labelLarge)
+                if (steps.comparable) {
+                    Text(
+                        tr("🚶 ${fmt(Math.round(steps.goodDays))} pas contre ${fmt(Math.round(steps.otherDays))}", "🚶 ${fmt(Math.round(steps.goodDays))} steps vs ${fmt(Math.round(steps.otherDays))}"),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (sleep.comparable) {
+                    Text(
+                        tr("😴 ${"%.1f".format(Lang.locale, sleep.goodDays)} h de sommeil contre ${"%.1f".format(Lang.locale, sleep.otherDays)} h", "😴 ${"%.1f".format(Lang.locale, sleep.goodDays)} h of sleep vs ${"%.1f".format(Lang.locale, sleep.otherDays)} h"),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
         }
     }
 
