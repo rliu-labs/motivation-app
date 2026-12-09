@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -32,7 +33,7 @@ class ChallengeRepositoryTest {
         game = GameRepository(db.gameDao()) { today }
         tasks = TaskRepository(db.taskDao(), game) { today }
         habits = HabitRepository(db.habitDao(), game) { today }
-        challenges = ChallengeRepository(db.gameDao(), db.habitDao(), game) { today }
+        challenges = ChallengeRepository(db.gameDao(), db.habitDao(), game, { today }) { all, _, _ -> all }
     }
 
     @After
@@ -44,7 +45,7 @@ class ChallengeRepositoryTest {
         assertEquals(today.minusDays(3).toEpochDay(), week.weekStart)
         assertEquals(3, week.daysLeft)
         assertEquals(0, week.doneCount)
-        assertTrue(challenges.sync().isEmpty())
+        assertTrue(challenges.sync().quests.isEmpty())
     }
 
     @Test
@@ -62,9 +63,9 @@ class ChallengeRepositoryTest {
         // 4 jours actifs depuis lundi : pas encore Kaizen.
         assertEquals(4L, week.list.first { it.title == "Kaizen" }.current)
 
-        val done = challenges.sync().map { it.title }
+        val done = challenges.sync().quests.map { it.title }
         assertEquals(listOf("La route de la soie", "Esprit olympique"), done)
-        assertTrue(challenges.sync().isEmpty())
+        assertTrue(challenges.sync().quests.isEmpty())
         assertEquals(setOf(0, 1), challenges.observe().first().rewarded)
 
         val state = game.observe().first()
@@ -87,6 +88,44 @@ class ChallengeRepositoryTest {
         val week = challenges.observe().first()
         assertEquals(4L, week.list.first { it.title == "Pierre après pierre" }.current)
         assertEquals(3L, week.list.first { it.title == "Les travaux d'Hercule" }.current)
-        assertEquals(listOf("Les travaux d'Hercule"), challenges.sync().map { it.title })
+        assertEquals(listOf("Les travaux d'Hercule"), challenges.sync().quests.map { it.title })
+    }
+
+    @Test
+    fun bonusIsPaidOnceWhenAllThreeQuestsAreDone() = runBlocking {
+        val threeQuests = ChallengeRepository(db.gameDao(), db.habitDao(), game, { today }) { all, _, _ ->
+            all.filter { it.index in setOf(3, 4, 2) }
+        }
+        repeat(10) { i ->
+            val id = tasks.addTask("Tâche $i")
+            tasks.update(db.taskDao().getTask(id)!!.copy(difficulty = if (i < 3) 3 else 1))
+            tasks.complete(id)
+        }
+        val week = threeQuests.observe().first()
+        assertEquals(3, week.list.size)
+        assertTrue(week.allDone)
+        assertFalse(week.bonusPaid)
+
+        val paid = threeQuests.sync()
+        assertEquals(3, paid.quests.size)
+        assertTrue(paid.bonus)
+        assertTrue(threeQuests.observe().first().bonusPaid)
+
+        // Une seconde synchronisation ne verse plus rien.
+        val again = threeQuests.sync()
+        assertTrue(again.quests.isEmpty())
+        assertFalse(again.bonus)
+        val bonusEvents = db.gameDao().countEventsEver(GameEvent.QUEST_BONUS, week.weekStart)
+        assertEquals(1, bonusEvents)
+    }
+
+    @Test
+    fun bonusWaitsForTheLastQuest() = runBlocking {
+        val threeQuests = ChallengeRepository(db.gameDao(), db.habitDao(), game, { today }) { all, _, _ ->
+            all.filter { it.index in setOf(3, 4, 2) }
+        }
+        tasks.complete(tasks.addTask("Seule"))
+        assertFalse(threeQuests.sync().bonus)
+        assertFalse(threeQuests.observe().first().bonusPaid)
     }
 }

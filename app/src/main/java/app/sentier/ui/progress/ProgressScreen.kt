@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -82,6 +83,7 @@ import app.sentier.data.Reward
 import app.sentier.data.ThemeMode
 import app.sentier.domain.Badge
 import app.sentier.domain.Challenge
+import app.sentier.domain.WeekChallenges
 import app.sentier.domain.Streaks
 import app.sentier.ui.common.SectionHeader
 import java.text.NumberFormat
@@ -142,18 +144,19 @@ fun ProgressScreen(
         )
 
         challenges?.let { week ->
-            SectionHeader(tr("Défis de la semaine (${week.doneCount} sur ${week.list.size})", "Weekly challenges (${week.doneCount} of ${week.list.size})"))
+            SectionHeader(tr("Quêtes de la semaine (${week.doneCount} sur ${week.list.size})", "Weekly quests (${week.doneCount} of ${week.list.size})"))
             Text(
                 when (week.daysLeft) {
-                    0 -> tr("Dernier jour pour les relever ! De nouveaux défis arrivent lundi.", "Last day to take them on! New challenges arrive on Monday.")
-                    1 -> tr("Encore 2 jours, aujourd'hui compris. De nouveaux défis arrivent lundi.", "2 days left, including today. New challenges arrive on Monday.")
-                    else -> tr("Encore ${week.daysLeft + 1} jours, aujourd'hui compris. De nouveaux défis arrivent lundi.", "${week.daysLeft + 1} days left, including today. New challenges arrive on Monday.")
+                    0 -> tr("Dernier jour pour les accomplir ! De nouvelles quêtes sont tirées au sort lundi.", "Last day to complete them! New quests are drawn on Monday.")
+                    1 -> tr("Encore 2 jours, aujourd'hui compris. De nouvelles quêtes sont tirées au sort lundi.", "2 days left, including today. New quests are drawn on Monday.")
+                    else -> tr("Encore ${week.daysLeft + 1} jours, aujourd'hui compris. De nouvelles quêtes sont tirées au sort lundi.", "${week.daysLeft + 1} days left, including today. New quests are drawn on Monday.")
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
             for (c in week.list) ChallengeCard(c)
+            QuestBonusCard(week)
         }
 
         seasons?.let { SeasonSection(it) }
@@ -385,6 +388,39 @@ private fun StreakCard(state: GameState, onBuyFreeze: () -> Unit) {
                     Text(tr("${Streaks.FREEZE_COST} or", "${Streaks.FREEZE_COST} gold"))
                 }
             }
+        }
+    }
+}
+
+/** Le gros bonus qu'on gagne en accomplissant les trois quêtes de la semaine. */
+@Composable
+private fun QuestBonusCard(week: WeekChallenges) {
+    val colors = MaterialTheme.colorScheme
+    val done = week.bonusPaid
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = tr("Gros bonus des trois quêtes", "Big bonus for all three quests") + ", +${week.bonusXp} XP"
+            },
+        colors = CardDefaults.cardColors(containerColor = if (done) colors.tertiaryContainer else colors.surfaceContainerHigh),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = if (done) colors.tertiary else GoldColor, modifier = Modifier.size(32.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(tr("Gros bonus de la semaine", "Big weekly bonus"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (done) tr("Les trois quêtes sont accomplies. Bonus versé !", "All three quests done. Bonus paid!")
+                    else tr("Accomplis les trois quêtes pour le gagner.", "Complete all three quests to earn it."),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Text("+${week.bonusXp} XP", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Filled.Paid, contentDescription = null, tint = GoldColor, modifier = Modifier.size(16.dp))
+            Text("${week.bonusGold}", style = MaterialTheme.typography.labelLarge)
         }
     }
 }

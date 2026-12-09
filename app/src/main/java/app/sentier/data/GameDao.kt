@@ -53,7 +53,7 @@ interface GameDao {
     suspend fun gold(): Int
 
     /** Jours avec au moins une action (les achats, les gels et les bonus de défi ne comptent pas). */
-    @Query("SELECT DISTINCT day FROM game_event WHERE kind NOT IN (4, 6, 7, 8, 9) ORDER BY day")
+    @Query("SELECT DISTINCT day FROM game_event WHERE kind NOT IN (4, 6, 7, 8, 9, 10) ORDER BY day")
     fun observeActiveDays(): Flow<List<Long>>
 
     /** Jours d'achat des gels de série (un par gel). */

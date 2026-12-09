@@ -5,6 +5,8 @@
  */
 package app.sentier.ui
 
+import app.sentier.domain.Challenges
+import app.sentier.domain.GameRules
 import app.sentier.domain.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -103,6 +105,17 @@ fun SentierRoot(
         rewards.challengeDone.collect { c ->
             confetti = "defi-${c.index}-${System.currentTimeMillis()}"
             snackbar.showSnackbar(tr("Défi relevé : ${c.title} ! +${c.xp} XP, +${c.gold} or", "Challenge completed: ${c.title}! +${c.xp} XP, +${c.gold} gold"))
+        }
+    }
+    LaunchedEffect(rewards) {
+        rewards.questBonus.collect {
+            confetti = "quetes-${System.currentTimeMillis()}"
+            snackbar.showSnackbar(
+                tr(
+                    "Trois quêtes accomplies ! Gros bonus : +${Challenges.QUEST_BONUS_XP} XP, +${GameRules.goldFor(Challenges.QUEST_BONUS_XP)} or",
+                    "All three quests done! Big bonus: +${Challenges.QUEST_BONUS_XP} XP, +${GameRules.goldFor(Challenges.QUEST_BONUS_XP)} gold",
+                )
+            )
         }
     }
     LaunchedEffect(openRequest) {

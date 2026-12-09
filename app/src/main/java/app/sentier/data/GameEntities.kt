@@ -40,9 +40,11 @@ data class GameEvent(
         const val SEASON = 8
         /** Bonus de la journée productive : plus de 5 tâches validées le même jour. */
         const val DAILY_BONUS = 9
+        /** Gros bonus des trois quêtes de la semaine (ref_id = lundi de la semaine, en jour epoch). */
+        const val QUEST_BONUS = 10
 
         /** Vrai pour les actions qui font avancer la série (pas les achats ni les bonus). */
-        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS
+        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS && kind != QUEST_BONUS
     }
 }
 

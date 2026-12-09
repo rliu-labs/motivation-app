@@ -53,8 +53,13 @@ data class WeekChallenges(
     val list: List<Challenge> = emptyList(),
     /** Index des défis dont le bonus est déjà versé. */
     val rewarded: Set<Int> = emptySet(),
+    /** Vrai quand le gros bonus des trois quêtes est déjà versé. */
+    val bonusPaid: Boolean = false,
 ) {
     val doneCount: Int get() = list.count { it.done }
+    val allDone: Boolean get() = list.isNotEmpty() && list.all { it.done }
+    val bonusXp: Int get() = Challenges.QUEST_BONUS_XP
+    val bonusGold: Int get() = GameRules.goldFor(Challenges.QUEST_BONUS_XP)
 }
 
 /**
@@ -64,6 +69,31 @@ data class WeekChallenges(
 object Challenges {
     const val WEEKLY_STEPS = 70_000L
     const val SPORT_DAYS = 7
+    /** Nombre de quêtes tirées au sort chaque lundi. */
+    const val QUESTS_PER_WEEK = 3
+    /** Gros bonus quand les trois quêtes de la semaine sont accomplies. */
+    const val QUEST_BONUS_XP = 150
+
+    /** Défis qui se ressemblent : on n'en tire qu'un seul par semaine. */
+    private val SIMILAR = listOf(setOf(0, 6), setOf(3, 7))
+
+    /**
+     * Les trois quêtes de la semaine, tirées au sort à partir du lundi : le tirage ne dépend que de la date,
+     * donc il reste le même toute la semaine (et sur tous les appareils). Le défi de sport n'est proposé
+     * que si une habitude de sport existe, et deux défis proches ne sortent jamais ensemble.
+     */
+    fun quests(all: List<Challenge>, weekStart: Long, hasSport: Boolean): List<Challenge> {
+        val rng = java.util.Random(weekStart * 31 + 17)
+        val pool = all.filter { hasSport || it.index != 1 }.toMutableList()
+        val picked = mutableListOf<Challenge>()
+        while (picked.size < QUESTS_PER_WEEK && pool.isNotEmpty()) {
+            val c = pool.removeAt(rng.nextInt(pool.size))
+            val twin = SIMILAR.firstOrNull { c.index in it }
+            if (twin != null && picked.any { it.index in twin }) continue
+            picked += c
+        }
+        return picked.sortedBy { it.index }
+    }
 
     fun weekStart(day: LocalDate): LocalDate = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
@@ -113,6 +143,17 @@ object Challenges {
             5, tr("Le rituel du maté", "The mate ritual"), tr("Réussir 15 habitudes cette semaine", "Complete 15 habits this week"),
             tr("En Argentine, le maté se prépare et se partage chaque jour, comme un rituel.", "In Argentina, mate is prepared and shared every day, like a ritual."),
             "spa", a.habits.toLong(), 15, xp = 30,
+        ),
+        Challenge(
+            6, tr("Petit tour", "Short loop"), tr("Marcher 40 000 pas cette semaine", "Walk 40,000 steps this week"),
+            tr("Quarante mille pas, c'est à peu près la longueur d'un marathon et demi.", "Forty thousand steps is about the length of one and a half marathons."),
+            "walk", a.steps, 40_000, xp = 40,
+            hint = tr("Active le comptage des pas dans l'onglet Habitudes.", "Turn on step counting in the Habits tab.").takeIf { a.steps == 0L },
+        ),
+        Challenge(
+            7, tr("Le grand ménage", "The big clean-up"), tr("Terminer 15 tâches cette semaine", "Finish 15 tasks this week"),
+            tr("Au Japon, l'osouji est le grand nettoyage de fin d'année : tout remettre en ordre, d'un coup.", "In Japan, osouji is the big year-end clean: putting everything in order at once."),
+            "task", a.tasks.toLong(), 15, xp = 45,
         ),
     )
 }
