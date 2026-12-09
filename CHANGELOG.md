@@ -3,7 +3,7 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [0.26.0] - 2026-12-09
+## [0.28.0] - 2026-12-09
 
 Quêtes de la semaine.
 
@@ -11,7 +11,58 @@ Quêtes de la semaine.
 - Chaque lundi, trois quêtes sont tirées au sort parmi huit défis (le même tirage toute la semaine). Le défi de sport n'est proposé que si une habitude de sport existe, et deux défis proches ne sortent jamais ensemble.
 - Un gros bonus de 150 XP (et son or) quand les trois quêtes sont accomplies, avec confettis et message de félicitations.
 - Deux nouveaux défis : « Petit tour » (40 000 pas) et « Le grand ménage » (15 tâches).
-- Aucun changement de schéma : la base reste en version 6, les données existantes et la sauvegarde JSON sont conservées (le bonus est un nouveau type d'événement du journal du jeu).
+- Aucun changement de schéma : la base reste en version 8, les données existantes et la sauvegarde JSON sont conservées (le bonus est un nouveau type d'événement du journal du jeu).
+
+## [0.27.0] - 2026-12-09
+
+Humeur du jour.
+
+### Ajouté
+- Humeur du jour : dans Aujourd'hui, une carte avec cinq emojis (de « Très dur » à « Super ») pour noter sa
+  journée le soir. Un seul choix par jour, modifiable ; toucher à nouveau l'emoji choisi l'efface.
+- Dans Statistiques, une section « Humeur » : humeur moyenne, graphique sur 7 jours, 30 jours ou 12 mois, et
+  comparaison des jours « bien » ou « super » avec les autres (pas et heures de sommeil, à partir de trois jours
+  de chaque côté). Le sommeil vient de l'habitude de sommeil chiffrée, saisie à la main ou lue dans Health Connect.
+
+### Modifié
+- Base de données en version 8 (migration 7→8 : nouvelle table « humeur », rien n'est perdu). La sauvegarde
+  JSON inclut l'humeur ; les anciennes sauvegardes restent lisibles.
+
+## [0.25.0] - 2026-12-09
+
+Historique des récompenses réelles et choix de l'icône.
+
+### Ajouté
+- « Ce que tu t'es offert » dans Progrès : toutes les récompenses prises, avec la date et le prix payé
+  (les 5 dernières, puis « Tout voir »). L'historique garde le nom et le prix d'origine, même si la
+  récompense est ensuite renommée, modifiée ou supprimée.
+- Choix de l'icône quand on crée ou modifie une récompense de la boutique.
+
+### Modifié
+- Base de données en version 7 (migration 6→7 : nouvelle table d'historique, reconstituée depuis tes
+  achats passés, rien n'est perdu). La sauvegarde JSON inclut l'historique ; les anciennes sauvegardes
+  restent lisibles et l'historique est alors reconstitué.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
+
+## [0.24.0] - 2026-12-08
+
+Le gel de série te prévient quand il te sauve.
+
+### Ajouté
+- Notification « Un gel a protégé ta série » : dès qu'un gel est utilisé pour un jour manqué, avec la série
+  qui continue et le nombre de gels restants. Vérifié à l'ouverture de l'appli et une fois par jour en arrière-plan.
+  Au premier lancement de cette version, rien n'est annoncé pour les gels déjà utilisés.
+- Carte de la série plus claire : flocons pleins ou vides pour les gels en réserve (2 au plus), explication
+  de l'usage automatique, et nombre de gels déjà utilisés.
+
+### Modifié
+- Pas de changement de schéma de la base (toujours version 6, aucune migration nécessaire). Le nombre de gels
+  déjà annoncés est un réglage, inclus dans la sauvegarde JSON ; les anciennes sauvegardes restent lisibles.
+
+### Conservé
+- Toutes les données sont gardées à la mise à jour, même signature et même identifiant.
 
 ## [0.23.0] - 2026-12-08
 

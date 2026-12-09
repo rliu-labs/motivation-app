@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import app.sentier.data.AppDatabase
 import app.sentier.data.BackupRepository
+import app.sentier.data.MoodRepository
 import app.sentier.data.ChallengeRepository
 import app.sentier.data.GameRepository
 import app.sentier.data.HabitRepository
@@ -53,6 +54,7 @@ class SentierApplication : Application() {
             game = game, journey = journey, health = health,
         )
     }
+    val moods: MoodRepository by lazy { MoodRepository(database.habitDao()) }
     val backup: BackupRepository by lazy { BackupRepository(database, settings) }
     val weekly: WeeklyReviewRepository by lazy { WeeklyReviewRepository(database.gameDao(), database.habitDao(), habits) }
 

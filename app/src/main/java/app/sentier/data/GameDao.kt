@@ -74,6 +74,13 @@ interface GameDao {
     fun observeRewards(): Flow<List<Reward>>
 
     @Insert
+    suspend fun insertPurchase(purchase: RewardPurchase): Long
+
+    /** Les récompenses obtenues, la plus récente d'abord. */
+    @Query("SELECT * FROM reward_purchase ORDER BY day DESC, id DESC")
+    fun observePurchases(): Flow<List<RewardPurchase>>
+
+    @Insert
     suspend fun insertReward(reward: Reward): Long
 
     @Update

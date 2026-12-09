@@ -48,4 +48,14 @@ class HealthLinkTest {
         assertNull(HealthLink.valueFor(sportYesNo, HealthDay()))
         assertNull(HealthLink.valueFor(reading, day))
     }
+
+    @Test
+    fun sleepHoursFromHabitValue() {
+        val hours = Habit(name = "Dormir 7 heures", color = 0, icon = "sleep", type = Habit.TYPE_NUMERIC, target = 7.0, unit = "heures", createdDay = 0)
+        assertEquals(7.5, HealthLink.sleepHours(hours, 7.5)!!, 0.001)
+        assertEquals(7.5, HealthLink.sleepHours(hours.copy(unit = "minutes"), 450.0)!!, 0.001)
+        assertNull(HealthLink.sleepHours(hours, 0.0))
+        assertNull(HealthLink.sleepHours(hours.copy(type = Habit.TYPE_BOOLEAN), 1.0))
+        assertNull(HealthLink.sleepHours(hours.copy(icon = "check"), 7.0))
+    }
 }

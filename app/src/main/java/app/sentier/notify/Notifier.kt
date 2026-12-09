@@ -28,10 +28,12 @@ object Notifier {
     const val CHANNEL_HABITS = "rappels-habitudes"
     const val CHANNEL_WEEKLY = "bilan-semaine"
     const val CHANNEL_TASKS = "rappels-taches"
+    const val CHANNEL_FREEZE = "gel-serie"
     private const val GROUP_EVENING = "app.sentier.SOIR"
     const val ID_MORNING = 1
     const val ID_EVENING = 2
     const val ID_WEEKLY = 3
+    const val ID_FREEZE = 4
 
     /** Écran à ouvrir quand on touche une notification. */
     const val EXTRA_OPEN = "app.sentier.OUVRIR"
@@ -86,6 +88,22 @@ object Notifier {
         val builder = base(context, message.title, message.text, CHANNEL_TASKS)
         builder.addAction(0, tr("Fait", "Done"), ReminderActionReceiver.intent(context, item.type, item.id, id))
         post(context, id, builder.build())
+    }
+
+    /** Annonce qu'un gel de série vient de protéger la série. */
+    fun showFreezeUsed(context: Context, title: String, text: String) {
+        if (!canPost(context)) return
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_FREEZE, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(tr("Gel de série", "Streak freeze"))
+                .setDescription(tr("Prévient quand un gel a protégé ta série", "Tells you when a freeze has protected your streak"))
+                .build()
+        )
+        val notification = base(context, title, text, CHANNEL_FREEZE)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .build()
+        post(context, ID_FREEZE, notification)
     }
 
     /** Le bilan du dimanche : un résumé, et l'écran du bilan quand on le touche. */
