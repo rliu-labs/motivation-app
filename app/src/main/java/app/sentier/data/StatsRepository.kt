@@ -138,7 +138,26 @@ class StatsRepository(
         return gameDao.observeEventsSince(YearActivity.firstDay(today).toEpochDay()).map { YearActivity.of(today, it) }
     }
 
+    /** Pics et creux par jour de la semaine, tendances et comparaisons dans le temps. */
+    fun observeTrends(): Flow<app.sentier.domain.Trends> {
+        val today = clock()
+        val from = today.toEpochDay() - TRENDS_DAYS
+        return combine(gameDao.observeEventsSince(from), habits.observeHabitsWithStats()) { events, habitStats ->
+            fun perDay(keep: (GameEvent) -> Boolean) = events.filter(keep).groupingBy { it.day }.eachCount()
+            app.sentier.domain.Trends.build(
+                today = today,
+                all = perDay { GameEvent.isActivity(it.kind) },
+                tasks = perDay { it.kind == GameEvent.TASK },
+                habits = perDay { it.kind == GameEvent.HABIT },
+                habitStats = habitStats,
+            )
+        }
+    }
+
     companion object {
+        /** Historique lu pour les tendances : 16 semaines. */
+        const val TRENDS_DAYS = 112L
+
         fun firstDay(period: StatsPeriod, today: LocalDate): LocalDate = when (period) {
             StatsPeriod.WEEK -> today.minusDays(6)
             StatsPeriod.MONTH -> today.minusDays(29)

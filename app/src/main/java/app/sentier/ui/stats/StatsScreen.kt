@@ -42,6 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,13 +96,13 @@ fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel(factory = Sta
                     ) { Text(p.label) }
                 }
             }
-            StatsContent(stats, goal = vm.goal.collectAsStateWithLifecycle().value, year = vm.year.collectAsStateWithLifecycle().value)
+            StatsContent(stats, goal = vm.goal.collectAsStateWithLifecycle().value, year = vm.year.collectAsStateWithLifecycle().value, trends = vm.trends.collectAsStateWithLifecycle().value)
         }
     }
 }
 
 @Composable
-private fun StatsContent(s: Stats, goal: Int, year: YearActivity?) {
+private fun StatsContent(s: Stats, goal: Int, year: YearActivity?, trends: app.sentier.domain.Trends?) {
     val per = if (s.period == StatsPeriod.YEAR) tr("par mois", "per month") else tr("par jour", "per day")
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Tile(tr("Jours actifs", "Active days"), "${s.activeDays} / ${s.days}", Modifier.weight(1f))
@@ -118,6 +120,8 @@ private fun StatsContent(s: Stats, goal: Int, year: YearActivity?) {
             YearHeatmap(year, Modifier.padding(16.dp))
         }
     }
+
+    if (trends != null) TrendsSection(trends)
 
     SectionHeader(tr("Humeur", "Mood"))
     if (s.moodDays == 0) {
@@ -283,6 +287,60 @@ fun BarChart(values: List<Float>, labels: List<String>, color: Color, reference:
                     softWrap = false,
                     modifier = Modifier.weight(1f),
                 )
+            }
+        }
+    }
+}
+
+/** Pics et creux par jour de la semaine, rythme semaine après semaine et tendances. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun TrendsSection(t: app.sentier.domain.Trends) {
+    var filter by remember { mutableStateOf(0) }
+    val analysis = when (filter) {
+        1 -> t.habits
+        2 -> t.tasks
+        else -> t.all
+    }
+    SectionHeader(tr("Tes jours forts et faibles", "Your strong and weak days"))
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(tr("Tout", "All"), tr("Habitudes", "Habits"), tr("Tâches", "Tasks")).forEachIndexed { i, label ->
+            androidx.compose.material3.FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(label) })
+        }
+    }
+    ChartCard(
+        summary = analysis.summary() + " " + tr("(12 dernières semaines, actions par jour)", "(last 12 weeks, actions per day)"),
+        values = analysis.stats.map { it.average.toFloat() },
+        labels = analysis.stats.map { it.day.getDisplayName(java.time.format.TextStyle.NARROW, Lang.locale) },
+        color = MaterialTheme.colorScheme.primary,
+        reference = null,
+        description = tr("Graphique de l'activité moyenne par jour de la semaine", "Chart of average activity per weekday"),
+    )
+
+    SectionHeader(tr("Semaine après semaine", "Week after week"))
+    val insights = t.insights()
+    ChartCard(
+        summary = if (insights.isEmpty()) tr("Actions par semaine sur les 12 dernières semaines.", "Actions per week over the last 12 weeks.") else insights.joinToString("\n"),
+        values = t.weekly.map { it.toFloat() },
+        labels = t.weekStarts.map { "${it.dayOfMonth}/${it.monthValue}" },
+        color = MaterialTheme.colorScheme.tertiary,
+        reference = null,
+        description = tr("Graphique des actions par semaine", "Chart of actions per week"),
+    )
+    if (t.habitTrends.isNotEmpty()) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(tr("Habitudes : 30 derniers jours contre les 30 d'avant", "Habits: last 30 days vs the 30 before"), style = MaterialTheme.typography.labelLarge)
+            for (h in t.habitTrends) {
+                val arrow = when {
+                    h.delta >= 0.05 -> "▲"
+                    h.delta <= -0.05 -> "▼"
+                    else -> "▬"
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(Color(h.color)))
+                    Text(h.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    Text("${Math.round(h.before * 100)} % → ${Math.round(h.now * 100)} % $arrow", style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
     }

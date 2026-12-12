@@ -3,6 +3,18 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.31.0] - 2026-12-12
+
+Analyses dans le temps : tes jours forts et faibles, et les tendances.
+
+### Ajouté
+- Dans Statistiques, « Tes jours forts et faibles » : activité moyenne par jour de la semaine sur les 12 dernières semaines (tout, habitudes seules ou tâches seules), avec ton pic et ton creux (« Ton pic : le mercredi… »). Le verdict n'apparaît qu'après deux semaines d'historique.
+- « Semaine après semaine » : le nombre d'actions de chacune des 12 dernières semaines, et une phrase qui compare les 4 dernières semaines aux 4 précédentes.
+- Pour chaque habitude, comparaison du taux de réussite des 30 derniers jours avec les 30 d'avant, et une phrase quand une habitude progresse ou décroche.
+
+### Conservé
+- Aucun changement de schéma ni de données : tout vient du journal d'actions existant.
+
 ## [0.30.0] - 2026-12-12
 
 Fréquence des habitudes et historique par habitude.

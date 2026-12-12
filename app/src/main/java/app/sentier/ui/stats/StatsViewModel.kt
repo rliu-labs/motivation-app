@@ -35,6 +35,10 @@ class StatsViewModel(repo: StatsRepository, settings: Settings) : ViewModel() {
     val year: StateFlow<YearActivity?> = repo.observeYear()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Pics et creux par jour de la semaine, tendances. */
+    val trends: StateFlow<app.sentier.domain.Trends?> = repo.observeTrends()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val goal: StateFlow<Int> = settings.steps.map { it.goal }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 8000)
 
