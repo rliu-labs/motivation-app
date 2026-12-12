@@ -112,6 +112,7 @@ fun HabitsScreen(
                     HabitRow(
                         h = h,
                         days = state.days,
+                        today = state.today.toEpochDay(),
                         onOpen = { onOpenHabit(h.habit.id) },
                         onCell = { day ->
                             if (h.habit.isNumeric) editing = h.habit to day else vm.toggle(h.habit, day)
@@ -195,6 +196,7 @@ private fun DaysHeader(days: List<LocalDate>, today: LocalDate) {
 private fun HabitRow(
     h: HabitWithStats,
     days: List<LocalDate>,
+    today: Long,
     onOpen: () -> Unit,
     onCell: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
@@ -209,10 +211,11 @@ private fun HabitRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(h.habit.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val progress = h.progress(today)
             Text(
-                subtitle(h.habit),
+                if (progress != null) subtitle(h.habit) + " · " + progress.label() + if (progress.reached) " ✓" else "" else subtitle(h.habit),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (progress?.reached == true) color else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

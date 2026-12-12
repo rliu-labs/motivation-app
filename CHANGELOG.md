@@ -3,6 +3,17 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.30.0] - 2026-12-12
+
+Fréquence des habitudes et historique par habitude.
+
+### Ajouté
+- « X fois par semaine » et « X fois par mois » ont maintenant un effet visible : un compteur « 2/3 cette semaine » ou « 4/10 ce mois-ci » apparaît sur l'écran Aujourd'hui et dans la liste des habitudes, avec une coche quand l'objectif est atteint.
+- Historique dans la fiche de chaque habitude : série en cours (en jours, semaines ou mois selon la fréquence), meilleure série, taux de réussite sur 30 jours, total, et un calendrier mensuel avec les jours faits, manqués et hors programme.
+
+### Conservé
+- Aucun changement de schéma ni de données : tout est calculé à partir de l'historique existant.
+
 ## [0.29.0] - 2026-12-09
 
 Récompenses de l'appli, achetées avec l'or.

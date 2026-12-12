@@ -23,6 +23,10 @@ data class HabitWithStats(
     fun valueOn(day: Long): Double = values[day] ?: 0.0
     fun completionOn(day: Long): Double = HabitScore.completionOf(valueOn(day), habit.isNumeric, habit.target)
     fun isDoneOn(day: Long): Boolean = completionOn(day) >= 1.0
+
+    /** Avancement de la semaine ou du mois en cours pour une habitude « X fois par semaine / mois », sinon null. */
+    fun progress(today: Long): app.sentier.domain.PeriodProgress? =
+        app.sentier.domain.HabitInsights.progress(habit, today, ::isDoneOn)
 }
 
 class HabitRepository(

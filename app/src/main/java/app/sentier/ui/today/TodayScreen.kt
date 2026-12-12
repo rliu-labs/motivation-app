@@ -199,6 +199,13 @@ private fun TodayHabitRow(h: HabitWithStats, today: Long, note: String?, onClick
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(h.habit.name, style = MaterialTheme.typography.bodyLarge)
+            h.progress(today)?.let { p ->
+                Text(
+                    p.label() + if (p.reached) " ✓" else "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (p.reached) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (note != null) {
                 Text(
                     note,
