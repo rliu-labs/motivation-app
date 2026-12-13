@@ -149,6 +149,8 @@ fun HabitEditScreen(
                 }
             }
 
+            stats?.let { s -> HabitHistory(s, vm.today) }
+
             if (stats != null) {
                 HabitJournal(notes, vm.today, onWrite = { day -> onOpenNote(habitId, day) })
             }
