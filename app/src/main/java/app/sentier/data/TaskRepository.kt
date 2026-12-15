@@ -118,6 +118,72 @@ class TaskRepository(
         ids.forEachIndexed { i, id -> dao.setPosition(id, slots[i]) }
     }
 
+    // --- Actions groupées (sélection multiple) ---
+
+    /** Valide les tâches données ; renvoie les résultats (pour pouvoir tout annuler). */
+    suspend fun completeMany(ids: List<Long>): List<CompletionResult> = ids.mapNotNull { complete(it) }
+
+    /** Annule une validation groupée. */
+    suspend fun undoMany(results: List<CompletionResult>) = results.forEach { undo(it) }
+
+    /** Décale l'échéance des tâches à [date]. Renvoie les tâches avant le changement (pour annuler). */
+    suspend fun postpone(ids: List<Long>, date: LocalDate): List<Task> {
+        val before = dao.getTasks(ids).filter { !it.isCompleted }
+        before.forEach { dao.update(it.copy(dueDay = date.toEpochDay())) }
+        return before
+    }
+
+    /** Remet les tâches telles qu'elles étaient (annulation d'un décalage ou d'un changement de liste). */
+    suspend fun restoreAll(tasks: List<Task>) = tasks.forEach { dao.update(it) }
+
+    /** Change la liste des tâches ([listId] null = aucune). Renvoie les tâches avant le changement. */
+    suspend fun moveToList(ids: List<Long>, listId: Long?): List<Task> {
+        val before = dao.getTasks(ids)
+        before.forEach { dao.update(it.copy(listId = listId)) }
+        return before
+    }
+
+    /** Copie les tâches (et leurs sous-tâches, remises à faire). Renvoie les identifiants des copies. */
+    suspend fun duplicate(ids: List<Long>): List<Long> {
+        val originals = dao.getTasks(ids).sortedBy { it.position }
+        val created = mutableListOf<Long>()
+        for (t in originals) {
+            val copyId = dao.insert(
+                t.copy(
+                    id = 0,
+                    completedAt = null,
+                    lastCompletedDay = null,
+                    completionCount = 0,
+                    createdAt = System.currentTimeMillis(),
+                    position = dao.maxPosition(t.parentId) + 1,
+                )
+            )
+            created += copyId
+            for (sub in dao.subtasksOf(listOf(t.id))) {
+                dao.insert(sub.copy(id = 0, parentId = copyId, completedAt = null, lastCompletedDay = null, completionCount = 0, createdAt = System.currentTimeMillis()))
+            }
+        }
+        return created
+    }
+
+    /** Supprime les tâches (leurs sous-tâches partent avec). Renvoie ce qu'il faut pour les remettre. */
+    suspend fun deleteMany(ids: List<Long>): List<Task> {
+        val tasks = dao.getTasks(ids)
+        val withSubs = tasks + dao.subtasksOf(tasks.map { it.id })
+        tasks.forEach { dao.delete(it) }
+        return withSubs
+    }
+
+    /** Remet des tâches supprimées avec leurs anciens identifiants (parentes d'abord). */
+    suspend fun restoreDeleted(tasks: List<Task>) {
+        val parents = tasks.filter { it.parentId == null }
+        val children = tasks.filter { it.parentId != null }
+        (parents + children).forEach { dao.insert(it) }
+    }
+
+    /** Tâches à faire dont l'échéance est dépassée. */
+    suspend fun overdue(): List<Task> = dao.overdueTasks(today().toEpochDay())
+
     suspend fun addList(name: String, color: Long): Long =
         dao.insertList(TaskList(name = name.trim(), color = color, position = Int.MAX_VALUE / 2))
 

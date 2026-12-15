@@ -71,6 +71,7 @@ import app.sentier.ui.common.QuickAddBar
 import app.sentier.ui.progress.GameSummary
 import app.sentier.ui.progress.ProgressViewModel
 import app.sentier.ui.common.SectionHeader
+import app.sentier.ui.common.OverdueBanner
 import app.sentier.ui.common.TaskRow
 import app.sentier.ui.tasks.rememberReorderState
 import app.sentier.ui.tasks.reorderableTasks
@@ -133,6 +134,11 @@ fun TodayScreen(
                 }
             }
             item { ProgressCard(done = state.done.size, total = state.total) }
+            if (state.late.isNotEmpty()) {
+                item(key = "retard") {
+                    OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
+                }
+            }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
             item { MoodCard() }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }

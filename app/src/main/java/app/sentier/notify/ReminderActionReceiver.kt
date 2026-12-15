@@ -23,6 +23,10 @@ import kotlinx.coroutines.launch
 /** Bouton « Fait » d'une notification : valide la tâche ou l'habitude sans ouvrir l'appli. */
 class ReminderActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_OVERDUE_TODAY) {
+            rescheduleOverdue(context)
+            return
+        }
         if (intent.action != ACTION_DONE) return
         val type = intent.getStringExtra(EXTRA_TYPE)?.let { runCatching { ReminderItem.Type.valueOf(it) }.getOrNull() } ?: return
         val id = intent.getLongExtra(EXTRA_ID, -1L).takeIf { it > 0 } ?: return
@@ -39,8 +43,40 @@ class ReminderActionReceiver : BroadcastReceiver() {
         }
     }
 
+    /** Bouton « Replanifier à aujourd'hui » du rappel des retards : décale toutes les tâches en retard. */
+    private fun rescheduleOverdue(context: Context) {
+        val app = context.applicationContext as SentierApplication
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val ids = app.tasks.overdue().map { it.id }
+                app.tasks.postpone(ids, app.tasks.today())
+                ids.forEach { runCatching { TaskReminders.update(app, it) } }
+                if (ids.isEmpty()) {
+                    Notifier.cancel(app, Notifier.ID_OVERDUE)
+                } else {
+                    val n = ids.size
+                    Notifier.showDone(
+                        app, Notifier.ID_OVERDUE,
+                        if (n > 1) tr("$n tâches replanifiées à aujourd'hui.", "$n tasks moved to today.") else tr("1 tâche replanifiée à aujourd'hui.", "1 task moved to today."),
+                    )
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     companion object {
+        const val ACTION_OVERDUE_TODAY = "app.sentier.action.RETARDS_AUJOURDHUI"
         const val ACTION_DONE = "app.sentier.action.FAIT"
+
+        fun rescheduleOverdueIntent(context: Context): PendingIntent =
+            PendingIntent.getBroadcast(
+                context, Notifier.ID_OVERDUE,
+                Intent(context, ReminderActionReceiver::class.java).setAction(ACTION_OVERDUE_TODAY),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
         private const val EXTRA_TYPE = "type"
         private const val EXTRA_ID = "id"
         private const val EXTRA_NOTIFICATION = "notification"

@@ -131,6 +131,16 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
             )
 
             ReminderCard(
+                title = tr("Tâches en retard", "Overdue tasks"),
+                description = tr("Chaque jour, la liste de ce qui a dépassé sa date, avec un bouton pour tout replanifier à aujourd'hui. ", "Every day, the list of what is past its date, with a button to move everything to today. ") +
+                    tr("S'il n'y a aucun retard, Sentier ne dit rien.", "If nothing is overdue, Sentier stays quiet."),
+                on = settings.overdueOn,
+                minute = settings.overdueMinute,
+                onToggle = { on -> vm.update(settings.copy(overdueOn = on)); if (on) askIfNeeded() },
+                onPickTime = { picking = ReminderKind.OVERDUE },
+            )
+
+            ReminderCard(
                 title = tr("Le bilan du dimanche", "Sunday review"),
                 description = tr("Le résumé de ta semaine : tes moments forts et un objectif pour la suivante.", "A summary of your week: your highlights and a goal for the next one."),
                 on = settings.weeklyOn,
@@ -209,14 +219,21 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
     }
 
     picking?.let { kind ->
-        val minute = if (kind == ReminderKind.MORNING) settings.morningMinute else settings.eveningMinute
+        val minute = when (kind) {
+            ReminderKind.MORNING -> settings.morningMinute
+            ReminderKind.EVENING -> settings.eveningMinute
+            ReminderKind.OVERDUE -> settings.overdueMinute
+        }
         TimeDialog(
             initial = minute,
             onDismiss = { picking = null },
             onConfirm = { m ->
                 vm.update(
-                    if (kind == ReminderKind.MORNING) settings.copy(morningMinute = m, morningOn = true)
-                    else settings.copy(eveningMinute = m, eveningOn = true)
+                    when (kind) {
+                        ReminderKind.MORNING -> settings.copy(morningMinute = m, morningOn = true)
+                        ReminderKind.EVENING -> settings.copy(eveningMinute = m, eveningOn = true)
+                        ReminderKind.OVERDUE -> settings.copy(overdueMinute = m, overdueOn = true)
+                    }
                 )
                 askIfNeeded()
                 picking = null

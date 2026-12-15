@@ -134,4 +134,55 @@ class TaskRepositoryTest {
         val byPosition = repo.observeTasks(null).first().sortedBy { it.position }.map { it.title }
         assertEquals(listOf("C", "A", "B"), byPosition)
     }
+
+    @Test
+    fun postponeMovesSeveralTasksAndCanBeRestored() = runBlocking {
+        val a = repo.addTask("A", dueDay = today.minusDays(3))
+        val b = repo.addTask("B", dueDay = today)
+        val done = repo.addTask("Faite", dueDay = today)
+        repo.complete(done)
+        val before = repo.postpone(listOf(a, b, done), today.plusDays(2))
+        // La tâche déjà terminée ne bouge pas.
+        assertEquals(setOf(a, b), before.map { it.id }.toSet())
+        val tasks = repo.observeTasks(null).first().associateBy { it.id }
+        assertEquals(today.plusDays(2).toEpochDay(), tasks[a]!!.dueDay)
+        assertEquals(today.plusDays(2).toEpochDay(), tasks[b]!!.dueDay)
+        repo.restoreAll(before)
+        assertEquals(today.minusDays(3).toEpochDay(), repo.observeTasks(null).first().first { it.id == a }.dueDay)
+    }
+
+    @Test
+    fun overdueListsOnlyOpenPastDueMainTasks() = runBlocking {
+        val late = repo.addTask("Retard", dueDay = today.minusDays(1))
+        repo.addTask("Aujourd'hui", dueDay = today)
+        repo.addTask("Sans date")
+        val doneLate = repo.addTask("Faite en retard", dueDay = today.minusDays(5))
+        repo.complete(doneLate)
+        assertEquals(listOf(late), repo.overdue().map { it.id })
+    }
+
+    @Test
+    fun duplicateCopiesSubtasksAsToDo() = runBlocking {
+        val parent = repo.addTask("Parent", dueDay = today)
+        val sub = repo.addTask("Sous", parentId = parent)
+        repo.toggleSubtask(db.taskDao().getTask(sub)!!)
+        val copy = repo.duplicate(listOf(parent)).single()
+        assertTrue(copy != parent)
+        val subs = repo.observeSubtasks(copy).first()
+        assertEquals(listOf("Sous"), subs.map { it.title })
+        assertNull(subs.single().completedAt)
+    }
+
+    @Test
+    fun deleteManyThenRestoreBringsBackTasksAndSubtasks() = runBlocking {
+        val a = repo.addTask("A")
+        val sub = repo.addTask("Sous-A", parentId = a)
+        val b = repo.addTask("B")
+        val removed = repo.deleteMany(listOf(a, b))
+        assertEquals(3, removed.size)
+        assertTrue(repo.observeTasks(null).first().isEmpty())
+        repo.restoreDeleted(removed)
+        assertEquals(setOf(a, b), repo.observeTasks(null).first().map { it.id }.toSet())
+        assertEquals(listOf(sub), repo.observeSubtasks(a).first().map { it.id })
+    }
 }
