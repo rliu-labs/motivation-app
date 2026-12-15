@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.7" android:scaleY="0.7" android:pivotX="54" android:pivotY="54">
+        <group android:translateX="54" android:translateY="54"><group android:scaleX="0.86" android:scaleY="0.86" android:pivotX="0" android:pivotY="0"><group android:translateX="-54" android:translateY="-54"><group android:rotation="-12" android:pivotX="38" android:pivotY="66"><path android:fillColor="#FFFFF1E3" android:pathData="M29,66 a9,14 0 1,0 18,0 a9,14 0 1,0 -18,0 Z" /></group><path android:fillColor="#FFFFF1E3" android:pathData="M30.8,46 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z" /><path android:fillColor="#FFFFF1E3" android:pathData="M37.8,44 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z" /><path android:fillColor="#FFFFF1E3" android:pathData="M44,46 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" /><group android:rotation="12" android:pivotX="66" android:pivotY="46"><path android:fillColor="#CCFFF1E3" android:pathData="M57,46 a9,14 0 1,0 18,0 a9,14 0 1,0 -18,0 Z" /></group><path android:fillColor="#CCFFF1E3" android:pathData="M58.8,26 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z" /><path android:fillColor="#CCFFF1E3" android:pathData="M65.8,24 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z" /><path android:fillColor="#CCFFF1E3" android:pathData="M72,27 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" /><path android:fillColor="#FFFFD2A8" android:pathData="M65,76 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 Z" /><path android:fillColor="#00000000" android:pathData="M73 76 L78 81 L88 70" android:strokeColor="#FF7A3E14" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" /></group></group></group>
+        <path android:fillColor="#FFFFE6CF" android:pathData="M88,17 Q88,24 95,24 Q88,24 88,31 Q88,24 81,24 Q88,24 88,17Z" />
+        <path android:fillColor="#FFFFD2A8" android:pathData="M22,83 Q22,88 27,88 Q22,88 22,93 Q22,88 17,88 Q22,88 22,83Z" />
+    </group>
+</vector>

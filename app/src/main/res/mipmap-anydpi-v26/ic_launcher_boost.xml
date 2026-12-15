@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_bg_boost" />
-    <foreground android:drawable="@drawable/ic_launcher_fg_boost" />
-    <monochrome android:drawable="@drawable/ic_launcher_fg_boost" />
-</adaptive-icon>

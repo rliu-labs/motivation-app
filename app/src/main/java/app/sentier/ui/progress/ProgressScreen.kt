@@ -8,6 +8,7 @@ package app.sentier.ui.progress
 import app.sentier.domain.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -76,7 +78,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import android.app.Activity
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import app.sentier.data.GameState
 import app.sentier.domain.AppLanguage
@@ -90,7 +91,11 @@ import app.sentier.domain.Badge
 import app.sentier.domain.Challenge
 import app.sentier.domain.WeekChallenges
 import app.sentier.domain.Streaks
-import app.sentier.ui.common.AppIcon
+import app.sentier.domain.AppIcons
+import app.sentier.domain.AppLogo
+import app.sentier.domain.IconStyle
+import app.sentier.ui.common.AppIconPreview
+import app.sentier.ui.common.AppIconSetting
 import app.sentier.ui.common.SectionHeader
 import java.text.NumberFormat
 import java.util.Locale
@@ -129,7 +134,8 @@ fun ProgressScreen(
     var choosingLanguage by remember { mutableStateOf(false) }
     var choosingIcon by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    var appIcon by remember { mutableStateOf(AppIcon.current(context)) }
+    var appIcon by remember { mutableStateOf(AppIconSetting.current(context)) }
+    val today = remember { java.time.LocalDate.now() }
     var buying by remember { mutableStateOf<Reward?>(null) }
     var editing by remember { mutableStateOf<Reward?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -232,8 +238,8 @@ fun ProgressScreen(
         )
         ListItem(
             headlineContent = { Text(tr("Icône et nom de l'appli", "App icon and name")) },
-            supportingContent = { Text(stringResource(appIcon.labelRes)) },
-            leadingContent = { Icon(painterResource(appIcon.iconRes), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(28.dp).clip(CircleShape)) },
+            supportingContent = { Text(stringResource(AppIconSetting.labelRes(appIcon.first)) + " · " + AppIcons.styleName(appIcon.second)) },
+            leadingContent = { AppIconPreview(appIcon.first, appIcon.second, 32.dp) },
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
             modifier = Modifier.clickable { choosingIcon = true }.padding(horizontal = 4.dp),
         )
@@ -282,34 +288,63 @@ fun ProgressScreen(
     }
 
     if (choosingIcon) {
+        val level = state.level.level
         AlertDialog(
             onDismissRequest = { choosingIcon = false },
             title = { Text(tr("Icône et nom de l'appli", "App icon and name")) },
             text = {
-                Column(Modifier.selectableGroup()) {
-                    for (i in AppIcon.entries) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .selectable(selected = i == appIcon, role = Role.RadioButton, onClick = {
-                                    AppIcon.set(context, i)
-                                    appIcon = i
-                                    choosingIcon = false
-                                })
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = i == appIcon, onClick = null)
-                            Icon(
-                                painterResource(i.iconRes), contentDescription = null, tint = Color.Unspecified,
-                                modifier = Modifier.padding(start = 12.dp).size(40.dp).clip(CircleShape),
-                            )
-                            Text(stringResource(i.labelRes), modifier = Modifier.padding(start = 12.dp))
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(tr("Logo", "Logo"), style = MaterialTheme.typography.labelLarge)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        for (l in AppLogo.entries) {
+                            Column(
+                                Modifier.selectable(selected = l == appIcon.first, role = Role.RadioButton, onClick = {
+                                    AppIconSetting.set(context, l, appIcon.second)
+                                    appIcon = l to appIcon.second
+                                }),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                AppIconPreview(
+                                    l, appIcon.second, 48.dp,
+                                    Modifier.then(if (l == appIcon.first) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
+                                )
+                                Text(stringResource(AppIconSetting.labelRes(l)), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                        }
+                    }
+                    Text(tr("Habillage", "Style"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                    Column(Modifier.selectableGroup()) {
+                        for (st in IconStyle.entries) {
+                            val available = AppIcons.isAvailable(st, level, today)
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .selectable(selected = st == appIcon.second, enabled = available, role = Role.RadioButton, onClick = {
+                                        AppIconSetting.set(context, appIcon.first, st)
+                                        appIcon = appIcon.first to st
+                                    })
+                                    .padding(vertical = 6.dp)
+                                    .alpha(if (available) 1f else 0.45f),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = st == appIcon.second, onClick = null, enabled = available)
+                                AppIconPreview(appIcon.first, st, 40.dp, Modifier.padding(start = 12.dp))
+                                Column(Modifier.padding(start = 12.dp)) {
+                                    Text(AppIcons.styleName(st))
+                                    if (!available) {
+                                        Text(
+                                            AppIcons.lockedHint(st),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                     Text(
-                        tr("Change l'icône et le nom sur l'écran d'accueil. Ton lanceur peut mettre quelques secondes à l'actualiser. Tes données ne changent pas.",
-                            "Changes the icon and name on your home screen. Your launcher may take a few seconds to refresh. Your data stays the same."),
+                        tr("Les paliers se débloquent avec ton niveau (tu es niveau $level). Les saisons sont ouvertes à tous, pendant quelques semaines autour de la fête. Ton lanceur peut mettre quelques secondes à actualiser l'icône ; tes données ne changent pas.",
+                            "Tiers unlock with your level (you are level $level). Seasons are open to everyone for a few weeks around the holiday. Your launcher may take a few seconds to refresh the icon; your data stays the same."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
