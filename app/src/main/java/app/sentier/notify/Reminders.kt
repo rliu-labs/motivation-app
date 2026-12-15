@@ -25,6 +25,7 @@ import java.time.ZoneId
 enum class ReminderKind(val workName: String) {
     MORNING("rappel-matin"),
     EVENING("rappel-soir"),
+    OVERDUE("rappel-retard"),
 }
 
 /** Programme les rappels avec WorkManager (ils survivent au redémarrage du téléphone). */
@@ -77,6 +78,7 @@ object Reminders {
         val habits = ReminderContent.pendingHabits(habitRepo.observeHabitsWithStats().first(), today)
         val streak = game.observe().first().streak
         return when (kind) {
+            ReminderKind.OVERDUE -> ReminderContent.overdue(taskRepo.overdue(), today)
             ReminderKind.MORNING -> ReminderContent.morning(tasks, habits, streak)
             ReminderKind.EVENING -> ReminderContent.evening(tasks, habits, streak)
         }
@@ -88,6 +90,7 @@ object Reminders {
         when (kind) {
             ReminderKind.MORNING -> Notifier.showMorning(app, message)
             ReminderKind.EVENING -> Notifier.showEvening(app, message)
+            ReminderKind.OVERDUE -> Notifier.showOverdue(app, message)
         }
         return true
     }
@@ -101,6 +104,7 @@ object Reminders {
 internal fun ReminderSettings.of(kind: ReminderKind): Pair<Boolean, Int> = when (kind) {
     ReminderKind.MORNING -> morningOn to morningMinute
     ReminderKind.EVENING -> eveningOn to eveningMinute
+    ReminderKind.OVERDUE -> overdueOn to overdueMinute
 }
 
 /** Affiche un rappel, puis programme le suivant pour le lendemain. */

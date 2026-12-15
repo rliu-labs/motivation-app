@@ -9,7 +9,9 @@ import app.sentier.domain.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.Icon
@@ -82,6 +86,7 @@ fun PriorityCheckbox(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TaskRow(
     task: TaskWithCounts,
@@ -93,15 +98,38 @@ fun TaskRow(
     modifier: Modifier = Modifier,
     /** Élément affiché au bout de la ligne (poignée pour déplacer la tâche). */
     trailing: (@Composable () -> Unit)? = null,
+    /** Appui long : démarre la sélection multiple (null = pas de sélection possible ici). */
+    onLongClick: (() -> Unit)? = null,
+    /** Mode sélection : la case ronde devient une case de sélection, cochée si [selected]. */
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
 ) {
+    val overdue = !checked && task.dueDay != null && task.dueDay < today.toEpochDay()
+    val tint = when {
+        selected -> MaterialTheme.colorScheme.primaryContainer
+        overdue -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
+        else -> Color.Transparent
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .background(tint)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(start = 4.dp, end = 16.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PriorityCheckbox(checked = checked, priority = task.priority, onClick = onToggle, label = task.title)
+        if (selectionMode) {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                Icon(
+                    if (selected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                    contentDescription = if (selected) tr("Sélectionnée : ${task.title}", "Selected: ${task.title}") else tr("Non sélectionnée : ${task.title}", "Not selected: ${task.title}"),
+                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        } else {
+            PriorityCheckbox(checked = checked, priority = task.priority, onClick = onToggle, label = task.title)
+        }
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Text(
                 task.title,

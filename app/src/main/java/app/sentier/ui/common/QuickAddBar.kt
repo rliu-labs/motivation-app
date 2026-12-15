@@ -14,6 +14,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +38,10 @@ fun QuickAddBar(
     placeholder: String,
     onAdd: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Si non null, un bouton « répéter » est affiché ; touché, il appelle ce lien. */
+    onRepeatClick: (() -> Unit)? = null,
+    /** Répétition choisie pour la prochaine tâche (texte court), ou null s'il n'y en a pas. */
+    repeatLabel: String? = null,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val submit = {
@@ -52,10 +59,22 @@ fun QuickAddBar(
             .testTag("quickAdd"),
         placeholder = { Text(placeholder) },
         leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+        supportingText = repeatLabel?.let { { Text(it) } },
         trailingIcon = {
-            if (text.isNotBlank()) {
-                IconButton(onClick = submit) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = tr("Ajouter", "Add"))
+            Row {
+                if (onRepeatClick != null) {
+                    IconButton(onClick = onRepeatClick) {
+                        Icon(
+                            Icons.Filled.Repeat,
+                            contentDescription = tr("Répéter cette tâche", "Repeat this task"),
+                            tint = if (repeatLabel != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (text.isNotBlank()) {
+                    IconButton(onClick = submit) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = tr("Ajouter", "Add"))
+                    }
                 }
             }
         },

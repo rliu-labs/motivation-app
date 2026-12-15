@@ -15,6 +15,12 @@ package app.sentier.domain
 
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
 /**
  * Règle de répétition d'une tâche.
@@ -26,12 +32,23 @@ data class Recurrence(
     val frequency: Frequency,
     val interval: Int = 1,
     val days: Set<DayOfWeek> = emptySet(),
+    /**
+     * Pour une répétition mensuelle « le Ne jour de semaine du mois » : 1 à 4, ou -1 pour le dernier.
+     * 0 = le même quantième chaque mois. Le jour de semaine est alors l'unique élément de [days].
+     */
+    val nth: Int = 0,
+    /** Dernier jour où la tâche peut revenir (inclus), ou null si elle se répète sans fin. */
+    val until: LocalDate? = null,
 ) {
-    enum class Frequency { DAILY, WEEKLY, MONTHLY }
+    enum class Frequency { DAILY, WEEKLY, MONTHLY, YEARLY }
 
     init {
         require(interval >= 1) { "interval doit être ≥ 1" }
+        require(nth == -1 || nth in 0..4) { "nth doit valoir -1 ou 0 à 4" }
     }
+
+    /** Vrai pour « le Ne jour de semaine du mois ». */
+    private val byNthWeekday: Boolean get() = frequency == Frequency.MONTHLY && nth != 0 && days.size == 1
 
     fun toRRule(): String = buildString {
         append("FREQ=").append(frequency.name)
@@ -40,16 +57,28 @@ data class Recurrence(
             append(";BYDAY=")
             append(days.sorted().joinToString(",") { it.rruleCode() })
         }
+        if (byNthWeekday) append(";BYDAY=").append(nth).append(days.first().rruleCode())
+        until?.let { append(";UNTIL=").append(it.format(DateTimeFormatter.BASIC_ISO_DATE)) }
     }
 
     /** Prochaine occurrence strictement après [from]. */
     fun nextAfter(from: LocalDate): LocalDate = when (frequency) {
         Frequency.DAILY -> from.plusDays(interval.toLong())
-        Frequency.MONTHLY -> from.plusMonths(interval.toLong())
+        Frequency.MONTHLY -> if (byNthWeekday) nthWeekdayAfter(from) else from.plusMonths(interval.toLong())
+        Frequency.YEARLY -> from.plusYears(interval.toLong())
         Frequency.WEEKLY -> if (days.isEmpty()) {
             from.plusWeeks(interval.toLong())
         } else {
             nextWeekday(from)
+        }
+    }
+
+    private fun nthWeekdayAfter(from: LocalDate): LocalDate {
+        var month = YearMonth.from(from)
+        while (true) {
+            val d = month.atDay(1).with(TemporalAdjusters.dayOfWeekInMonth(nth, days.first()))
+            if (d.isAfter(from)) return d
+            month = month.plusMonths(interval.toLong())
         }
     }
 
@@ -83,10 +112,30 @@ data class Recurrence(
         return next
     }
 
+    /**
+     * Comme [nextDueDate], mais renvoie null quand la prochaine occurrence dépasse la date de fin
+     * ([until]) : la tâche est alors terminée pour de bon.
+     */
+    fun nextDueDateOrNull(dueDate: LocalDate?, today: LocalDate, fromCompletion: Boolean): LocalDate? {
+        val next = nextDueDate(dueDate, today, fromCompletion)
+        return if (until != null && next.isAfter(until)) null else next
+    }
+
     /** Description en français, par ex. « Tous les 2 jours ». */
-    fun describe(): String = when (frequency) {
+    fun describe(): String {
+        val base = describeRule()
+        val end = until ?: return base
+        val date = end.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        return base + tr(", jusqu'au $date", ", until $date")
+    }
+
+    private fun describeRule(): String = when (frequency) {
+        Frequency.YEARLY -> if (interval == 1) tr("Chaque année", "Every year") else tr("Tous les $interval ans", "Every $interval years")
         Frequency.DAILY -> if (interval == 1) tr("Chaque jour", "Every day") else tr("Tous les $interval jours", "Every $interval days")
-        Frequency.MONTHLY -> if (interval == 1) tr("Chaque mois", "Every month") else tr("Tous les $interval mois", "Every $interval months")
+        Frequency.MONTHLY -> {
+            val prefix = if (interval == 1) tr("Chaque mois", "Every month") else tr("Tous les $interval mois", "Every $interval months")
+            if (byNthWeekday) prefix + ", " + nthLabel(nth, days.first()) else prefix
+        }
         Frequency.WEEKLY -> {
             val prefix = if (interval == 1) tr("Chaque semaine", "Every week") else tr("Toutes les $interval semaines", "Every $interval weeks")
             when {
@@ -104,6 +153,17 @@ data class Recurrence(
             DayOfWeek.THURSDAY, DayOfWeek.FRIDAY,
         )
 
+        /** « le 2e mardi », « le dernier vendredi » (et en anglais « the 2nd Tuesday »). */
+        fun nthLabel(nth: Int, day: DayOfWeek): String {
+            val name = day.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            val fr = when (nth) { -1 -> "le dernier $name"; 1 -> "le 1er $name"; else -> "le ${nth}e $name" }
+            val en = when (nth) { -1 -> "the last $name"; 1 -> "the 1st $name"; 2 -> "the 2nd $name"; 3 -> "the 3rd $name"; else -> "the ${nth}th $name" }
+            return tr(fr, en)
+        }
+
+        /** Rang du jour [date] dans son mois pour son jour de semaine : 1 à 4, ou -1 s'il est dans la 5e semaine. */
+        fun nthOfMonth(date: LocalDate): Int = ((date.dayOfMonth - 1) / 7 + 1).let { if (it > 4) -1 else it }
+
         /** Lit une RRULE ; renvoie null si vide ou illisible. */
         fun parse(rrule: String?): Recurrence? {
             if (rrule.isNullOrBlank()) return null
@@ -114,11 +174,22 @@ data class Recurrence(
                 "DAILY" -> Frequency.DAILY
                 "WEEKLY" -> Frequency.WEEKLY
                 "MONTHLY" -> Frequency.MONTHLY
+                "YEARLY" -> Frequency.YEARLY
                 else -> return null
             }
             val interval = parts["INTERVAL"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-            val days = parts["BYDAY"]?.split(',')?.mapNotNull { dayFromCode(it.trim()) }?.toSet() ?: emptySet()
-            return Recurrence(freq, interval, if (freq == Frequency.WEEKLY) days else emptySet())
+            val byDay = parts["BYDAY"]?.split(',')?.map { it.trim() }.orEmpty()
+            val days = byDay.mapNotNull { dayFromCode(it) }.toSet()
+            val until = parts["UNTIL"]?.take(8)?.let { runCatching { LocalDate.parse(it, DateTimeFormatter.BASIC_ISO_DATE) }.getOrNull() }
+            if (freq == Frequency.MONTHLY) {
+                val first = byDay.firstOrNull()
+                val ordinal = first?.dropLast(2)?.toIntOrNull()
+                val day = first?.let { dayFromCode(it) }
+                if (ordinal != null && day != null && (ordinal == -1 || ordinal in 1..4)) {
+                    return Recurrence(freq, interval, setOf(day), ordinal, until)
+                }
+            }
+            return Recurrence(freq, interval, if (freq == Frequency.WEEKLY) days else emptySet(), until = until)
         }
 
         private fun dayFromCode(code: String): DayOfWeek? = when (code.takeLast(2).uppercase()) {

@@ -295,6 +295,7 @@ fun TaskEditScreen(
             RecurrenceDialog(
                 initial = Recurrence.parse(task.recurrence),
                 initialFromCompletion = task.repeatFromCompletion,
+                reference = task.dueDay?.let(LocalDate::ofEpochDay) ?: vm.today,
                 onDismiss = { showRecurrence = false },
                 onSave = { rec, fromCompletion -> vm.setRecurrence(rec, fromCompletion); showRecurrence = false },
             )
@@ -432,7 +433,7 @@ private fun Subtasks(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DueDateDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+internal fun DueDateDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
     val pickerState = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
     )
