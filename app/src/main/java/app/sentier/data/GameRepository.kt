@@ -175,6 +175,15 @@ class GameRepository(
         return gain
     }
 
+    /** Le Top 3 du jour est accompli : bonus versé une seule fois par jour ; renvoie null si déjà fait. */
+    suspend fun onTop3Done(day: Long = today().toEpochDay()): Gain? {
+        if (dao.countEventsEver(GameEvent.TOP3_BONUS, day) > 0) return null
+        val xp = GameRules.TOP3_BONUS_XP
+        val gain = Gain(xp, GameRules.goldFor(xp))
+        dao.insertEvent(GameEvent(kind = GameEvent.TOP3_BONUS, refId = day, day = day, xp = gain.xp, gold = gain.gold))
+        return gain
+    }
+
     /** Un défi saisonnier est réussi. Son bonus n'est versé qu'une fois ; renvoie null si déjà fait. */
     suspend fun onSeasonDone(key: Long, xp: Int, day: Long = today().toEpochDay()): Gain? {
         if (dao.countEventsEver(GameEvent.SEASON, key) > 0) return null

@@ -100,6 +100,7 @@ fun TodayScreen(
     var quickRecurrence by remember { mutableStateOf<Recurrence?>(null) }
     var quickFromCompletion by remember { mutableStateOf(false) }
     var pickingRecurrence by remember { mutableStateOf(false) }
+    var pickingTop3 by remember { mutableStateOf(false) }
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
@@ -124,6 +125,15 @@ fun TodayScreen(
         }
     }
 
+    LaunchedEffect(vm) {
+        vm.top3Bonus.collect { gain ->
+            snackbar.showSnackbar(
+                tr("Top 3 accompli ! +${gain.xp} XP, +${gain.gold} or", "Top 3 complete! +${gain.xp} XP, +${gain.gold} gold"),
+                duration = SnackbarDuration.Short,
+            )
+        }
+    }
+
     Column(modifier.fillMaxSize().imePadding()) {
         LazyColumn(Modifier.weight(1f), state = listState) {
             item {
@@ -139,6 +149,7 @@ fun TodayScreen(
                 }
             }
             item { ProgressCard(done = state.done.size, total = state.total) }
+            item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
             item { MoodCard() }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
@@ -192,6 +203,15 @@ fun TodayScreen(
             },
             onRepeatClick = { pickingRecurrence = true },
             repeatLabel = quickRecurrence?.describe(),
+        )
+    }
+
+    if (pickingTop3) {
+        Top3Dialog(
+            candidates = (state.todo + state.top3.filter { it.id in state.top3Done }).distinctBy { it.id },
+            selected = state.top3.map { it.id },
+            onDismiss = { pickingTop3 = false },
+            onSave = { vm.setTop3(it); pickingTop3 = false },
         )
     }
 

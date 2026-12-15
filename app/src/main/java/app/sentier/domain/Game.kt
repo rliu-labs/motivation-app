@@ -28,6 +28,8 @@ object GameRules {
 
     /** XP du bonus de la journée productive. */
     const val DAILY_BONUS_XP = 25
+    /** Bonus pour avoir fini les 3 tâches prioritaires du jour. */
+    const val TOP3_BONUS_XP = 20
 
     /** Objectif de pas atteint. */
     const val STEPS_XP = 20

@@ -43,6 +43,14 @@ class GameRepositoryTest {
     fun tearDown() = db.close()
 
     @Test
+    fun top3BonusIsPaidOncePerDay() = runBlocking {
+        val first = game.onTop3Done()
+        assertEquals(GameRules.TOP3_BONUS_XP, first!!.xp)
+        assertNull(game.onTop3Done())
+        assertEquals(GameRules.TOP3_BONUS_XP, game.observe().first().totalXp)
+    }
+
+    @Test
     fun bonusAfterFiveTasksOncePerDayAndUndoRemovesIt() = runBlocking {
         val ids = (1..7).map { tasks.addTask("T$it") }
         val results = ids.map { tasks.complete(it)!! }

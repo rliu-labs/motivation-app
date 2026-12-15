@@ -3,6 +3,16 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.34.0] - 2026-12-15
+
+Le Top 3 du jour.
+
+### Ajouté
+- Sur l'écran Aujourd'hui, une carte « Mon Top 3 » : tu choisis les 3 tâches qui comptent le plus aujourd'hui et tu les valides depuis la carte. Les finir toutes les trois rapporte un bonus de 20 XP (une fois par jour).
+
+### Conservé
+- Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.
+
 ## [0.33.0] - 2026-12-15
 
 Répétitions plus complètes pour les tâches.
