@@ -61,16 +61,16 @@ class BackupRepository(
 
     /** Lit et vérifie une sauvegarde, sans rien modifier. */
     fun read(text: String): BackupFile {
-        if (text.length > MAX_CHARS) throw BackupException(tr("Ce fichier est trop gros pour être une sauvegarde de Sentier.", "This file is too big to be a Sentier backup."))
+        if (text.length > MAX_CHARS) throw BackupException(tr("Ce fichier est trop gros pour être une sauvegarde de Défi du Jour.", "This file is too big to be a Défi du Jour backup."))
         val json = try {
             JSONObject(text)
         } catch (e: JSONException) {
-            throw BackupException(tr("Ce fichier n'est pas une sauvegarde de Sentier.", "This file is not a Sentier backup."))
+            throw BackupException(tr("Ce fichier n'est pas une sauvegarde de Défi du Jour.", "This file is not a Défi du Jour backup."))
         }
-        if (json.optString("format") != FORMAT) throw BackupException(tr("Ce fichier n'est pas une sauvegarde de Sentier.", "This file is not a Sentier backup."))
+        if (json.optString("format") != FORMAT) throw BackupException(tr("Ce fichier n'est pas une sauvegarde de Défi du Jour.", "This file is not a Défi du Jour backup."))
         val schema = json.optInt("schema", -1)
-        if (schema > SCHEMA) throw BackupException(tr("Cette sauvegarde vient d'une version plus récente de Sentier. Mets l'appli à jour, puis réessaie.", "This backup comes from a newer version of Sentier. Update the app, then try again."))
-        if (schema < MIN_SCHEMA) throw BackupException(tr("Cette sauvegarde vient d'une version trop ancienne de Sentier.", "This backup comes from a version of Sentier that is too old."))
+        if (schema > SCHEMA) throw BackupException(tr("Cette sauvegarde vient d'une version plus récente de Défi du Jour. Mets l'appli à jour, puis réessaie.", "This backup comes from a newer version of Défi du Jour. Update the app, then try again."))
+        if (schema < MIN_SCHEMA) throw BackupException(tr("Cette sauvegarde vient d'une version trop ancienne de Défi du Jour.", "This backup comes from a version of Défi du Jour that is too old."))
         val tables = json.optJSONObject("tables") ?: throw BackupException(tr("Cette sauvegarde est incomplète.", "This backup is incomplete."))
         if (REQUIRED_TABLES.any { tables.optJSONArray(it) == null }) throw BackupException(tr("Cette sauvegarde est incomplète.", "This backup is incomplete."))
         return BackupFile(

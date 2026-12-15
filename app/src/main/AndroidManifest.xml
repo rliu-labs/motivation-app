@@ -19,20 +19,88 @@
     <application
         android:name=".SentierApplication"
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_defi"
+        android:roundIcon="@mipmap/ic_launcher_defi"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Sentier">
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Icône et nom de l'appli au choix (Réglages). Un seul alias est activé à la fois ; le choix est
+             lu directement dans l'état des composants. L'applicationId ne change pas : tes données restent. -->
+
+        <activity-alias
+            android:name=".launcher.DefiAlias"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_defi"
+            android:roundIcon="@mipmap/ic_launcher_defi"
+            android:label="@string/launcher_defi"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.PasAPasAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pas"
+            android:roundIcon="@mipmap/ic_launcher_pas"
+            android:label="@string/launcher_pas"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.ObjectifAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_objectif"
+            android:roundIcon="@mipmap/ic_launcher_objectif"
+            android:label="@string/launcher_objectif"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.BoostAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_boost"
+            android:roundIcon="@mipmap/ic_launcher_boost"
+            android:label="@string/launcher_boost"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.MotivaAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_motiva"
+            android:roundIcon="@mipmap/ic_launcher_motiva"
+            android:label="@string/launcher_motiva"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Explication de l'usage des données de santé, demandée par Health Connect -->
         <activity

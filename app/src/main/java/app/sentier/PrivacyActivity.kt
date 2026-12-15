@@ -42,8 +42,8 @@ class PrivacyActivity : ComponentActivity() {
                         Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Text(tr("Sentier et tes données", "Sentier and your data"), style = MaterialTheme.typography.headlineSmall)
-                        Text(tr("Sentier lit ton nombre de pas, pour afficher ta progression vers ton objectif du jour et ton historique. Si tu l'actives, il lit aussi tes nuits de sommeil et tes séances de sport, pour cocher tes habitudes correspondantes.", "Sentier reads your step count to show your progress towards today's goal and your history. If you turn it on, it also reads your sleep and workouts to check the matching habits."))
+                        Text(tr("Défi du Jour et tes données", "Défi du Jour and your data"), style = MaterialTheme.typography.headlineSmall)
+                        Text(tr("Défi du Jour lit ton nombre de pas, pour afficher ta progression vers ton objectif du jour et ton historique. Si tu l'actives, il lit aussi tes nuits de sommeil et tes séances de sport, pour cocher tes habitudes correspondantes.", "Défi du Jour reads your step count to show your progress towards today's goal and your history. If you turn it on, it also reads your sleep and workouts to check the matching habits."))
                         Text(tr("Ces données restent sur ton téléphone. Elles ne sont envoyées nulle part et ne sont partagées avec personne.", "This data stays on your phone. It is not sent anywhere and not shared with anyone."))
                         Text(tr("Tu peux retirer l'autorisation à tout moment dans les réglages de Health Connect.", "You can remove the permission at any time in Health Connect's settings."))
                         Button(onClick = { finish() }) { Text(tr("Compris", "Got it")) }

@@ -321,7 +321,7 @@ fun HabitEditScreen(
                 }
                 if (!canPost) {
                     Text(
-                        tr("Les notifications de Sentier sont bloquées : autorise-les pour recevoir ce rappel.", "Sentier's notifications are blocked: allow them to get this reminder."),
+                        tr("Les notifications de Défi du Jour sont bloquées : autorise-les pour recevoir ce rappel.", "Défi du Jour's notifications are blocked: allow them to get this reminder."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )

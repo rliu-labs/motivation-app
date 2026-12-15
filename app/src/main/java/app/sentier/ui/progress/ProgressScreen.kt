@@ -76,6 +76,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import android.app.Activity
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import app.sentier.data.GameState
 import app.sentier.domain.AppLanguage
 import app.sentier.ui.common.AppLocale
@@ -88,6 +90,7 @@ import app.sentier.domain.Badge
 import app.sentier.domain.Challenge
 import app.sentier.domain.WeekChallenges
 import app.sentier.domain.Streaks
+import app.sentier.ui.common.AppIcon
 import app.sentier.ui.common.SectionHeader
 import java.text.NumberFormat
 import java.util.Locale
@@ -124,6 +127,9 @@ fun ProgressScreen(
     val activity = LocalContext.current as? Activity
     var choosingTheme by remember { mutableStateOf(false) }
     var choosingLanguage by remember { mutableStateOf(false) }
+    var choosingIcon by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var appIcon by remember { mutableStateOf(AppIcon.current(context)) }
     var buying by remember { mutableStateOf<Reward?>(null) }
     var editing by remember { mutableStateOf<Reward?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -225,6 +231,13 @@ fun ProgressScreen(
             modifier = Modifier.clickable { choosingLanguage = true }.padding(horizontal = 4.dp),
         )
         ListItem(
+            headlineContent = { Text(tr("Icône et nom de l'appli", "App icon and name")) },
+            supportingContent = { Text(stringResource(appIcon.labelRes)) },
+            leadingContent = { Icon(painterResource(appIcon.iconRes), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(28.dp).clip(CircleShape)) },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            modifier = Modifier.clickable { choosingIcon = true }.padding(horizontal = 4.dp),
+        )
+        ListItem(
             headlineContent = { Text(tr("Sauvegarde", "Backup")) },
             supportingContent = { Text(tr("Exporter ou importer toutes tes données", "Export or import all your data")) },
             leadingContent = { Icon(Icons.Filled.Backup, contentDescription = null) },
@@ -265,6 +278,45 @@ fun ProgressScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { choosingTheme = false }) { Text(tr("Fermer", "Close")) } },
+        )
+    }
+
+    if (choosingIcon) {
+        AlertDialog(
+            onDismissRequest = { choosingIcon = false },
+            title = { Text(tr("Icône et nom de l'appli", "App icon and name")) },
+            text = {
+                Column(Modifier.selectableGroup()) {
+                    for (i in AppIcon.entries) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(selected = i == appIcon, role = Role.RadioButton, onClick = {
+                                    AppIcon.set(context, i)
+                                    appIcon = i
+                                    choosingIcon = false
+                                })
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = i == appIcon, onClick = null)
+                            Icon(
+                                painterResource(i.iconRes), contentDescription = null, tint = Color.Unspecified,
+                                modifier = Modifier.padding(start = 12.dp).size(40.dp).clip(CircleShape),
+                            )
+                            Text(stringResource(i.labelRes), modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                    Text(
+                        tr("Change l'icône et le nom sur l'écran d'accueil. Ton lanceur peut mettre quelques secondes à l'actualiser. Tes données ne changent pas.",
+                            "Changes the icon and name on your home screen. Your launcher may take a few seconds to refresh. Your data stays the same."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosingIcon = false }) { Text(tr("Fermer", "Close")) } },
         )
     }
 

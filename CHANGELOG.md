@@ -3,6 +3,20 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.34.0] - 2026-12-15
+
+Nouveau nom et nouvelle icône : « Défi du Jour », avec quatre autres au choix.
+
+### Ajouté
+- Nouvelle icône et nouveau nom par défaut : « Défi du Jour » (trophée).
+- Dans Réglages, « Icône et nom de l'appli » : Défi du Jour, Pas à Pas, Objectif Jour, Boost ou MotivaJour. Le choix change seulement l'icône et le nom sur l'écran d'accueil.
+
+### Modifié
+- Les textes de l'appli, les widgets et les notifications parlent de « Défi du Jour » au lieu de « Sentier ».
+
+### Conservé
+- L'identifiant technique de l'appli ne change pas : tes données et les mises à jour sont conservées. Sur certains lanceurs, il faudra peut-être remettre l'icône sur l'écran d'accueil après la mise à jour.
+
 ## [0.31.0] - 2026-12-12
 
 Analyses dans le temps : tes jours forts et faibles, et les tendances.

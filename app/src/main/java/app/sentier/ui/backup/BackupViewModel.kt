@@ -69,7 +69,7 @@ class BackupViewModel(private val sentier: SentierApplication) : AndroidViewMode
             val text = withContext(Dispatchers.IO) {
                 sentier.contentResolver.openInputStream(uri)?.use { input ->
                     val bytes = input.readNBytesCompat(MAX_BYTES + 1)
-                    if (bytes.size > MAX_BYTES) throw BackupException(tr("Ce fichier est trop gros pour être une sauvegarde de Sentier.", "This file is too big to be a Sentier backup."))
+                    if (bytes.size > MAX_BYTES) throw BackupException(tr("Ce fichier est trop gros pour être une sauvegarde de Défi du Jour.", "This file is too big to be a Défi du Jour backup."))
                     String(bytes, Charsets.UTF_8)
                 } ?: throw BackupException(tr("Impossible de lire ce fichier.", "Could not read this file."))
             }
@@ -113,7 +113,7 @@ class BackupViewModel(private val sentier: SentierApplication) : AndroidViewMode
     fun chooseFolder(folder: Uri) = viewModelScope.launch {
         val ok = runCatching { AutoBackup.keepAccess(sentier, folder) }.isSuccess
         if (!ok) {
-            _state.value = BackupUiState(message = tr("Sentier ne peut pas écrire dans ce dossier. Choisis-en un autre.", "Sentier can't write to this folder. Choose another one."), error = true)
+            _state.value = BackupUiState(message = tr("Défi du Jour ne peut pas écrire dans ce dossier. Choisis-en un autre.", "Défi du Jour can't write to this folder. Choose another one."), error = true)
             return@launch
         }
         sentier.settings.setAutoBackup(true, folder.toString())
