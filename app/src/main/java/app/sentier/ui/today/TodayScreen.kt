@@ -134,11 +134,6 @@ fun TodayScreen(
                 }
             }
             item { ProgressCard(done = state.done.size, total = state.total) }
-            if (state.late.isNotEmpty()) {
-                item(key = "retard") {
-                    OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
-                }
-            }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
             item { MoodCard() }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
@@ -155,6 +150,11 @@ fun TodayScreen(
                 }
             }
 
+            if (state.late.isNotEmpty()) {
+                item(key = "retard") {
+                    OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
+                }
+            }
             if (reorder.items.isNotEmpty()) {
                 item(key = "h-todo") { SectionHeader(tr("À faire, dans ton ordre", "To do, in your order")) }
                 // Même ordre que « Mon ordre » dans l'onglet Tâches : glisse la poignée pour changer les priorités.
