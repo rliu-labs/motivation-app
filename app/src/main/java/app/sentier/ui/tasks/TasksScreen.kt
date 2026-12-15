@@ -31,10 +31,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Surface
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,12 +75,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.sentier.data.TaskList
 import app.sentier.data.TaskView
 import app.sentier.data.TaskWithCounts
+import app.sentier.ui.common.OverdueBanner
 import app.sentier.ui.common.QuickAddBar
+import app.sentier.ui.edit.DueDateDialog
+import app.sentier.ui.edit.RecurrenceDialog
+import app.sentier.domain.Recurrence
 import app.sentier.ui.common.SectionHeader
 import app.sentier.ui.common.TaskRow
 import app.sentier.ui.common.friendlyDate
@@ -101,13 +116,43 @@ fun TasksScreen(
         }
     }
 
+    LaunchedEffect(vm) {
+        vm.bulkEvents.collect { event ->
+            val action = snackbar.showSnackbar(event.message, actionLabel = tr("Annuler", "Undo"), duration = SnackbarDuration.Long)
+            if (action == SnackbarResult.ActionPerformed) vm.undoBulk(event)
+        }
+    }
+
+    var quickRecurrence by remember { mutableStateOf<Recurrence?>(null) }
+    var quickFromCompletion by remember { mutableStateOf(false) }
+    var pickingRecurrence by remember { mutableStateOf(false) }
+    var postponing by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    BackHandler(enabled = state.selecting) { vm.clearSelection() }
+
     val listState = rememberLazyListState()
     val reorder = rememberReorderState(listState, vm::reorder)
     LaunchedEffect(state.ordered) { reorder.sync(state.ordered) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().imePadding()) {
-        Row(
+        if (state.selecting) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = vm::clearSelection) { Icon(Icons.Filled.Close, contentDescription = tr("Quitter la sélection", "Exit selection")) }
+                Text(
+                    if (state.selection.size > 1) tr("${state.selection.size} sélectionnées", "${state.selection.size} selected")
+                    else tr("1 sélectionnée", "1 selected"),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = vm::selectAll) { Icon(Icons.Filled.SelectAll, contentDescription = tr("Tout sélectionner", "Select all")) }
+            }
+        } else Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -140,6 +185,9 @@ fun TasksScreen(
                     .testTag("taskSearch"),
             )
             LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+        }
+        if (!state.selecting && !state.searching && state.overdue.isNotEmpty()) {
+            OverdueBanner(count = state.overdue.size, actionLabel = tr("Replanifier", "Reschedule"), onAction = vm::selectOverdue)
         }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -190,9 +238,15 @@ fun TasksScreen(
                 task = task, checked = checked,
                 list = if (state.selectedListId == null) task.listId?.let(state.listsById::get) else null,
                 today = state.today,
-                onToggle = { vm.toggle(task) }, onClick = { onOpenTask(task.id) },
+                onToggle = { vm.toggle(task) },
+                onClick = { if (state.selecting) vm.toggleSelected(task.id) else onOpenTask(task.id) },
                 modifier = m,
-                trailing = trailing,
+                trailing = if (state.selecting) null else trailing,
+                onLongClick = if (checked) null else {
+                    { if (state.selecting) vm.toggleSelected(task.id) else vm.startSelection(task.id) }
+                },
+                selectionMode = state.selecting,
+                selected = task.id in state.selection,
             )
         }
 
@@ -279,14 +333,79 @@ fun TasksScreen(
             item { Spacer(Modifier.size(16.dp)) }
         }
         val listName = state.selectedListId?.let { state.listsById[it]?.name }
-        QuickAddBar(
+        if (state.selecting) {
+            SelectionBar(
+                onComplete = vm::completeSelected,
+                onPostpone = { postponing = true },
+                onDuplicate = vm::duplicateSelected,
+                onMove = { moving = true },
+                onDelete = { confirmDelete = true },
+            )
+        } else QuickAddBar(
             placeholder = when {
                 state.view == TaskView.CALENDAR && !state.searching ->
                     tr("Ajouter : ${friendlyDate(state.selectedDay, state.today).lowercase()}", "Add: ${friendlyDate(state.selectedDay, state.today).lowercase()}")
                 listName != null -> tr("Ajouter à « $listName »", "Add to “$listName”")
                 else -> tr("Ajouter une tâche", "Add a task")
             },
-            onAdd = vm::add,
+            onAdd = { title ->
+                vm.add(title, quickRecurrence, quickFromCompletion)
+                quickRecurrence = null
+                quickFromCompletion = false
+            },
+            onRepeatClick = { pickingRecurrence = true },
+            repeatLabel = quickRecurrence?.describe(),
+        )
+    }
+
+    if (pickingRecurrence) {
+        RecurrenceDialog(
+            initial = quickRecurrence,
+            initialFromCompletion = quickFromCompletion,
+            reference = if (state.view == TaskView.CALENDAR && !state.searching) state.selectedDay else state.today,
+            onDismiss = { pickingRecurrence = false },
+            onSave = { rec, from -> quickRecurrence = rec; quickFromCompletion = from; pickingRecurrence = false },
+        )
+    }
+    if (postponing) {
+        PostponeDialog(
+            today = state.today,
+            onDismiss = { postponing = false },
+            onPick = { vm.postponeSelected(it); postponing = false },
+        )
+    }
+    if (moving) {
+        AlertDialog(
+            onDismissRequest = { moving = false },
+            title = { Text(tr("Déplacer vers une liste", "Move to a list")) },
+            text = {
+                Column {
+                    TextButton(onClick = { vm.moveSelectedToList(null); moving = false }) { Text(tr("Aucune liste", "No list")) }
+                    for (list in state.lists) {
+                        TextButton(onClick = { vm.moveSelectedToList(list.id); moving = false }) {
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(Color(list.color)))
+                            Spacer(Modifier.size(8.dp))
+                            Text(list.name)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { moving = false }) { Text(tr("Annuler", "Cancel")) } },
+        )
+    }
+    if (confirmDelete) {
+        val n = state.selection.size
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(if (n > 1) tr("Supprimer $n tâches ?", "Delete $n tasks?") else tr("Supprimer cette tâche ?", "Delete this task?")) },
+            text = { Text(tr("Leurs sous-tâches seront supprimées aussi. Tu pourras annuler juste après.", "Their subtasks are deleted too. You can undo right after.")) },
+            confirmButton = {
+                TextButton(onClick = { vm.deleteSelected(); confirmDelete = false }) {
+                    Text(tr("Supprimer", "Delete"), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Garder", "Keep")) } },
         )
     }
 
@@ -372,5 +491,63 @@ private fun ListDialog(
             TextButton(onClick = { onSave(name, color) }, enabled = name.isNotBlank()) { Text(tr("Enregistrer", "Save")) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Annuler", "Undo")) } },
+    )
+}
+
+/** Actions groupées sur les tâches sélectionnées. */
+@Composable
+private fun SelectionBar(
+    onComplete: () -> Unit,
+    onPostpone: () -> Unit,
+    onDuplicate: () -> Unit,
+    onMove: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            BarAction(Icons.Filled.Check, tr("Valider", "Done"), onComplete)
+            BarAction(Icons.Filled.Event, tr("Décaler", "Move date"), onPostpone)
+            BarAction(Icons.Filled.ContentCopy, tr("Dupliquer", "Copy"), onDuplicate)
+            BarAction(Icons.Filled.Folder, tr("Liste", "List"), onMove)
+            BarAction(Icons.Filled.Delete, tr("Supprimer", "Delete"), onDelete, danger = true)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
+    val color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = null, tint = color)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+    }
+}
+
+/** Choix de la nouvelle date pour les tâches sélectionnées. */
+@Composable
+private fun PostponeDialog(today: java.time.LocalDate, onDismiss: () -> Unit, onPick: (java.time.LocalDate) -> Unit) {
+    var custom by remember { mutableStateOf(false) }
+    if (custom) {
+        DueDateDialog(initial = today, onDismiss = onDismiss, onPick = onPick)
+        return
+    }
+    val nextMonday = today.with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Décaler à quelle date ?", "Move to which date?")) },
+        text = {
+            Column {
+                TextButton(onClick = { onPick(today) }) { Text(tr("Aujourd'hui", "Today")) }
+                TextButton(onClick = { onPick(today.plusDays(1)) }) { Text(tr("Demain", "Tomorrow")) }
+                TextButton(onClick = { onPick(nextMonday) }) { Text(tr("Lundi prochain", "Next Monday")) }
+                TextButton(onClick = { onPick(today.plusWeeks(1)) }) { Text(tr("Dans une semaine", "In one week")) }
+                TextButton(onClick = { custom = true }) { Text(tr("Choisir une date…", "Pick a date…")) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Annuler", "Cancel")) } },
     )
 }

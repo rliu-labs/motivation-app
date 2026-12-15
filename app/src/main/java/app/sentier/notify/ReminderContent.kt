@@ -138,6 +138,30 @@ object ReminderContent {
         )
     }
 
+    /**
+     * Rappel quotidien des tâches en retard (échéance avant [today], pas encore faites).
+     * Rien à envoyer s'il n'y en a aucune.
+     */
+    fun overdue(tasks: List<Task>, today: Long): ReminderMessage? {
+        val late = tasks.filter { !it.isCompleted && it.parentId == null && it.dueDay != null && it.dueDay < today }
+            .sortedWith(compareBy<Task> { it.dueDay }.thenByDescending { it.priority })
+        if (late.isEmpty()) return null
+        val items = late.map { t ->
+            val days = (today - t.dueDay!!).toInt()
+            ReminderItem(ReminderItem.Type.TASK, t.id, t.title, detail = lateBy(days))
+        }
+        val title = if (late.size > 1) tr("${late.size} tâches en retard", "${late.size} overdue tasks") else tr("1 tâche en retard", "1 overdue task")
+        val text = tr(
+            "Pas de panique : choisis-en une et fais un petit pas, ou replanifie-les d'un geste.",
+            "No panic: pick one and take a small step, or reschedule them in one tap.",
+        )
+        return ReminderMessage(title = title, text = text, items = items.take(MAX_ITEMS))
+    }
+
+    /** « En retard d'1 jour », « En retard de 3 jours ». */
+    fun lateBy(days: Int): String =
+        if (days <= 1) tr("En retard d'1 jour", "1 day overdue") else tr("En retard de $days jours", "$days days overdue")
+
     /** Prochain passage à [minuteOfDay] (minutes depuis minuit), strictement après [now]. */
     fun nextOccurrence(now: LocalDateTime, minuteOfDay: Int): LocalDateTime {
         val time = LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)

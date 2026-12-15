@@ -55,6 +55,19 @@ interface TaskDao {
     @Query("SELECT * FROM task WHERE id = :id")
     suspend fun getTask(id: Long): Task?
 
+    @Query("SELECT * FROM task WHERE parent_id IN (:parentIds) ORDER BY position, id")
+    suspend fun subtasksOf(parentIds: List<Long>): List<Task>
+
+    @Query("SELECT * FROM task WHERE id IN (:ids)")
+    suspend fun getTasks(ids: List<Long>): List<Task>
+
+    /** Tâches principales à faire dont l'échéance est dépassée (avant [today]). */
+    @Query(
+        "SELECT * FROM task WHERE parent_id IS NULL AND completed_at IS NULL AND due_day IS NOT NULL AND due_day < :today " +
+            "ORDER BY due_day, priority DESC, position, id"
+    )
+    suspend fun overdueTasks(today: Long): List<Task>
+
     @Query("SELECT * FROM task WHERE parent_id = :parentId ORDER BY position, id")
     fun observeSubtasks(parentId: Long): Flow<List<Task>>
 

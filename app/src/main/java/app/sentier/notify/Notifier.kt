@@ -29,11 +29,13 @@ object Notifier {
     const val CHANNEL_WEEKLY = "bilan-semaine"
     const val CHANNEL_TASKS = "rappels-taches"
     const val CHANNEL_FREEZE = "gel-serie"
+    const val CHANNEL_OVERDUE = "retards"
     private const val GROUP_EVENING = "app.sentier.SOIR"
     const val ID_MORNING = 1
     const val ID_EVENING = 2
     const val ID_WEEKLY = 3
     const val ID_FREEZE = 4
+    const val ID_OVERDUE = 5
 
     /** Écran à ouvrir quand on touche une notification. */
     const val EXTRA_OPEN = "app.sentier.OUVRIR"
@@ -88,6 +90,22 @@ object Notifier {
         val builder = base(context, message.title, message.text, CHANNEL_TASKS)
         builder.addAction(0, tr("Fait", "Done"), ReminderActionReceiver.intent(context, item.type, item.id, id))
         post(context, id, builder.build())
+    }
+
+    /** Les tâches en retard : la liste, et un bouton pour tout replanifier à aujourd'hui. */
+    fun showOverdue(context: Context, message: ReminderMessage) {
+        if (!canPost(context)) return
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_OVERDUE, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(tr("Tâches en retard", "Overdue tasks"))
+                .setDescription(tr("Un rappel quotidien des tâches dont la date est passée", "A daily reminder of tasks whose date has passed"))
+                .build()
+        )
+        val notification = base(context, message.title, message.text, CHANNEL_OVERDUE)
+            .setStyle(inbox(message))
+            .addAction(0, tr("Replanifier à aujourd'hui", "Move to today"), ReminderActionReceiver.rescheduleOverdueIntent(context))
+            .build()
+        post(context, ID_OVERDUE, notification)
     }
 
     /** Annonce qu'un gel de série vient de protéger la série. */

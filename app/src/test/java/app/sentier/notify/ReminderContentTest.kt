@@ -138,4 +138,18 @@ class ReminderContentTest {
         assertTrue(water.text.contains("0 / 8 verres"))
         assertFalse(water.items.single().canComplete)
     }
+
+    @Test
+    fun overdueMessageListsLateTasksOnly() {
+        fun t(id: Long, title: String, due: Long?, done: Boolean = false) =
+            app.sentier.data.Task(id = id, title = title, dueDay = due, completedAt = if (done) 1L else null)
+        val message = ReminderContent.overdue(
+            listOf(t(1, "Hier", today - 1), t(2, "Aujourd'hui", today), t(3, "Faite", today - 4, done = true), t(4, "Ancienne", today - 6)),
+            today,
+        )!!
+        assertEquals(listOf(4L, 1L), message.items.map { it.id })
+        assertEquals("2 tâches en retard", message.title)
+        assertEquals("En retard d'1 jour", message.items[1].detail)
+        assertNull(ReminderContent.overdue(listOf(t(2, "Aujourd'hui", today)), today))
+    }
 }

@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.sentier.domain.Recurrence
 import app.sentier.data.CompletionResult
 import app.sentier.data.TaskList
 import app.sentier.data.TaskRepository
@@ -32,6 +33,8 @@ data class TodayState(
     val loading: Boolean = true,
 ) {
     val total: Int get() = todo.size + done.size
+    /** Tâches à faire dont l'échéance est dépassée. */
+    val late: List<TaskWithCounts> get() = todo.filter { it.dueDay != null && it.dueDay < today.toEpochDay() }
 }
 
 class TodayViewModel(private val repo: TaskRepository) : ViewModel() {
@@ -74,7 +77,13 @@ class TodayViewModel(private val repo: TaskRepository) : ViewModel() {
     /** Nouvel ordre choisi en faisant glisser les tâches (le même que « Mon ordre » dans l'onglet Tâches). */
     fun reorder(ids: List<Long>) = viewModelScope.launch { repo.reorder(ids) }
 
-    fun add(title: String) = viewModelScope.launch { repo.addTask(title, dueDay = today) }
+    /** Ramène à aujourd'hui toutes les tâches en retard. */
+    fun moveLateToToday() = viewModelScope.launch {
+        repo.postpone(state.value.late.map { it.id }, today)
+    }
+
+    fun add(title: String, recurrence: Recurrence? = null, fromCompletion: Boolean = false) =
+        viewModelScope.launch { repo.addTask(title, dueDay = today, recurrence = recurrence, repeatFromCompletion = fromCompletion) }
 
     companion object {
         val Factory = viewModelFactory { initializer { TodayViewModel(app().tasks) } }

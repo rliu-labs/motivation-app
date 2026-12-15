@@ -30,7 +30,7 @@ class RecurrenceTest {
     fun parseInvalid() {
         assertNull(Recurrence.parse(null))
         assertNull(Recurrence.parse(""))
-        assertNull(Recurrence.parse("FREQ=YEARLY"))
+        assertNull(Recurrence.parse("FREQ=HOURLY"))
         assertEquals(Recurrence(Recurrence.Frequency.DAILY, 2), Recurrence.parse("RRULE:FREQ=DAILY;INTERVAL=2"))
     }
 
@@ -96,5 +96,47 @@ class RecurrenceTest {
         assertEquals("En semaine (lun.–ven.)", Recurrence(Recurrence.Frequency.WEEKLY, days = Recurrence.WEEKDAYS).describe())
         assertEquals("Chaque semaine : lun., ven.", Recurrence(Recurrence.Frequency.WEEKLY, days = setOf(FRIDAY, MONDAY)).describe())
         assertEquals("Chaque mois", Recurrence(Recurrence.Frequency.MONTHLY).describe())
+    }
+
+    @Test
+    fun yearlyAndEveryNMonthsAndWeeks() {
+        val yearly = Recurrence(Recurrence.Frequency.YEARLY)
+        assertEquals(LocalDate.of(2027, 11, 25), yearly.nextDueDate(today, today, fromCompletion = false))
+        assertEquals("Chaque année", yearly.describe())
+        val every3Months = Recurrence(Recurrence.Frequency.MONTHLY, 3)
+        assertEquals(LocalDate.of(2027, 2, 25), every3Months.nextAfter(today))
+        assertEquals("Tous les 3 mois", every3Months.describe())
+        val every2Weeks = Recurrence(Recurrence.Frequency.WEEKLY, 2)
+        assertEquals(today.plusWeeks(2), every2Weeks.nextAfter(today))
+        assertEquals(every2Weeks, Recurrence.parse(every2Weeks.toRRule()))
+        assertEquals(yearly, Recurrence.parse(yearly.toRRule()))
+    }
+
+    @Test
+    fun nthWeekdayOfTheMonth() {
+        // 2e mardi du mois.
+        val r = Recurrence(Recurrence.Frequency.MONTHLY, days = setOf(java.time.DayOfWeek.TUESDAY), nth = 2)
+        assertEquals("FREQ=MONTHLY;BYDAY=2TU", r.toRRule())
+        assertEquals(r, Recurrence.parse(r.toRRule()))
+        // Après le 2e mardi de novembre 2026 (10/11), le suivant est le 8 décembre.
+        assertEquals(LocalDate.of(2026, 12, 8), r.nextAfter(today))
+        // Avant le 2e mardi du mois, c'est celui du mois en cours.
+        assertEquals(LocalDate.of(2026, 11, 10), r.nextAfter(LocalDate.of(2026, 11, 2)))
+        val last = Recurrence(Recurrence.Frequency.MONTHLY, days = setOf(FRIDAY), nth = -1)
+        assertEquals("FREQ=MONTHLY;BYDAY=-1FR", last.toRRule())
+        assertEquals(LocalDate.of(2026, 11, 27), last.nextAfter(today))
+        assertEquals(last, Recurrence.parse(last.toRRule()))
+        assertEquals(2, Recurrence.nthOfMonth(LocalDate.of(2026, 11, 10)))
+        assertEquals(-1, Recurrence.nthOfMonth(LocalDate.of(2026, 11, 30)))
+    }
+
+    @Test
+    fun untilEndsTheRepetition() {
+        val r = Recurrence(Recurrence.Frequency.DAILY, until = LocalDate.of(2026, 11, 27))
+        assertEquals("FREQ=DAILY;UNTIL=20261127", r.toRRule())
+        assertEquals(r, Recurrence.parse(r.toRRule()))
+        assertEquals(today.plusDays(1), r.nextDueDateOrNull(today, today, fromCompletion = false))
+        assertEquals(LocalDate.of(2026, 11, 27), r.nextDueDateOrNull(today.plusDays(1), today.plusDays(1), fromCompletion = false))
+        assertNull(r.nextDueDateOrNull(LocalDate.of(2026, 11, 27), LocalDate.of(2026, 11, 27), fromCompletion = false))
     }
 }
