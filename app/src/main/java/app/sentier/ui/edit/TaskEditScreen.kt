@@ -295,6 +295,7 @@ fun TaskEditScreen(
             RecurrenceDialog(
                 initial = Recurrence.parse(task.recurrence),
                 initialFromCompletion = task.repeatFromCompletion,
+                reference = task.dueDay?.let(LocalDate::ofEpochDay) ?: vm.today,
                 onDismiss = { showRecurrence = false },
                 onSave = { rec, fromCompletion -> vm.setRecurrence(rec, fromCompletion); showRecurrence = false },
             )

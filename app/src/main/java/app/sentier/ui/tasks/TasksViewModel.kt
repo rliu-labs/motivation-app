@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sentier.SentierApplication
+import app.sentier.domain.Recurrence
 import app.sentier.data.CompletionResult
 import app.sentier.notify.TaskReminders
 import app.sentier.data.TaskList
@@ -246,10 +247,10 @@ class TasksViewModel(
     fun undo(result: CompletionResult) = viewModelScope.launch { repo.undo(result) }
 
     /** Ajoute une tâche ; dans le calendrier, elle est prévue le jour choisi. */
-    fun add(title: String) = viewModelScope.launch {
+    fun add(title: String, recurrence: Recurrence? = null, fromCompletion: Boolean = false) = viewModelScope.launch {
         val s = state.value
         val due = if (s.view == TaskView.CALENDAR && !s.searching) s.selectedDay else null
-        repo.addTask(title, listId = s.selectedListId, dueDay = due)
+        repo.addTask(title, listId = s.selectedListId, dueDay = due, recurrence = recurrence, repeatFromCompletion = fromCompletion)
     }
 
     fun addList(name: String, color: Long) = viewModelScope.launch {

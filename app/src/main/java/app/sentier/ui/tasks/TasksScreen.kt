@@ -85,6 +85,8 @@ import app.sentier.data.TaskWithCounts
 import app.sentier.ui.common.OverdueBanner
 import app.sentier.ui.common.QuickAddBar
 import app.sentier.ui.edit.DueDateDialog
+import app.sentier.ui.edit.RecurrenceDialog
+import app.sentier.domain.Recurrence
 import app.sentier.ui.common.SectionHeader
 import app.sentier.ui.common.TaskRow
 import app.sentier.ui.common.friendlyDate
@@ -121,6 +123,9 @@ fun TasksScreen(
         }
     }
 
+    var quickRecurrence by remember { mutableStateOf<Recurrence?>(null) }
+    var quickFromCompletion by remember { mutableStateOf(false) }
+    var pickingRecurrence by remember { mutableStateOf(false) }
     var postponing by remember { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -343,10 +348,25 @@ fun TasksScreen(
                 listName != null -> tr("Ajouter à « $listName »", "Add to “$listName”")
                 else -> tr("Ajouter une tâche", "Add a task")
             },
-            onAdd = vm::add,
+            onAdd = { title ->
+                vm.add(title, quickRecurrence, quickFromCompletion)
+                quickRecurrence = null
+                quickFromCompletion = false
+            },
+            onRepeatClick = { pickingRecurrence = true },
+            repeatLabel = quickRecurrence?.describe(),
         )
     }
 
+    if (pickingRecurrence) {
+        RecurrenceDialog(
+            initial = quickRecurrence,
+            initialFromCompletion = quickFromCompletion,
+            reference = if (state.view == TaskView.CALENDAR && !state.searching) state.selectedDay else state.today,
+            onDismiss = { pickingRecurrence = false },
+            onSave = { rec, from -> quickRecurrence = rec; quickFromCompletion = from; pickingRecurrence = false },
+        )
+    }
     if (postponing) {
         PostponeDialog(
             today = state.today,

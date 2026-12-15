@@ -185,4 +185,25 @@ class TaskRepositoryTest {
         assertEquals(setOf(a, b), repo.observeTasks(null).first().map { it.id }.toSet())
         assertEquals(listOf(sub), repo.observeSubtasks(a).first().map { it.id })
     }
+
+    @Test
+    fun repeatingTaskWithEndDateFinishesForGood() = runBlocking {
+        val rule = Recurrence(Recurrence.Frequency.DAILY, until = today.plusDays(1))
+        val id = repo.addTask("Cure", dueDay = today, recurrence = rule)
+        // 1re validation : revient demain (dernier jour permis).
+        assertEquals(today.plusDays(1), repo.complete(id)!!.nextDue)
+        assertNull(db.taskDao().getTask(id)!!.completedAt)
+        // Le lendemain, la suivante dépasserait la date de fin : la tâche est terminée.
+        val tomorrow = TaskRepository(db.taskDao()) { today.plusDays(1) }
+        assertNull(tomorrow.complete(id)!!.nextDue)
+        assertNotNull(db.taskDao().getTask(id)!!.completedAt)
+    }
+
+    @Test
+    fun addTaskWithRecurrenceGetsADueDate() = runBlocking {
+        val id = repo.addTask("Sport", recurrence = Recurrence(Recurrence.Frequency.YEARLY))
+        val t = db.taskDao().getTask(id)!!
+        assertEquals(today.toEpochDay(), t.dueDay)
+        assertEquals("FREQ=YEARLY", t.recurrence)
+    }
 }

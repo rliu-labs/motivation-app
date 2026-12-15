@@ -3,6 +3,18 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.33.0] - 2026-12-15
+
+Répétitions plus complètes pour les tâches.
+
+### Ajouté
+- Nouvelles répétitions : chaque année, toutes les N semaines, tous les N mois (N au choix), et « le 2e mardi du mois » / « le dernier vendredi du mois ».
+- Date de fin facultative : après la dernière occurrence, la tâche se termine pour de bon.
+- Un bouton « répéter » dans la saisie rapide (Aujourd'hui et Tâches) pour créer une tâche récurrente dès l'ajout.
+
+### Conservé
+- Aucune migration de base de données : les règles existantes sont lues telles quelles, tes tâches répétées ne changent pas.
+
 ## [0.32.0] - 2026-12-15
 
 Sélection multiple de tâches et rappel des tâches en retard.

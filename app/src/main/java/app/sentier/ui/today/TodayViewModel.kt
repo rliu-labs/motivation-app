@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.sentier.domain.Recurrence
 import app.sentier.data.CompletionResult
 import app.sentier.data.TaskList
 import app.sentier.data.TaskRepository
@@ -81,7 +82,8 @@ class TodayViewModel(private val repo: TaskRepository) : ViewModel() {
         repo.postpone(state.value.late.map { it.id }, today)
     }
 
-    fun add(title: String) = viewModelScope.launch { repo.addTask(title, dueDay = today) }
+    fun add(title: String, recurrence: Recurrence? = null, fromCompletion: Boolean = false) =
+        viewModelScope.launch { repo.addTask(title, dueDay = today, recurrence = recurrence, repeatFromCompletion = fromCompletion) }
 
     companion object {
         val Factory = viewModelFactory { initializer { TodayViewModel(app().tasks) } }

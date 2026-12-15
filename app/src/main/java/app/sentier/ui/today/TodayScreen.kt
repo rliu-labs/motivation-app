@@ -72,6 +72,8 @@ import app.sentier.ui.progress.GameSummary
 import app.sentier.ui.progress.ProgressViewModel
 import app.sentier.ui.common.SectionHeader
 import app.sentier.ui.common.OverdueBanner
+import app.sentier.ui.edit.RecurrenceDialog
+import app.sentier.domain.Recurrence
 import app.sentier.ui.common.TaskRow
 import app.sentier.ui.tasks.rememberReorderState
 import app.sentier.ui.tasks.reorderableTasks
@@ -95,6 +97,9 @@ fun TodayScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val habits by habitsVm.state.collectAsStateWithLifecycle()
     var editingHabit by remember { mutableStateOf<Habit?>(null) }
+    var quickRecurrence by remember { mutableStateOf<Recurrence?>(null) }
+    var quickFromCompletion by remember { mutableStateOf(false) }
+    var pickingRecurrence by remember { mutableStateOf(false) }
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
@@ -178,7 +183,26 @@ fun TodayScreen(
             }
             item { Spacer(Modifier.size(16.dp)) }
         }
-        QuickAddBar(placeholder = tr("Ajouter une tâche pour aujourd'hui", "Add a task for today"), onAdd = vm::add)
+        QuickAddBar(
+            placeholder = tr("Ajouter une tâche pour aujourd'hui", "Add a task for today"),
+            onAdd = { title ->
+                vm.add(title, quickRecurrence, quickFromCompletion)
+                quickRecurrence = null
+                quickFromCompletion = false
+            },
+            onRepeatClick = { pickingRecurrence = true },
+            repeatLabel = quickRecurrence?.describe(),
+        )
+    }
+
+    if (pickingRecurrence) {
+        RecurrenceDialog(
+            initial = quickRecurrence,
+            initialFromCompletion = quickFromCompletion,
+            reference = state.today,
+            onDismiss = { pickingRecurrence = false },
+            onSave = { rec, from -> quickRecurrence = rec; quickFromCompletion = from; pickingRecurrence = false },
+        )
     }
 
     editingHabit?.let { habit ->

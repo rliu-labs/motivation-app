@@ -31,14 +31,24 @@ class TaskRepository(
     fun observeSubtasks(parentId: Long): Flow<List<Task>> = dao.observeSubtasks(parentId)
     fun observeLists(): Flow<List<TaskList>> = dao.observeLists()
 
-    suspend fun addTask(title: String, listId: Long? = null, dueDay: LocalDate? = null, parentId: Long? = null): Long {
+    suspend fun addTask(
+        title: String,
+        listId: Long? = null,
+        dueDay: LocalDate? = null,
+        parentId: Long? = null,
+        recurrence: Recurrence? = null,
+        repeatFromCompletion: Boolean = false,
+    ): Long {
         val clean = title.trim()
         require(clean.isNotEmpty())
         return dao.insert(
             Task(
                 title = clean,
                 listId = listId,
-                dueDay = dueDay?.toEpochDay(),
+                // Une tâche répétée a toujours une échéance : aujourd'hui par défaut.
+                dueDay = (dueDay ?: if (recurrence != null) today() else null)?.toEpochDay(),
+                recurrence = recurrence?.toRRule(),
+                repeatFromCompletion = recurrence != null && repeatFromCompletion,
                 parentId = parentId,
                 position = dao.maxPosition(parentId) + 1,
             )
@@ -59,8 +69,11 @@ class TaskRepository(
         if (task.isCompleted) return null
         val today = today()
         val recurrence = Recurrence.parse(task.recurrence)
-        return if (recurrence != null && task.parentId == null) {
-            val next = recurrence.nextDueDate(task.dueDay?.let(LocalDate::ofEpochDay), today, task.repeatFromCompletion)
+        // Une répétition avec date de fin se termine pour de bon quand la prochaine occurrence la dépasse.
+        val next = if (recurrence != null && task.parentId == null) {
+            recurrence.nextDueDateOrNull(task.dueDay?.let(LocalDate::ofEpochDay), today, task.repeatFromCompletion)
+        } else null
+        return if (next != null) {
             dao.update(
                 task.copy(
                     dueDay = next.toEpochDay(),
