@@ -149,7 +149,6 @@ fun TodayScreen(
                 }
             }
             item { ProgressCard(done = state.done.size, total = state.total) }
-            item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
             item { MoodCard() }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
@@ -166,6 +165,7 @@ fun TodayScreen(
                 }
             }
 
+            item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
             if (state.late.isNotEmpty()) {
                 item(key = "retard") {
                     OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
