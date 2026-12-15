@@ -210,7 +210,7 @@ private fun PageHeader(icon: ImageVector, title: String, text: String) {
 private fun WelcomePage() {
     PageHeader(
         Icons.Filled.WbSunny,
-        tr("Bienvenue sur Sentier", "Welcome to Sentier"),
+        tr("Bienvenue sur Défi du Jour", "Welcome to Défi du Jour"),
         tr("Un peu de progrès chaque jour, sans pression. Tout reste sur ton téléphone.", "A little progress every day, without pressure. Everything stays on your phone."),
     )
     Feature(Icons.Filled.Checklist, tr("Tes tâches et tes habitudes du jour, réunies sur un seul écran.", "Your tasks and habits for the day, together on one screen."))
@@ -290,7 +290,7 @@ private fun RemindersPage(morning: Boolean, evening: Boolean, onMorning: (Boolea
     PageHeader(
         Icons.Filled.NotificationsActive,
         tr("Un petit rappel ?", "A little reminder?"),
-        tr("Sentier peut te donner le programme le matin et te dire le soir ce qui reste. Tu pourras changer les heures dans les réglages.", "Sentier can give you the plan in the morning and tell you in the evening what is left. You can change the times in the settings."),
+        tr("Défi du Jour peut te donner le programme le matin et te dire le soir ce qui reste. Tu pourras changer les heures dans les réglages.", "Défi du Jour can give you the plan in the morning and tell you in the evening what is left. You can change the times in the settings."),
     )
     SwitchRow(
         title = tr("Le matin à ${ReminderContent.formatMinute(ReminderSettings.DEFAULT_MORNING)}", "In the morning at ${ReminderContent.formatMinute(ReminderSettings.DEFAULT_MORNING)}"),

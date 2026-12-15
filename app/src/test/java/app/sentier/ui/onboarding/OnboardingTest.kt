@@ -33,7 +33,7 @@ class OnboardingTest {
         var skipped = false
         rule.setContent { OnboardingContent(onFinish = { result = it }, onSkip = { skipped = true }) }
 
-        rule.onNodeWithText("Bienvenue sur Sentier").assertIsDisplayed()
+        rule.onNodeWithText("Bienvenue sur Défi du Jour").assertIsDisplayed()
         rule.onNodeWithText("Commencer").performClick()
 
         rule.onNodeWithText("Tes premières habitudes").assertIsDisplayed()

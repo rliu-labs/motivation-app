@@ -71,9 +71,9 @@ fun CreditsScreen(onBack: () -> Unit) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(Modifier.padding(20.dp)) {
-                Text("Sentier ${version ?: ""}", style = MaterialTheme.typography.titleLarge)
+                Text("Défi du Jour ${version ?: ""}", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    tr("Sentier est un logiciel libre, publié sous la licence GNU GPL version 3 ou ultérieure. ", "Sentier is free software, released under the GNU GPL version 3 or later. ") +
+                    tr("Défi du Jour est un logiciel libre, publié sous la licence GNU GPL version 3 ou ultérieure. ", "Défi du Jour is free software, released under the GNU GPL version 3 or later. ") +
                         tr("Tu peux l'utiliser, l'étudier, le modifier et le partager, à condition de partager aussi son code source sous la même licence. ", "You can use, study, change and share it, as long as you also share its source code under the same license. ") +
                         tr("Il est fourni sans aucune garantie.", "It comes with no warranty."),
                     style = MaterialTheme.typography.bodyMedium,

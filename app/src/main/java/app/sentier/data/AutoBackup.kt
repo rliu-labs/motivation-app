@@ -80,7 +80,7 @@ object AutoBackup {
             withContext(Dispatchers.IO) { write(app, folder, fileName(LocalDate.now()), text) }
             null
         } catch (e: SecurityException) {
-            tr("Sentier n'a plus accès au dossier choisi : choisis-le à nouveau.", "Sentier no longer has access to the chosen folder: choose it again.")
+            tr("Défi du Jour n'a plus accès au dossier choisi : choisis-le à nouveau.", "Défi du Jour no longer has access to the chosen folder: choose it again.")
         } catch (e: Exception) {
             tr("La sauvegarde automatique n'a pas pu être écrite dans le dossier choisi.", "The automatic backup could not be written to the chosen folder.")
         }

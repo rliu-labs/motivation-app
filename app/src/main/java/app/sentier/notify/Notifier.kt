@@ -236,7 +236,7 @@ object Notifier {
         NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF2E7D5B.toInt())
-            .setContentTitle("Sentier")
+            .setContentTitle("Défi du Jour")
             .setContentText(tr("Un rappel t'attend. Déverrouille ton téléphone pour le voir.", "A reminder is waiting. Unlock your phone to see it."))
             .build()
 

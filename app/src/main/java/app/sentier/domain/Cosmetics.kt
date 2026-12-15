@@ -27,7 +27,7 @@ object Cosmetics {
     val all: List<Cosmetic> by lazy {
         listOf(
             // Thèmes de couleurs. Le premier garde les couleurs d'origine (celles du téléphone si possible).
-            Cosmetic(100, "theme_default", CosmeticKind.THEME, tr("Sentier", "Sentier"), 0, 0xFF2E7D5B),
+            Cosmetic(100, "theme_default", CosmeticKind.THEME, tr("Défi du Jour", "Défi du Jour"), 0, 0xFF2E7D5B),
             Cosmetic(101, "theme_ocean", CosmeticKind.THEME, tr("Océan", "Ocean"), 60, 0xFF1E6FA8),
             Cosmetic(102, "theme_sunset", CosmeticKind.THEME, tr("Coucher de soleil", "Sunset"), 60, 0xFFD9622B),
             Cosmetic(103, "theme_lavender", CosmeticKind.THEME, tr("Lavande", "Lavender"), 80, 0xFF7B5EA7),

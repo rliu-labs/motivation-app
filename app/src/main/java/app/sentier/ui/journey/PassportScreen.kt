@@ -200,7 +200,7 @@ private fun Cover(state: PassportState) {
                 Modifier.size(72.dp).border(2.dp, CoverGold, CircleShape).padding(6.dp).border(1.dp, CoverGold.copy(alpha = 0.6f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.Public, contentDescription = null, tint = CoverGold, modifier = Modifier.size(40.dp)) }
-            Text("Sentier", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = CoverGold)
+            Text("Défi du Jour", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = CoverGold)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 CoverStat(state.stamps, if (state.stamps > 1) tr("tampons", "stamps") else tr("tampon", "stamp"))
                 CoverStat(state.countries, if (state.countries > 1) tr("pays", "countries") else tr("pays", "country"))

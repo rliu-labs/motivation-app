@@ -123,7 +123,7 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
             ReminderCard(
                 title = tr("Le soir", "Evening"),
                 description = tr("Ce qui reste à faire, avec un bouton « Fait » pour valider sans ouvrir l'appli. ", "What is left to do, with a “Done” button to tick it off without opening the app. ") +
-                    tr("Si tout est fait, Sentier ne dit rien.", "If everything is done, Sentier stays quiet."),
+                    tr("Si tout est fait, Défi du Jour ne dit rien.", "If everything is done, Défi du Jour stays quiet."),
                 on = settings.eveningOn,
                 minute = settings.eveningMinute,
                 onToggle = { on -> vm.update(settings.copy(eveningOn = on)); if (on) askIfNeeded() },
@@ -133,7 +133,7 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
             ReminderCard(
                 title = tr("Tâches en retard", "Overdue tasks"),
                 description = tr("Chaque jour, la liste de ce qui a dépassé sa date, avec un bouton pour tout replanifier à aujourd'hui. ", "Every day, the list of what is past its date, with a button to move everything to today. ") +
-                    tr("S'il n'y a aucun retard, Sentier ne dit rien.", "If nothing is overdue, Sentier stays quiet."),
+                    tr("S'il n'y a aucun retard, Défi du Jour ne dit rien.", "If nothing is overdue, Défi du Jour stays quiet."),
                 on = settings.overdueOn,
                 minute = settings.overdueMinute,
                 onToggle = { on -> vm.update(settings.copy(overdueOn = on)); if (on) askIfNeeded() },
@@ -182,7 +182,7 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.NotificationsOff, contentDescription = null, modifier = Modifier.size(20.dp))
                             Text(
-                                tr("Les notifications de Sentier sont bloquées", "Sentier's notifications are blocked"),
+                                tr("Les notifications de Défi du Jour sont bloquées", "Défi du Jour's notifications are blocked"),
                                 style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier.padding(start = 8.dp),
                             )
