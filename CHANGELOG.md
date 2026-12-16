@@ -13,6 +13,20 @@ Le Top 3 du jour.
 ### Conservé
 - Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.
 
+Nouveau nom et nouvelle icône : « Défi du Jour », avec quatre autres logos, des paliers et des saisons.
+
+### Ajouté
+- Nouvelle icône et nouveau nom par défaut : « Défi du Jour » (trophée).
+- Dans Réglages, « Icône et nom de l'appli » : Défi du Jour, Pas à Pas, Objectif Jour, Boost ou MotivaJour. Le choix change seulement l'icône et le nom sur l'écran d'accueil.
+- Paliers d'icône débloqués par le niveau : Bronze (niveau 3), Argent (8), Or (15), Platine (25) et Diamant (40), pour chacun des cinq logos.
+- Habillages de saison ouverts à tous, sur une période étendue : Noël (du 1er décembre au 6 janvier), Halloween (du 15 octobre au 3 novembre) et Saint-Valentin (du 1er au 21 février). Quand la saison se termine, l'icône revient à la version classique du même logo.
+
+### Modifié
+- Les textes de l'appli, les widgets et les notifications parlent de « Défi du Jour » au lieu de « Sentier ».
+
+### Conservé
+
+- L'identifiant technique de l'appli ne change pas : tes données et les mises à jour sont conservées. Sur certains lanceurs, il faudra peut-être remettre l'icône sur l'écran d'accueil après la mise à jour.
 ## [0.33.0] - 2026-12-15
 
 Répétitions plus complètes pour les tâches.

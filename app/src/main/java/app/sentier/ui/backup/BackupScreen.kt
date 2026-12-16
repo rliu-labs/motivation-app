@@ -138,7 +138,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
                         )
                     }
                     Text(
-                        tr("Chaque semaine, Sentier enregistre une sauvegarde dans le dossier de ton choix ", "Every week, Sentier saves a backup to the folder of your choice ") +
+                        tr("Chaque semaine, Défi du Jour enregistre une sauvegarde dans le dossier de ton choix ", "Every week, Défi du Jour saves a backup to the folder of your choice ") +
                             tr("et garde les ${AutoBackup.KEEP} dernières. Choisis un dossier synchronisé pour l'avoir aussi ailleurs.", "and keeps the last ${AutoBackup.KEEP}. Pick a synced folder to have it elsewhere too."),
                         style = MaterialTheme.typography.bodyMedium,
                     )

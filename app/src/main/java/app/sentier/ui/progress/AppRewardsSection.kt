@@ -53,7 +53,7 @@ fun AppRewardsSection(
     var buying by remember { mutableStateOf<Cosmetic?>(null) }
     SectionHeader(tr("Récompenses de l'appli", "App rewards"))
     Text(
-        tr("Change l'allure de Sentier avec ton or : thèmes, icônes de profil et confettis.", "Change how Sentier looks with your gold: themes, profile icons and confetti."),
+        tr("Change l'allure de Défi du Jour avec ton or : thèmes, icônes de profil et confettis.", "Change how Défi du Jour looks with your gold: themes, profile icons and confetti."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 20.dp),

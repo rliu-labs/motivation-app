@@ -209,11 +209,11 @@ private fun ConnectSteps(state: StepsState, onUseHealthConnect: () -> Unit, onUs
     Text(
         when {
             state.settings.source == StepSource.HEALTH_CONNECT ->
-                tr("Sentier n'a pas encore l'autorisation de lire tes pas dans Health Connect.", "Sentier doesn't have permission to read your steps in Health Connect yet.")
+                tr("Défi du Jour n'a pas encore l'autorisation de lire tes pas dans Health Connect.", "Défi du Jour doesn't have permission to read your steps in Health Connect yet.")
             hc == HealthConnectSource.Status.AVAILABLE ->
-                tr("Sentier lit tes pas dans Health Connect, l'espace santé d'Android. Rien ne quitte ton téléphone.", "Sentier reads your steps in Health Connect, Android's health space. Nothing leaves your phone.")
+                tr("Défi du Jour lit tes pas dans Health Connect, l'espace santé d'Android. Rien ne quitte ton téléphone.", "Défi du Jour reads your steps in Health Connect, Android's health space. Nothing leaves your phone.")
             hc == HealthConnectSource.Status.NEEDS_UPDATE ->
-                tr("Health Connect doit être mis à jour pour que Sentier puisse lire tes pas.", "Health Connect needs an update so Sentier can read your steps.")
+                tr("Health Connect doit être mis à jour pour que Défi du Jour puisse lire tes pas.", "Health Connect needs an update so Défi du Jour can read your steps.")
             else -> tr("Health Connect n'est pas installé. Tu peux l'installer, ou utiliser directement le capteur de pas du téléphone.", "Health Connect isn't installed. You can install it, or use the phone's step sensor directly.")
         },
         style = MaterialTheme.typography.bodyMedium,

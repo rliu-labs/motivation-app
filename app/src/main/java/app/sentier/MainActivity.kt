@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        app.sentier.ui.common.AppIconSetting.expireSeason(this)
         if (savedInstanceState == null) openRequest = intent?.getStringExtra(Notifier.EXTRA_OPEN)
         val settings = (application as SentierApplication).settings
         // Lu tout de suite pour que l'appli s'ouvre directement dans le bon thème.

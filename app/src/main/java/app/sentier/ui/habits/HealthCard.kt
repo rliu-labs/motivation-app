@@ -86,7 +86,7 @@ fun HealthCard(state: HealthState, onSetOn: (Boolean) -> Unit, onAddTemplate: (S
             }
             if (!state.on) {
                 Text(
-                    tr("Sentier peut lire tes nuits et tes séances de sport dans Health Connect (enregistrées par ta montre, ", "Sentier can read your nights and workouts in Health Connect (recorded by your watch, ") +
+                    tr("Défi du Jour peut lire tes nuits et tes séances de sport dans Health Connect (enregistrées par ta montre, ", "Défi du Jour can read your nights and workouts in Health Connect (recorded by your watch, ") +
                         tr("Google Fit, Samsung Health…) et cocher tout seul tes habitudes de sommeil et de sport. ", "Google Fit, Samsung Health…) and check your sleep and sport habits by itself. ") +
                         tr("Rien ne quitte ton téléphone.", "Nothing leaves your phone."),
                     style = MaterialTheme.typography.bodyMedium,
@@ -94,7 +94,7 @@ fun HealthCard(state: HealthState, onSetOn: (Boolean) -> Unit, onAddTemplate: (S
                 )
                 if (refused) {
                     Text(
-                        tr("Sentier n'a pas reçu l'autorisation de lire le sommeil et le sport.", "Sentier did not get permission to read sleep and workouts."),
+                        tr("Défi du Jour n'a pas reçu l'autorisation de lire le sommeil et le sport.", "Défi du Jour did not get permission to read sleep and workouts."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
