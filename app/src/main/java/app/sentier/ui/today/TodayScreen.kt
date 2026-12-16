@@ -95,6 +95,7 @@ fun TodayScreen(
 ) {
     val game by gameVm.state.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
+    val chest by vm.chest.collectAsStateWithLifecycle()
     val habits by habitsVm.state.collectAsStateWithLifecycle()
     var editingHabit by remember { mutableStateOf<Habit?>(null) }
     var quickRecurrence by remember { mutableStateOf<Recurrence?>(null) }
@@ -122,6 +123,12 @@ fun TodayScreen(
             val message = result.gain?.let { tr("$base +${it.xp} XP, +${it.gold} or", "$base +${it.xp} XP, +${it.gold} gold") } ?: base
             val action = snackbar.showSnackbar(message, actionLabel = tr("Annuler", "Undo"), duration = SnackbarDuration.Short)
             if (action == SnackbarResult.ActionPerformed) vm.undo(result)
+        }
+    }
+
+    LaunchedEffect(vm) {
+        vm.chestOpened.collect { r ->
+            snackbar.showSnackbar(tr("Coffre ouvert : ", "Chest opened: ") + app.sentier.domain.Chest.describe(r), duration = SnackbarDuration.Long)
         }
     }
 
@@ -166,6 +173,7 @@ fun TodayScreen(
             }
 
             item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
+            item { ChestCard(chest, onOpen = vm::openChest) }
             if (state.late.isNotEmpty()) {
                 item(key = "retard") {
                     OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)

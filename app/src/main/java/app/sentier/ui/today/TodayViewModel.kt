@@ -23,6 +23,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import app.sentier.domain.ChestReward
+import app.sentier.domain.ChestState
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -75,6 +79,18 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
 
     /** Choisit (ou change) le Top 3 du jour : jusqu'à trois tâches. */
     fun setTop3(ids: List<Long>) = viewModelScope.launch { app.settings.setTop3(today.toEpochDay(), ids.distinct().take(3)) }
+
+    /** Le coffre surprise du jour, remis à jour à chaque gain. */
+    val chest: StateFlow<ChestState> = app.game.observe()
+        .map { app.game.chestState(today.toEpochDay()) }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChestState())
+
+    private val _chestOpened = MutableSharedFlow<ChestReward>(extraBufferCapacity = 1)
+    /** Un coffre vient d'être ouvert : de quoi fêter son contenu. */
+    val chestOpened: SharedFlow<ChestReward> = _chestOpened
+
+    fun openChest() = viewModelScope.launch { app.game.openChest(today.toEpochDay())?.let(_chestOpened::tryEmit) }
 
     private val _completions = MutableSharedFlow<CompletionResult>(extraBufferCapacity = 1)
     /** Validations, pour afficher « Bravo » et proposer « Annuler ». */

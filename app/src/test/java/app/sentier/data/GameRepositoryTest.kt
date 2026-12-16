@@ -51,6 +51,19 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun chestUnlocksAfterThreeActionsAndOpensOncePerDay() = runBlocking {
+        assertNull(game.openChest())
+        (1..3).forEach { tasks.complete(tasks.addTask("T$it")) }
+        assertTrue(game.chestState().ready)
+        val reward = game.openChest()
+        assertTrue(reward != null)
+        assertNull(game.openChest())
+        assertTrue(game.chestState().opened)
+        // Le coffre ne compte pas comme une action : la série ne change pas.
+        assertEquals(1, db.gameDao().observeActiveDays().first().size)
+    }
+
+    @Test
     fun bonusAfterFiveTasksOncePerDayAndUndoRemovesIt() = runBlocking {
         val ids = (1..7).map { tasks.addTask("T$it") }
         val results = ids.map { tasks.complete(it)!! }

@@ -3,6 +3,20 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.36.0] - 2026-12-16
+
+Le coffre surprise.
+
+### Ajouté
+- Sur l'écran Aujourd'hui, un coffre surprise par jour : il se débloque après 3 tâches ou habitudes faites. Une fois ouvert, il donne au hasard de l'or, de l'XP, un gros lot, et rarement un gel de série offert.
+- Le contenu est fixé pour la journée : relancer l'appli ne le change pas.
+
+### Corrigé
+- Le bonus du Top 3 ne compte pas comme une journée d'activité pour la série.
+
+### Conservé
+- Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.
+
 ## [0.35.0] - 2026-12-16
 
 Le Top 3 du jour.
