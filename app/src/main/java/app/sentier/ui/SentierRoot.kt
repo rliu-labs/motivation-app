@@ -182,7 +182,7 @@ fun SentierRoot(
                             composable(Tab.TODAY.route) {
                                 TodayScreen(
                                     snackbar, onOpenTask = openTask, onOpenHabits = openHabitsTab, onOpenProgress = openProgressTab,
-                                    onOpenReminders = { nav.navigate("reminders") }, modifier = tabModifier,
+                                    onOpenReminders = { nav.navigate("reminders") }, onOpenFocus = { nav.navigate("focus") }, modifier = tabModifier,
                                     onOpenNote = { id -> nav.navigate("note/$id/${LocalDate.now().toEpochDay()}") },
                                 )
                             }
@@ -239,6 +239,9 @@ fun SentierRoot(
                             }
                             composable("passport") {
                                 PassportScreen(onBack = { nav.popBackStack() })
+                            }
+                            composable("focus") {
+                                app.sentier.ui.focus.FocusScreen(onBack = { nav.popBackStack() })
                             }
                             composable("credits") {
                                 CreditsScreen(onBack = { nav.popBackStack() })

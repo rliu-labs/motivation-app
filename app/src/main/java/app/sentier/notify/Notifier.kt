@@ -36,6 +36,8 @@ object Notifier {
     const val ID_WEEKLY = 3
     const val ID_FREEZE = 4
     const val ID_OVERDUE = 5
+    const val CHANNEL_FOCUS = "concentration"
+    const val ID_FOCUS = 6
 
     /** Écran à ouvrir quand on touche une notification. */
     const val EXTRA_OPEN = "app.sentier.OUVRIR"
@@ -122,6 +124,22 @@ object Notifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .build()
         post(context, ID_FREEZE, notification)
+    }
+
+    /** Annonce la fin d'une séance de concentration. */
+    fun showFocusDone(context: Context, title: String, text: String) {
+        if (!canPost(context)) return
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_FOCUS, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(tr("Concentration", "Focus"))
+                .setDescription(tr("Prévient quand une séance de concentration est terminée", "Tells you when a focus session is over"))
+                .build()
+        )
+        val notification = base(context, title, text, CHANNEL_FOCUS)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .build()
+        post(context, ID_FOCUS, notification)
     }
 
     /** Le bilan du dimanche : un résumé, et l'écran du bilan quand on le touche. */

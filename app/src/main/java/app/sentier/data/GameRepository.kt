@@ -188,6 +188,16 @@ class GameRepository(
         return gain
     }
 
+    /** Une séance de concentration de [minutes] minutes, commencée à [startMs], est terminée. Une seule récompense par séance. */
+    suspend fun onFocusDone(startMs: Long, minutes: Int): Gain? {
+        val key = startMs / 1000
+        if (dao.countEventsEver(GameEvent.FOCUS, key) > 0) return null
+        val xp = (minutes * 4 / 5).coerceIn(5, 60)
+        val gain = Gain(xp, GameRules.goldFor(xp))
+        dao.insertEvent(GameEvent(kind = GameEvent.FOCUS, refId = key, day = today().toEpochDay(), xp = gain.xp, gold = gain.gold))
+        return gain
+    }
+
     /** Avancement du coffre surprise d'un jour. */
     suspend fun chestState(day: Long = today().toEpochDay()): ChestState = ChestState(
         done = dao.countKindOnDay(GameEvent.TASK, day) + dao.countKindOnDay(GameEvent.HABIT, day),
