@@ -3,7 +3,7 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [0.34.0] - 2026-12-15
+## [0.35.0] - 2026-12-16
 
 Le Top 3 du jour.
 
@@ -12,6 +12,7 @@ Le Top 3 du jour.
 
 ### Conservé
 - Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.
+## [0.34.0] - 2026-12-15
 
 Nouveau nom et nouvelle icône : « Défi du Jour », avec quatre autres logos, des paliers et des saisons.
 
