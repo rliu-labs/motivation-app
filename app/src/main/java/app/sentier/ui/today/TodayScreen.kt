@@ -95,11 +95,13 @@ fun TodayScreen(
 ) {
     val game by gameVm.state.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
+    val chest by vm.chest.collectAsStateWithLifecycle()
     val habits by habitsVm.state.collectAsStateWithLifecycle()
     var editingHabit by remember { mutableStateOf<Habit?>(null) }
     var quickRecurrence by remember { mutableStateOf<Recurrence?>(null) }
     var quickFromCompletion by remember { mutableStateOf(false) }
     var pickingRecurrence by remember { mutableStateOf(false) }
+    var pickingTop3 by remember { mutableStateOf(false) }
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
@@ -121,6 +123,21 @@ fun TodayScreen(
             val message = result.gain?.let { tr("$base +${it.xp} XP, +${it.gold} or", "$base +${it.xp} XP, +${it.gold} gold") } ?: base
             val action = snackbar.showSnackbar(message, actionLabel = tr("Annuler", "Undo"), duration = SnackbarDuration.Short)
             if (action == SnackbarResult.ActionPerformed) vm.undo(result)
+        }
+    }
+
+    LaunchedEffect(vm) {
+        vm.chestOpened.collect { r ->
+            snackbar.showSnackbar(tr("Coffre ouvert : ", "Chest opened: ") + app.sentier.domain.Chest.describe(r), duration = SnackbarDuration.Long)
+        }
+    }
+
+    LaunchedEffect(vm) {
+        vm.top3Bonus.collect { gain ->
+            snackbar.showSnackbar(
+                tr("Top 3 accompli ! +${gain.xp} XP, +${gain.gold} or", "Top 3 complete! +${gain.xp} XP, +${gain.gold} gold"),
+                duration = SnackbarDuration.Short,
+            )
         }
     }
 
@@ -155,6 +172,7 @@ fun TodayScreen(
                 }
             }
 
+            item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
             if (state.late.isNotEmpty()) {
                 item(key = "retard") {
                     OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
@@ -181,6 +199,7 @@ fun TodayScreen(
                     )
                 }
             }
+            item { ChestCard(chest, onOpen = vm::openChest) }
             item { Spacer(Modifier.size(16.dp)) }
         }
         QuickAddBar(
@@ -192,6 +211,15 @@ fun TodayScreen(
             },
             onRepeatClick = { pickingRecurrence = true },
             repeatLabel = quickRecurrence?.describe(),
+        )
+    }
+
+    if (pickingTop3) {
+        Top3Dialog(
+            candidates = (state.todo + state.top3.filter { it.id in state.top3Done }).distinctBy { it.id },
+            selected = state.top3.map { it.id },
+            onDismiss = { pickingTop3 = false },
+            onSave = { vm.setTop3(it); pickingTop3 = false },
         )
     }
 

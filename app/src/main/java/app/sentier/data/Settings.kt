@@ -130,6 +130,19 @@ class Settings(private val context: Context) {
         val equippedTheme = stringPreferencesKey("equipped_theme")
         val equippedAvatar = stringPreferencesKey("equipped_avatar")
         val equippedConfetti = stringPreferencesKey("equipped_confetti")
+        val top3 = stringPreferencesKey("top3")
+    }
+
+    /** Top 3 du jour choisi : (jour, identifiants des tâches). Vide si rien n'est choisi. */
+    val top3: Flow<Pair<Long, List<Long>>> = context.dataStore.data.map { p ->
+        val raw = p[Keys.top3].orEmpty()
+        val day = raw.substringBefore(':', "").toLongOrNull()
+        val ids = raw.substringAfter(':', "").split(',').mapNotNull { it.toLongOrNull() }.take(3)
+        if (day == null) 0L to emptyList() else day to ids
+    }
+
+    suspend fun setTop3(day: Long, ids: List<Long>) = context.dataStore.edit {
+        if (ids.isEmpty()) it.remove(Keys.top3) else it[Keys.top3] = "$day:" + ids.take(3).joinToString(",")
     }
 
     /** Nombre de gels déjà annoncés par notification (null tant que la première vérification n'a pas eu lieu). */

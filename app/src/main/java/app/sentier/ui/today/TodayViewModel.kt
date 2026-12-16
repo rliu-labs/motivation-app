@@ -11,16 +11,22 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sentier.domain.Recurrence
 import app.sentier.data.CompletionResult
+import app.sentier.data.Gain
 import app.sentier.data.TaskList
 import app.sentier.data.TaskRepository
 import app.sentier.data.TaskWithCounts
 import app.sentier.data.isDoneOn
+import app.sentier.SentierApplication
 import app.sentier.ui.common.app
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import app.sentier.domain.ChestReward
+import app.sentier.domain.ChestState
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -31,21 +37,60 @@ data class TodayState(
     val done: List<TaskWithCounts> = emptyList(),
     val lists: Map<Long, TaskList> = emptyMap(),
     val loading: Boolean = true,
+    /** Les tâches du Top 3 choisi pour aujourd'hui (à faire ou faites), dans l'ordre du choix. */
+    val top3: List<TaskWithCounts> = emptyList(),
+    /** Identifiants des tâches du Top 3 déjà faites. */
+    val top3Done: Set<Long> = emptySet(),
 ) {
     val total: Int get() = todo.size + done.size
     /** Tâches à faire dont l'échéance est dépassée. */
     val late: List<TaskWithCounts> get() = todo.filter { it.dueDay != null && it.dueDay < today.toEpochDay() }
 }
 
-class TodayViewModel(private val repo: TaskRepository) : ViewModel() {
+class TodayViewModel(private val app: SentierApplication) : ViewModel() {
+    private val repo = app.tasks
+
 
     private val today = repo.today()
 
-    val state: StateFlow<TodayState> = combine(repo.observeToday(), repo.observeLists()) { tasks, lists ->
+    val state: StateFlow<TodayState> = combine(repo.observeToday(), repo.observeLists(), app.settings.top3) { tasks, lists, top ->
         val todayDay = today.toEpochDay()
         val (done, todo) = tasks.partition { it.isDoneOn(todayDay) }
-        TodayState(today, todo, done, lists.associateBy { it.id }, loading = false)
+        val byId = tasks.associateBy { it.id }
+        val chosen = if (top.first == todayDay) top.second.mapNotNull(byId::get) else emptyList()
+        TodayState(
+            today, todo, done, lists.associateBy { it.id }, loading = false,
+            top3 = chosen, top3Done = chosen.filter { it.isDoneOn(todayDay) }.map { it.id }.toSet(),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayState(today))
+
+    private val _top3Bonus = MutableSharedFlow<Gain>(extraBufferCapacity = 1)
+    /** Le Top 3 du jour vient d'être accompli : bonus à annoncer. */
+    val top3Bonus: SharedFlow<Gain> = _top3Bonus
+
+    init {
+        // Dès que les trois tâches choisies sont faites, le bonus du jour est versé (une seule fois).
+        viewModelScope.launch {
+            state.collect { s ->
+                if (s.top3.size == 3 && s.top3Done.size == 3) app.game.onTop3Done(today.toEpochDay())?.let(_top3Bonus::tryEmit)
+            }
+        }
+    }
+
+    /** Choisit (ou change) le Top 3 du jour : jusqu'à trois tâches. */
+    fun setTop3(ids: List<Long>) = viewModelScope.launch { app.settings.setTop3(today.toEpochDay(), ids.distinct().take(3)) }
+
+    /** Le coffre surprise du jour, remis à jour à chaque gain. */
+    val chest: StateFlow<ChestState> = app.game.observe()
+        .map { app.game.chestState(today.toEpochDay()) }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChestState())
+
+    private val _chestOpened = MutableSharedFlow<ChestReward>(extraBufferCapacity = 1)
+    /** Un coffre vient d'être ouvert : de quoi fêter son contenu. */
+    val chestOpened: SharedFlow<ChestReward> = _chestOpened
+
+    fun openChest() = viewModelScope.launch { app.game.openChest(today.toEpochDay())?.let(_chestOpened::tryEmit) }
 
     private val _completions = MutableSharedFlow<CompletionResult>(extraBufferCapacity = 1)
     /** Validations, pour afficher « Bravo » et proposer « Annuler ». */
@@ -86,6 +131,6 @@ class TodayViewModel(private val repo: TaskRepository) : ViewModel() {
         viewModelScope.launch { repo.addTask(title, dueDay = today, recurrence = recurrence, repeatFromCompletion = fromCompletion) }
 
     companion object {
-        val Factory = viewModelFactory { initializer { TodayViewModel(app().tasks) } }
+        val Factory = viewModelFactory { initializer { TodayViewModel(app()) } }
     }
 }

@@ -27,6 +27,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import app.sentier.domain.Chest
+import app.sentier.domain.ChestKind
+import app.sentier.domain.ChestReward
+import app.sentier.domain.ChestState
 import java.time.LocalDate
 
 /** Gain affiché après une action (« +20 XP · +4 or »). */
@@ -173,6 +177,34 @@ class GameRepository(
         val gain = Gain(xp, GameRules.goldFor(xp))
         dao.insertEvent(GameEvent(kind = GameEvent.QUEST_BONUS, refId = weekStart, day = day, xp = gain.xp, gold = gain.gold))
         return gain
+    }
+
+    /** Le Top 3 du jour est accompli : bonus versé une seule fois par jour ; renvoie null si déjà fait. */
+    suspend fun onTop3Done(day: Long = today().toEpochDay()): Gain? {
+        if (dao.countEventsEver(GameEvent.TOP3_BONUS, day) > 0) return null
+        val xp = GameRules.TOP3_BONUS_XP
+        val gain = Gain(xp, GameRules.goldFor(xp))
+        dao.insertEvent(GameEvent(kind = GameEvent.TOP3_BONUS, refId = day, day = day, xp = gain.xp, gold = gain.gold))
+        return gain
+    }
+
+    /** Avancement du coffre surprise d'un jour. */
+    suspend fun chestState(day: Long = today().toEpochDay()): ChestState = ChestState(
+        done = dao.countKindOnDay(GameEvent.TASK, day) + dao.countKindOnDay(GameEvent.HABIT, day),
+        opened = dao.countEventsEver(GameEvent.CHEST, day) > 0,
+    )
+
+    /** Ouvre le coffre du jour s'il est prêt. Renvoie son contenu, ou null s'il n'est pas prêt ou déjà ouvert. */
+    suspend fun openChest(day: Long = today().toEpochDay()): ChestReward? = purchase.withLock {
+        if (!chestState(day).ready) return@withLock null
+        val freezeAllowed = observe().first().streak.freezes < Streaks.MAX_FREEZES
+        val reward = Chest.roll(day, freezeAllowed)
+        // Le gain du coffre ; le gel offert est un gel de plus, sans or dépensé.
+        dao.insertEvent(GameEvent(kind = GameEvent.CHEST, refId = day, day = day, xp = reward.xp, gold = reward.gold))
+        if (reward.kind == ChestKind.FREEZE) {
+            dao.insertEvent(GameEvent(kind = GameEvent.FREEZE, refId = 0, day = day, xp = 0, gold = 0))
+        }
+        reward
     }
 
     /** Un défi saisonnier est réussi. Son bonus n'est versé qu'une fois ; renvoie null si déjà fait. */
