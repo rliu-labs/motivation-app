@@ -173,7 +173,6 @@ fun TodayScreen(
             }
 
             item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
-            item { ChestCard(chest, onOpen = vm::openChest) }
             if (state.late.isNotEmpty()) {
                 item(key = "retard") {
                     OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
@@ -200,6 +199,7 @@ fun TodayScreen(
                     )
                 }
             }
+            item { ChestCard(chest, onOpen = vm::openChest) }
             item { Spacer(Modifier.size(16.dp)) }
         }
         QuickAddBar(
