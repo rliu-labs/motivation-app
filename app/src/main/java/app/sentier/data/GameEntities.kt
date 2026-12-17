@@ -48,12 +48,14 @@ data class GameEvent(
         const val CHEST = 12
         /** Séance de concentration terminée (ref_id = début de la séance en secondes). */
         const val FOCUS = 13
+        /** Routine du matin ou du soir accomplie (ref_id = jour × 2 + 0 pour le matin, 1 pour le soir). */
+        const val ROUTINE = 14
 
         /** Récompense de l'appli achetée (thème, icône de profil, confettis ; ref_id = identifiant de Cosmetics, or négatif). */
         const val ITEM = 20
 
         /** Vrai pour les actions qui font avancer la série (pas les achats ni les bonus). */
-        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS && kind != QUEST_BONUS && kind != TOP3_BONUS && kind != CHEST && kind != FOCUS && kind != ITEM
+        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS && kind != QUEST_BONUS && kind != TOP3_BONUS && kind != CHEST && kind != FOCUS && kind != ROUTINE && kind != ITEM
     }
 }
 

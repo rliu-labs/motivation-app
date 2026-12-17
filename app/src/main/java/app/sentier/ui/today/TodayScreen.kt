@@ -88,6 +88,7 @@ fun TodayScreen(
     onOpenProgress: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenFocus: () -> Unit = {},
+    onOpenRoutine: (app.sentier.domain.RoutineKind) -> Unit = {},
     modifier: Modifier = Modifier,
     onOpenNote: (Long) -> Unit = {},
     vm: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
@@ -201,6 +202,15 @@ fun TodayScreen(
                 }
             }
             item { ChestCard(chest, onOpen = vm::openChest) }
+            item {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    app.sentier.domain.RoutineKind.entries.forEach { k ->
+                        androidx.compose.material3.OutlinedButton(onClick = { onOpenRoutine(k) }, modifier = Modifier.weight(1f)) {
+                            Text("${k.emoji} ${k.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
             item {
                 androidx.compose.material3.OutlinedButton(
                     onClick = onOpenFocus,

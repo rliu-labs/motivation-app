@@ -3,6 +3,17 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.39.0] - 2026-12-17
+
+Les routines du matin et du soir.
+
+### Ajouté
+- Deux boutons en bas de l'écran Aujourd'hui : « Routine du matin » et « Routine du soir ». Tu choisis les habitudes (oui/non) de chaque routine, puis tu les enchaînes sur un écran guidé, avec une barre d'avancement et la prochaine étape mise en avant.
+- Finir toutes les habitudes d'une routine rapporte un bonus de 15 XP (une fois par routine et par jour).
+
+### Conservé
+- Aucune migration de base de données : les routines sont dans les réglages, tes données ne sont pas touchées.
+
 ## [0.38.0] - 2026-12-17
 
 Humeur et habitudes : ce qui va avec tes bonnes journées.

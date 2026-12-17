@@ -30,6 +30,8 @@ object GameRules {
     const val DAILY_BONUS_XP = 25
     /** Bonus pour avoir fini les 3 tâches prioritaires du jour. */
     const val TOP3_BONUS_XP = 20
+    /** Bonus pour avoir fait toutes les habitudes d'une routine. */
+    const val ROUTINE_BONUS_XP = 15
 
     /** Objectif de pas atteint. */
     const val STEPS_XP = 20
