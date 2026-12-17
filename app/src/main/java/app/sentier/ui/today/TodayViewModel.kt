@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import app.sentier.domain.ChestReward
+import app.sentier.domain.Companion
 import app.sentier.domain.ChestState
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -78,7 +79,7 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
     }
 
     val companionName: StateFlow<String> = app.settings.companionName
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), app.sentier.domain.Companion.DEFAULT_NAME)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Companion.DEFAULT_NAME)
 
     fun renameCompanion(name: String) = viewModelScope.launch { app.settings.setCompanionName(name) }
 
