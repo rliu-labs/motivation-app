@@ -74,6 +74,15 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun routineBonusIsPaidOncePerRoutineAndDay() = runBlocking {
+        val morning = game.onRoutineDone(app.sentier.domain.RoutineKind.MORNING)
+        assertEquals(GameRules.ROUTINE_BONUS_XP, morning!!.xp)
+        assertNull(game.onRoutineDone(app.sentier.domain.RoutineKind.MORNING))
+        assertTrue(game.onRoutineDone(app.sentier.domain.RoutineKind.EVENING) != null)
+        assertEquals(0, db.gameDao().observeActiveDays().first().size)
+    }
+
+    @Test
     fun bonusAfterFiveTasksOncePerDayAndUndoRemovesIt() = runBlocking {
         val ids = (1..7).map { tasks.addTask("T$it") }
         val results = ids.map { tasks.complete(it)!! }

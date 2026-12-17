@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import app.sentier.domain.Chest
+import app.sentier.domain.RoutineKind
 import app.sentier.domain.ChestKind
 import app.sentier.domain.ChestReward
 import app.sentier.domain.ChestState
@@ -195,6 +196,16 @@ class GameRepository(
         val xp = (minutes * 4 / 5).coerceIn(5, 60)
         val gain = Gain(xp, GameRules.goldFor(xp))
         dao.insertEvent(GameEvent(kind = GameEvent.FOCUS, refId = key, day = today().toEpochDay(), xp = gain.xp, gold = gain.gold))
+        return gain
+    }
+
+    /** Une routine (matin ou soir) est entièrement faite : bonus versé une seule fois par routine et par jour. */
+    suspend fun onRoutineDone(kind: RoutineKind, day: Long = today().toEpochDay()): Gain? {
+        val key = day * 2 + kind.ordinal
+        if (dao.countEventsEver(GameEvent.ROUTINE, key) > 0) return null
+        val xp = GameRules.ROUTINE_BONUS_XP
+        val gain = Gain(xp, GameRules.goldFor(xp))
+        dao.insertEvent(GameEvent(kind = GameEvent.ROUTINE, refId = key, day = day, xp = gain.xp, gold = gain.gold))
         return gain
     }
 
