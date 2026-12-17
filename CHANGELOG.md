@@ -3,6 +3,17 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.37.0] - 2026-12-16
+
+La séance de concentration.
+
+### Ajouté
+- Un bouton « Séance de concentration » en bas de l'écran Aujourd'hui : minuteur de 15, 25 ou 45 minutes, avec une tâche du jour au choix. Une séance menée jusqu'au bout rapporte de l'XP et de l'or (environ 4 XP pour 5 minutes).
+- Le minuteur suit l'heure de fin : tu peux fermer l'appli, une notification t'avertit à la fin de la séance.
+
+### Conservé
+- Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.
+
 ## [0.36.0] - 2026-12-16
 
 Le coffre surprise.

@@ -64,6 +64,16 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun focusSessionPaysOnceAndIsNotAnActivity() = runBlocking {
+        val gain = game.onFocusDone(1_000_000L, 25)!!
+        assertEquals(20, gain.xp)
+        assertNull(game.onFocusDone(1_000_000L, 25))
+        assertEquals(0, db.gameDao().observeActiveDays().first().size)
+        assertEquals(FocusSession(5L, 25, "Écrire"), FocusSession.parse(FocusSession(5L, 25, "Écrire").encode()))
+        assertNull(FocusSession.parse("n'importe quoi"))
+    }
+
+    @Test
     fun bonusAfterFiveTasksOncePerDayAndUndoRemovesIt() = runBlocking {
         val ids = (1..7).map { tasks.addTask("T$it") }
         val results = ids.map { tasks.complete(it)!! }

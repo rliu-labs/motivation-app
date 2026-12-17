@@ -46,12 +46,14 @@ data class GameEvent(
         const val TOP3_BONUS = 11
         /** Coffre surprise du jour ouvert (ref_id = jour, en jour epoch). */
         const val CHEST = 12
+        /** Séance de concentration terminée (ref_id = début de la séance en secondes). */
+        const val FOCUS = 13
 
         /** Récompense de l'appli achetée (thème, icône de profil, confettis ; ref_id = identifiant de Cosmetics, or négatif). */
         const val ITEM = 20
 
         /** Vrai pour les actions qui font avancer la série (pas les achats ni les bonus). */
-        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS && kind != QUEST_BONUS && kind != TOP3_BONUS && kind != CHEST && kind != ITEM
+        fun isActivity(kind: Int): Boolean = kind != PURCHASE && kind != CHALLENGE && kind != FREEZE && kind != SEASON && kind != DAILY_BONUS && kind != QUEST_BONUS && kind != TOP3_BONUS && kind != CHEST && kind != FOCUS && kind != ITEM
     }
 }
 

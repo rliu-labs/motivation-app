@@ -32,6 +32,21 @@ import org.json.JSONObject
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "reglages")
 
+/** Une séance de concentration : début, durée en minutes et tâche travaillée (facultative). */
+data class FocusSession(val startMs: Long, val minutes: Int, val task: String = "") {
+    val endMs: Long get() = startMs + minutes * 60_000L
+    fun encode() = "$startMs|$minutes|$task"
+
+    companion object {
+        fun parse(raw: String?): FocusSession? {
+            val parts = raw?.split('|', limit = 3) ?: return null
+            val start = parts.getOrNull(0)?.toLongOrNull() ?: return null
+            val minutes = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..180 } ?: return null
+            return FocusSession(start, minutes, parts.getOrNull(2).orEmpty())
+        }
+    }
+}
+
 /** D'où viennent les pas. */
 enum class StepSource { NONE, HEALTH_CONNECT, SENSOR }
 
@@ -131,6 +146,14 @@ class Settings(private val context: Context) {
         val equippedAvatar = stringPreferencesKey("equipped_avatar")
         val equippedConfetti = stringPreferencesKey("equipped_confetti")
         val top3 = stringPreferencesKey("top3")
+        val focus = stringPreferencesKey("focus_session")
+    }
+
+    /** Séance de concentration en cours (null s'il n'y en a pas). */
+    val focus: Flow<FocusSession?> = context.dataStore.data.map { p -> FocusSession.parse(p[Keys.focus]) }
+
+    suspend fun setFocus(session: FocusSession?) = context.dataStore.edit {
+        if (session == null) it.remove(Keys.focus) else it[Keys.focus] = session.encode()
     }
 
     /** Top 3 du jour choisi : (jour, identifiants des tâches). Vide si rien n'est choisi. */

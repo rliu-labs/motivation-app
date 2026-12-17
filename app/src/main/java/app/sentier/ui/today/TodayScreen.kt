@@ -87,6 +87,7 @@ fun TodayScreen(
     onOpenHabits: () -> Unit,
     onOpenProgress: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenFocus: () -> Unit = {},
     modifier: Modifier = Modifier,
     onOpenNote: (Long) -> Unit = {},
     vm: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
@@ -200,6 +201,12 @@ fun TodayScreen(
                 }
             }
             item { ChestCard(chest, onOpen = vm::openChest) }
+            item {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onOpenFocus,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                ) { Text("⏱ " + tr("Séance de concentration", "Focus session")) }
+            }
             item { Spacer(Modifier.size(16.dp)) }
         }
         QuickAddBar(
