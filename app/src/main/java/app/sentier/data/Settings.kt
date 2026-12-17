@@ -21,6 +21,8 @@ import app.sentier.domain.CosmeticKind
 import app.sentier.domain.Cosmetics
 import app.sentier.domain.Cosmetic
 import app.sentier.domain.Equipped
+import app.sentier.domain.PenaltySettings
+import app.sentier.domain.PenaltySettings.Companion.sanitized
 import app.sentier.domain.tr
 import app.sentier.domain.Journeys
 import app.sentier.domain.WorldTour
@@ -94,14 +96,21 @@ data class ReminderSettings(
     /** Rappel des tâches en retard, chaque jour à [overdueMinute] (muet s'il n'y en a aucune). Actif par défaut. */
     val overdueOn: Boolean = true,
     val overdueMinute: Int = DEFAULT_OVERDUE,
+    /** Alerte du soir : prévient s'il y a moins de [alertGoal] tâches faites à [alertMinute]. Active par défaut. */
+    val alertOn: Boolean = true,
+    val alertMinute: Int = DEFAULT_ALERT,
+    val alertGoal: Int = DEFAULT_ALERT_GOAL,
 ) {
-    val anyOn: Boolean get() = morningOn || eveningOn || weeklyOn || overdueOn
+    val anyOn: Boolean get() = morningOn || eveningOn || weeklyOn || overdueOn || alertOn
 
     companion object {
         const val DEFAULT_MORNING = 8 * 60
         const val DEFAULT_EVENING = 20 * 60 + 30
         const val DEFAULT_WEEKLY = 18 * 60
         const val DEFAULT_OVERDUE = 10 * 60
+        const val DEFAULT_ALERT = 22 * 60
+        const val DEFAULT_ALERT_GOAL = 5
+        val ALERT_GOAL_RANGE = 1..10
     }
 }
 
@@ -142,6 +151,19 @@ class Settings(private val context: Context) {
         val healthAuto = booleanPreferencesKey("health_sleep_sport")
         val language = stringPreferencesKey("language")
         val freezeNotified = intPreferencesKey("freeze_notified_used")
+        val alertOn = booleanPreferencesKey("reminder_alert_on")
+        val alertMinute = intPreferencesKey("reminder_alert_minute")
+        val alertGoal = intPreferencesKey("reminder_alert_goal")
+        val penOn = booleanPreferencesKey("penalty_on")
+        val penMin = intPreferencesKey("penalty_min_tasks")
+        val penXp = intPreferencesKey("penalty_xp")
+        val penGold = intPreferencesKey("penalty_gold")
+        val penMaxXp = intPreferencesKey("penalty_max_xp")
+        val penMaxGold = intPreferencesKey("penalty_max_gold")
+        val penRest = intPreferencesKey("penalty_rest_mask")
+        val penPaused = booleanPreferencesKey("penalty_paused")
+        val penStart = longPreferencesKey("penalty_start_day")
+        val penSettled = longPreferencesKey("penalty_settled_through")
         val equippedTheme = stringPreferencesKey("equipped_theme")
         val equippedAvatar = stringPreferencesKey("equipped_avatar")
         val equippedConfetti = stringPreferencesKey("equipped_confetti")
@@ -264,6 +286,19 @@ class Settings(private val context: Context) {
             p[Keys.hideOnLockScreen]?.let { put("reminder_hide_lock_screen", it) }
             p[Keys.overdueOn]?.let { put("reminder_overdue_on", it) }
             p[Keys.overdueMinute]?.let { put("reminder_overdue_minute", it) }
+            p[Keys.alertOn]?.let { put("reminder_alert_on", it) }
+            p[Keys.alertMinute]?.let { put("reminder_alert_minute", it) }
+            p[Keys.alertGoal]?.let { put("reminder_alert_goal", it) }
+            p[Keys.penOn]?.let { put("penalty_on", it) }
+            p[Keys.penMin]?.let { put("penalty_min_tasks", it) }
+            p[Keys.penXp]?.let { put("penalty_xp", it) }
+            p[Keys.penGold]?.let { put("penalty_gold", it) }
+            p[Keys.penMaxXp]?.let { put("penalty_max_xp", it) }
+            p[Keys.penMaxGold]?.let { put("penalty_max_gold", it) }
+            p[Keys.penRest]?.let { put("penalty_rest_mask", it) }
+            p[Keys.penPaused]?.let { put("penalty_paused", it) }
+            p[Keys.penStart]?.let { put("penalty_start_day", it) }
+            p[Keys.penSettled]?.let { put("penalty_settled_through", it) }
             p[Keys.journeySeen]?.let { put("journey_seen_stops", it) }
             p[Keys.journeyCurrent]?.let { put("journey_current", it) }
             p[Keys.journeyStartSteps]?.let { put("journey_start_steps", it) }
@@ -299,6 +334,19 @@ class Settings(private val context: Context) {
         bool("reminder_hide_lock_screen")?.let { p[Keys.hideOnLockScreen] = it }
         bool("reminder_overdue_on")?.let { p[Keys.overdueOn] = it }
         int("reminder_overdue_minute", 0 until 24 * 60)?.let { p[Keys.overdueMinute] = it }
+        bool("reminder_alert_on")?.let { p[Keys.alertOn] = it }
+        int("reminder_alert_minute", 0 until 24 * 60)?.let { p[Keys.alertMinute] = it }
+        int("reminder_alert_goal", ReminderSettings.ALERT_GOAL_RANGE)?.let { p[Keys.alertGoal] = it }
+        bool("penalty_on")?.let { p[Keys.penOn] = it }
+        int("penalty_min_tasks", PenaltySettings.MIN_TASKS_RANGE)?.let { p[Keys.penMin] = it }
+        int("penalty_xp", PenaltySettings.XP_RANGE)?.let { p[Keys.penXp] = it }
+        int("penalty_gold", PenaltySettings.GOLD_RANGE)?.let { p[Keys.penGold] = it }
+        int("penalty_max_xp", PenaltySettings.MAX_XP_RANGE)?.let { p[Keys.penMaxXp] = it }
+        int("penalty_max_gold", PenaltySettings.MAX_GOLD_RANGE)?.let { p[Keys.penMaxGold] = it }
+        int("penalty_rest_mask", 0..127)?.let { p[Keys.penRest] = it }
+        bool("penalty_paused")?.let { p[Keys.penPaused] = it }
+        if (o.has("penalty_start_day")) o.optLong("penalty_start_day", -1).takeIf { it >= 0 }?.let { p[Keys.penStart] = it }
+        if (o.has("penalty_settled_through")) o.optLong("penalty_settled_through", -1).takeIf { it >= 0 }?.let { p[Keys.penSettled] = it }
         int("journey_seen_stops", 0..1000)?.let { p[Keys.journeySeen] = it }
         o.optString("journey_current").takeIf { Journeys.byId(it) != null }?.let { p[Keys.journeyCurrent] = it }
         if (o.has("journey_start_steps")) o.optLong("journey_start_steps", -1).takeIf { it >= 0 }?.let { p[Keys.journeyStartSteps] = it }
@@ -390,8 +438,55 @@ class Settings(private val context: Context) {
             hideOnLockScreen = p[Keys.hideOnLockScreen] ?: true,
             overdueOn = p[Keys.overdueOn] ?: true,
             overdueMinute = p[Keys.overdueMinute] ?: ReminderSettings.DEFAULT_OVERDUE,
+            alertOn = p[Keys.alertOn] ?: true,
+            alertMinute = p[Keys.alertMinute] ?: ReminderSettings.DEFAULT_ALERT,
+            alertGoal = p[Keys.alertGoal] ?: ReminderSettings.DEFAULT_ALERT_GOAL,
         )
     }
+
+    /** Pénalités de fin de journée (désactivées par défaut). */
+    val penalties: Flow<PenaltySettings> = context.dataStore.data.map { p ->
+        val d = PenaltySettings()
+        PenaltySettings(
+            on = p[Keys.penOn] ?: false,
+            minTasks = p[Keys.penMin] ?: d.minTasks,
+            xpPerMissing = p[Keys.penXp] ?: d.xpPerMissing,
+            goldPerMissing = p[Keys.penGold] ?: d.goldPerMissing,
+            maxXp = p[Keys.penMaxXp] ?: d.maxXp,
+            maxGold = p[Keys.penMaxGold] ?: d.maxGold,
+            restDays = p[Keys.penRest]?.let { PenaltySettings.restFromMask(it) } ?: d.restDays,
+            paused = p[Keys.penPaused] ?: false,
+            startDay = p[Keys.penStart] ?: 0L,
+        ).sanitized()
+    }
+
+    suspend fun currentPenalties(): PenaltySettings = penalties.first()
+
+    /** Enregistre les pénalités. Quand on les allume, elles ne valent qu'à partir d'aujourd'hui (rien n'est rétroactif). */
+    suspend fun setPenalties(new: PenaltySettings, today: Long = java.time.LocalDate.now().toEpochDay()) {
+        val old = currentPenalties()
+        val clean = new.sanitized()
+        context.dataStore.edit {
+            it[Keys.penOn] = clean.on
+            it[Keys.penMin] = clean.minTasks
+            it[Keys.penXp] = clean.xpPerMissing
+            it[Keys.penGold] = clean.goldPerMissing
+            it[Keys.penMaxXp] = clean.maxXp
+            it[Keys.penMaxGold] = clean.maxGold
+            it[Keys.penRest] = PenaltySettings.restMask(clean.restDays)
+            it[Keys.penPaused] = clean.paused
+            if (clean.on && !old.on) {
+                it[Keys.penStart] = today
+                // Rien avant aujourd'hui n'est jamais examiné.
+                it[Keys.penSettled] = today - 1
+            }
+        }
+    }
+
+    /** Dernier jour déjà examiné pour les pénalités (0 si aucun). */
+    suspend fun penaltySettledThrough(): Long = context.dataStore.data.first()[Keys.penSettled] ?: 0L
+
+    suspend fun setPenaltySettledThrough(day: Long) = context.dataStore.edit { it[Keys.penSettled] = day }
 
     suspend fun currentReminders(): ReminderSettings = reminders.first()
 
@@ -405,6 +500,9 @@ class Settings(private val context: Context) {
         it[Keys.hideOnLockScreen] = r.hideOnLockScreen
         it[Keys.overdueOn] = r.overdueOn
         it[Keys.overdueMinute] = r.overdueMinute.coerceIn(0, 24 * 60 - 1)
+        it[Keys.alertOn] = r.alertOn
+        it[Keys.alertMinute] = r.alertMinute.coerceIn(0, 24 * 60 - 1)
+        it[Keys.alertGoal] = r.alertGoal.coerceIn(ReminderSettings.ALERT_GOAL_RANGE)
     }
 
     val steps: Flow<StepSettings> = context.dataStore.data.map { p ->

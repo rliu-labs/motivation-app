@@ -52,8 +52,11 @@ interface GameDao {
     @Query("SELECT COALESCE(SUM(gold), 0) FROM game_event")
     suspend fun gold(): Int
 
+    @Query("SELECT COALESCE(SUM(xp), 0) FROM game_event")
+    suspend fun totalXp(): Int
+
     /** Jours avec au moins une action (les achats, les gels et les bonus de défi ne comptent pas). */
-    @Query("SELECT DISTINCT day FROM game_event WHERE kind NOT IN (4, 6, 7, 8, 9, 10, 11, 12, 13, 20) ORDER BY day")
+    @Query("SELECT DISTINCT day FROM game_event WHERE kind NOT IN (4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20) ORDER BY day")
     fun observeActiveDays(): Flow<List<Long>>
 
     /** Jours d'achat des gels de série (un par gel). */

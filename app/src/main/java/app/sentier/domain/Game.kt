@@ -10,7 +10,8 @@ import java.time.LocalDate
 /**
  * Règles du jeu, inspirées de Habitica : chaque action rapporte de l'expérience (XP)
  * et de l'or, l'XP fait monter de niveau, l'or s'échange contre ses propres récompenses.
- * Rien n'est jamais perdu : un jour raté ne retire ni XP ni or.
+ * Par défaut rien n'est jamais perdu : un jour raté ne retire ni XP ni or. Les pénalités de fin de journée
+ * (voir [Penalties]) sont facultatives et désactivées tant que l'on ne les allume pas.
  */
 object GameRules {
     /** XP d'une tâche ou d'une habitude selon sa difficulté (1 facile, 2 moyen, 3 difficile). */
@@ -64,6 +65,8 @@ data class StreakInfo(
     val freezes: Int = 0,
     /** Gels déjà utilisés pour sauver la série. */
     val freezesUsed: Int = 0,
+    /** Jours sans action « pardonnés » par un jour de repos ou un gel de série. */
+    val absorbedDays: Set<Long> = emptySet(),
 )
 
 object Streaks {
@@ -92,6 +95,7 @@ object Streaks {
         var sinceEarned = 0
         var freezes = 0
         var used = 0
+        val absorbed = mutableSetOf<Long>()
         for (day in first..today) {
             if (gifts && (day == first || isQuarterStart(day))) freezes = (freezes + 1).coerceAtMost(MAX_FREEZES)
             bought[day]?.let { freezes = (freezes + it).coerceAtMost(MAX_FREEZES) }
@@ -104,10 +108,14 @@ object Streaks {
                 }
             } else if (day != today) {
                 when {
-                    current > 0 && rest > 0 -> rest--
+                    current > 0 && rest > 0 -> {
+                        rest--
+                        absorbed += day
+                    }
                     current > 0 && freezes > 0 -> {
                         freezes--
                         used++
+                        absorbed += day
                     }
                     else -> {
                         current = 0
@@ -117,7 +125,7 @@ object Streaks {
             }
             best = maxOf(best, current)
         }
-        return StreakInfo(current, best, rest, activeToday = today in activeDays, freezes = freezes, freezesUsed = used)
+        return StreakInfo(current, best, rest, activeToday = today in activeDays, freezes = freezes, freezesUsed = used, absorbedDays = absorbed)
     }
 
     private fun isQuarterStart(day: Long): Boolean {

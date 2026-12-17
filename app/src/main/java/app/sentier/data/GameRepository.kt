@@ -198,6 +198,9 @@ class GameRepository(
         return gain
     }
 
+    /** Nombre de tâches validées un jour donné. */
+    suspend fun tasksDoneOn(day: Long = today().toEpochDay()): Int = dao.countKindOnDay(GameEvent.TASK, day)
+
     /** Avancement du coffre surprise d'un jour. */
     suspend fun chestState(day: Long = today().toEpochDay()): ChestState = ChestState(
         done = dao.countKindOnDay(GameEvent.TASK, day) + dao.countKindOnDay(GameEvent.HABIT, day),

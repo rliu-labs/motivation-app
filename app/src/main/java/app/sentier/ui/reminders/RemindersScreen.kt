@@ -31,6 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +63,7 @@ import app.sentier.notify.ReminderKind
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(factory = RemindersViewModel.Factory)) {
+fun RemindersScreen(onBack: () -> Unit, onOpenPenalties: () -> Unit = {}, vm: RemindersViewModel = viewModel(factory = RemindersViewModel.Factory)) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
     val preview by vm.preview.collectAsStateWithLifecycle()
@@ -139,6 +140,40 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
                 onToggle = { on -> vm.update(settings.copy(overdueOn = on)); if (on) askIfNeeded() },
                 onPickTime = { picking = ReminderKind.OVERDUE },
             )
+
+            ReminderCard(
+                title = tr("Alerte du soir", "Evening alert"),
+                description = tr(
+                    "Si tu as fait moins de ${settings.alertGoal} tâches à cette heure, une alerte te dit combien il en reste. Silencieuse si l'objectif est atteint, un jour de repos ou en pause.",
+                    "If you have done fewer than ${settings.alertGoal} tasks by then, an alert tells you how many are left. Quiet once the goal is reached, on a rest day or in pause mode.",
+                ),
+                on = settings.alertOn,
+                minute = settings.alertMinute,
+                onToggle = { on -> vm.update(settings.copy(alertOn = on)); if (on) askIfNeeded() },
+                onPickTime = { picking = ReminderKind.ALERT },
+            ) {
+                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Objectif", "Goal"), style = MaterialTheme.typography.bodyMedium)
+                    for (n in listOf(3, 4, 5, 6, 8)) {
+                        FilterChip(selected = settings.alertGoal == n, onClick = { vm.update(settings.copy(alertGoal = n)) }, label = { Text("$n") })
+                    }
+                }
+            }
+
+            Card(
+                onClick = onOpenPenalties,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(tr("Pénalités", "Penalties"), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        tr("Perdre un peu d'XP et d'or sous le minimum de tâches (facultatif, réglable).", "Lose a little XP and gold under the minimum number of tasks (optional, adjustable)."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
 
             ReminderCard(
                 title = tr("Le bilan du dimanche", "Sunday review"),
@@ -223,6 +258,7 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
             ReminderKind.MORNING -> settings.morningMinute
             ReminderKind.EVENING -> settings.eveningMinute
             ReminderKind.OVERDUE -> settings.overdueMinute
+            ReminderKind.ALERT -> settings.alertMinute
         }
         TimeDialog(
             initial = minute,
@@ -233,6 +269,7 @@ fun RemindersScreen(onBack: () -> Unit, vm: RemindersViewModel = viewModel(facto
                         ReminderKind.MORNING -> settings.copy(morningMinute = m, morningOn = true)
                         ReminderKind.EVENING -> settings.copy(eveningMinute = m, eveningOn = true)
                         ReminderKind.OVERDUE -> settings.copy(overdueMinute = m, overdueOn = true)
+                        ReminderKind.ALERT -> settings.copy(alertMinute = m, alertOn = true)
                     }
                 )
                 askIfNeeded()
@@ -251,6 +288,7 @@ private fun ReminderCard(
     onToggle: (Boolean) -> Unit,
     onPickTime: () -> Unit,
     timeLabel: String = tr("À", "At"),
+    extra: @Composable () -> Unit = {},
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(16.dp)) {
@@ -280,6 +318,7 @@ private fun ReminderCard(
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
+            extra()
         }
     }
 }

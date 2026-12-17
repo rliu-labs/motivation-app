@@ -38,6 +38,9 @@ object Notifier {
     const val ID_OVERDUE = 5
     const val CHANNEL_FOCUS = "concentration"
     const val ID_FOCUS = 6
+    const val ID_ALERT = 7
+    const val ID_PENALTY = 8
+    const val CHANNEL_PENALTY = "penalites"
 
     /** Écran à ouvrir quand on touche une notification. */
     const val EXTRA_OPEN = "app.sentier.OUVRIR"
@@ -124,6 +127,33 @@ object Notifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .build()
         post(context, ID_FREEZE, notification)
+    }
+
+    /** L'alerte du soir : l'objectif de tâches n'est pas atteint, avec les tâches qui restent. */
+    fun showAlert(context: Context, message: ReminderMessage) {
+        if (!canPost(context)) return
+        ensureChannel(context)
+        val notification = base(context, message.title, message.text)
+            .setStyle(if (message.items.isEmpty()) NotificationCompat.BigTextStyle().bigText(message.text) else inbox(message))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        post(context, ID_ALERT, notification)
+    }
+
+    /** Annonce qu'une pénalité est tombée pour un jour manqué. */
+    fun showPenalty(context: Context, title: String, text: String) {
+        if (!canPost(context)) return
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_PENALTY, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(tr("Pénalités", "Penalties"))
+                .setDescription(tr("Annonce l'XP et l'or retirés après un jour sous le minimum", "Tells you the XP and gold lost after a day under the minimum"))
+                .build()
+        )
+        val notification = base(context, title, text, CHANNEL_PENALTY)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .build()
+        post(context, ID_PENALTY, notification)
     }
 
     /** Annonce la fin d'une séance de concentration. */

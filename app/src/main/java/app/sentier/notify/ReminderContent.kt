@@ -10,6 +10,7 @@ import app.sentier.data.HabitWithStats
 import app.sentier.data.Task
 import app.sentier.data.TaskWithCounts
 import app.sentier.data.isDoneOn
+import app.sentier.domain.PenaltyLoss
 import app.sentier.domain.StreakInfo
 import app.sentier.ui.habits.formatValue
 import java.time.LocalDateTime
@@ -107,6 +108,38 @@ object ReminderContent {
             )
         }
     }
+
+    /**
+     * L'alerte du soir : moins de [goal] tâches faites ([done]). Rien à dire si l'objectif est atteint.
+     * [loss] est ce que coûterait la journée en pénalité si elle s'arrêtait là (null si les pénalités sont éteintes).
+     */
+    fun alert(done: Int, goal: Int, pending: List<ReminderItem>, loss: PenaltyLoss?): ReminderMessage? {
+        if (done >= goal) return null
+        val left = goal - done
+        val title = tr(
+            "Attention : $done/$goal tâches aujourd'hui",
+            "Heads up: $done/$goal tasks today",
+        )
+        val goalText = tr(
+            "Encore " + count(left, "tâche", "tâches") + " pour ton objectif.",
+            "" + count(left, "task", "tasks") + " to go for your goal.",
+        )
+        val penaltyText = when {
+            loss == null -> ""
+            loss.any -> tr(
+                " Il en faut encore ${loss.missing} avant minuit pour éviter ${lossText(loss.xp, loss.gold)}.",
+                " ${loss.missing} more before midnight to avoid ${lossText(loss.xp, loss.gold)}.",
+            )
+            else -> tr(" Le minimum du jour est atteint : pas de pénalité.", " Today's minimum is reached: no penalty.")
+        }
+        return ReminderMessage(title = title, text = goalText + penaltyText, items = pending.take(MAX_ITEMS))
+    }
+
+    /** « −20 XP et −4 or ». */
+    fun lossText(xp: Int, gold: Int): String = listOfNotNull(
+        if (xp > 0) "−$xp XP" else null,
+        if (gold > 0) tr("−$gold or", "−$gold gold") else null,
+    ).joinToString(tr(" et ", " and "))
 
     /**
      * Rappel d'une habitude à son heure : rien si elle est déjà faite aujourd'hui

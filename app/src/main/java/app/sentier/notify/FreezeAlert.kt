@@ -59,6 +59,7 @@ object FreezeAlert {
 class FreezeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         runCatching { FreezeAlert.check(applicationContext as SentierApplication) }
+        runCatching { PenaltyAlert.check(applicationContext as SentierApplication) }
         return Result.success()
     }
 }

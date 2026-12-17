@@ -27,6 +27,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.sentier.data.AutoBackup
 import app.sentier.data.ThemeMode
 import app.sentier.notify.FreezeAlert
+import app.sentier.notify.PenaltyAlert
 import app.sentier.notify.HabitReminders
 import app.sentier.notify.TaskReminders
 import app.sentier.notify.Notifier
@@ -99,6 +100,7 @@ class MainActivity : ComponentActivity() {
             runCatching { AutoBackup.ensureScheduled(application as SentierApplication) }
             runCatching { FreezeAlert.ensureScheduled(application) }
             runCatching { FreezeAlert.check(application as SentierApplication) }
+            runCatching { PenaltyAlert.check(application as SentierApplication) }
         }
         watchForNewDay()
         setContent {

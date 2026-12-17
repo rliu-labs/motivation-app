@@ -17,6 +17,7 @@ import app.sentier.data.GameRepository
 import app.sentier.data.HabitRepository
 import app.sentier.data.ReminderSettings
 import app.sentier.data.TaskRepository
+import app.sentier.domain.Penalties
 import kotlinx.coroutines.flow.first
 import java.time.Duration
 import java.time.LocalDateTime
@@ -26,6 +27,7 @@ enum class ReminderKind(val workName: String) {
     MORNING("rappel-matin"),
     EVENING("rappel-soir"),
     OVERDUE("rappel-retard"),
+    ALERT("rappel-alerte"),
 }
 
 /** Programme les rappels avec WorkManager (ils survivent au redémarrage du téléphone). */
@@ -81,16 +83,41 @@ object Reminders {
             ReminderKind.OVERDUE -> ReminderContent.overdue(taskRepo.overdue(), today)
             ReminderKind.MORNING -> ReminderContent.morning(tasks, habits, streak)
             ReminderKind.EVENING -> ReminderContent.evening(tasks, habits, streak)
+            // L'alerte a besoin des réglages de pénalité : voir [buildAlert].
+            ReminderKind.ALERT -> null
         }
+    }
+
+    /**
+     * L'alerte du soir : rien un jour de repos ou en pause, rien si l'objectif de [goal] tâches est atteint.
+     * Si les pénalités sont allumées, dit aussi ce que coûterait la journée.
+     */
+    suspend fun buildAlert(app: SentierApplication, goal: Int): ReminderMessage? {
+        val penalties = app.settings.currentPenalties()
+        val date = app.tasks.today()
+        if (penalties.isOff(date)) return null
+        val day = date.toEpochDay()
+        val done = app.game.tasksDoneOn(day)
+        if (done >= goal) return null
+        val pending = ReminderContent.pendingTasks(app.tasks.observeToday().first(), day)
+        val loss = if (penalties.on) Penalties.loss(penalties, done, done + pending.size) else null
+        return ReminderContent.alert(done, goal, pending, loss)
     }
 
     /** Construit et affiche le rappel tout de suite. Renvoie false s'il n'y avait rien à dire. */
     suspend fun show(app: SentierApplication, kind: ReminderKind): Boolean {
+        if (kind == ReminderKind.ALERT) {
+            val goal = app.settings.currentReminders().alertGoal
+            val alert = buildAlert(app, goal) ?: return false
+            Notifier.showAlert(app, alert)
+            return true
+        }
         val message = build(app.tasks, app.habits, app.game, kind) ?: return false
         when (kind) {
             ReminderKind.MORNING -> Notifier.showMorning(app, message)
             ReminderKind.EVENING -> Notifier.showEvening(app, message)
             ReminderKind.OVERDUE -> Notifier.showOverdue(app, message)
+            ReminderKind.ALERT -> Unit
         }
         return true
     }
@@ -105,6 +132,7 @@ internal fun ReminderSettings.of(kind: ReminderKind): Pair<Boolean, Int> = when 
     ReminderKind.MORNING -> morningOn to morningMinute
     ReminderKind.EVENING -> eveningOn to eveningMinute
     ReminderKind.OVERDUE -> overdueOn to overdueMinute
+    ReminderKind.ALERT -> alertOn to alertMinute
 }
 
 /** Affiche un rappel, puis programme le suivant pour le lendemain. */
