@@ -8,6 +8,7 @@ package app.sentier.data
 import app.sentier.domain.HealthLink
 import app.sentier.domain.MoodAverage
 import app.sentier.domain.MoodInsights
+import app.sentier.domain.MoodRate
 import app.sentier.domain.tr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -69,7 +70,7 @@ data class Stats(
 )
 
 /** Une habitude et la part des jours où elle est faite, selon l'humeur. */
-data class HabitMood(val name: String, val color: Int, val rate: MoodRate)
+data class HabitMood(val name: String, val color: Long, val rate: MoodRate)
 
 /** Activité de l'année, jour par jour, pour le calendrier de chaleur. */
 data class YearActivity(
