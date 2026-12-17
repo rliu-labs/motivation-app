@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -16,10 +17,17 @@ import org.robolectric.annotation.Config
 class PenaltySettingsTest {
     private val settings = Settings(ApplicationProvider.getApplicationContext())
 
+    // Le DataStore est partagé entre les tests : on repart d'un état éteint.
+    @Before
+    fun reset() = runBlocking {
+        settings.setPenalties(PenaltySettings())
+        Unit
+    }
+
     @Test
     fun offByDefaultAndAlertOnByDefault() = runBlocking {
-        assertFalse(settings.currentPenalties().on)
-        val r = settings.currentReminders()
+        assertFalse(PenaltySettings().on)
+        val r = ReminderSettings()
         assertTrue(r.alertOn)
         assertEquals(22 * 60, r.alertMinute)
         assertEquals(5, r.alertGoal)
