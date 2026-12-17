@@ -77,6 +77,11 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
         }
     }
 
+    val companionName: StateFlow<String> = app.settings.companionName
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), app.sentier.domain.Companion.DEFAULT_NAME)
+
+    fun renameCompanion(name: String) = viewModelScope.launch { app.settings.setCompanionName(name) }
+
     /** Choisit (ou change) le Top 3 du jour : jusqu'à trois tâches. */
     fun setTop3(ids: List<Long>) = viewModelScope.launch { app.settings.setTop3(today.toEpochDay(), ids.distinct().take(3)) }
 
