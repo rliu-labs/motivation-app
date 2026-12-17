@@ -8,6 +8,7 @@ package app.sentier.data
 import app.sentier.domain.HealthLink
 import app.sentier.domain.MoodAverage
 import app.sentier.domain.MoodInsights
+import app.sentier.domain.MoodRate
 import app.sentier.domain.tr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -61,8 +62,15 @@ data class Stats(
     val stepsByMood: MoodAverage = MoodAverage(0.0, 0, 0.0, 0),
     /** Heures de sommeil des bonnes journées comparées aux autres (vide sans habitude de sommeil chiffrée). */
     val sleepByMood: MoodAverage = MoodAverage(0.0, 0, 0.0, 0),
+    /** Tâches faites par jour, bonnes journées comparées aux autres (jours sans tâche compris). */
+    val tasksByMood: MoodAverage = MoodAverage(0.0, 0, 0.0, 0),
+    /** Les habitudes les plus liées aux bonnes journées (écart d'au moins 15 points), les plus fortes d'abord. */
+    val habitMoods: List<HabitMood> = emptyList(),
     val loading: Boolean = true,
 )
+
+/** Une habitude et la part des jours où elle est faite, selon l'humeur. */
+data class HabitMood(val name: String, val color: Long, val rate: MoodRate)
 
 /** Activité de l'année, jour par jour, pour le calendrier de chaleur. */
 data class YearActivity(
@@ -232,6 +240,14 @@ class StatsRepository(
                 moodAverage = MoodInsights.average(moodRange, first..last),
                 stepsByMood = MoodInsights.compare(moodRange, stepDays.mapValues { it.value.toDouble() }),
                 sleepByMood = MoodInsights.compare(moodRange, sleep),
+                tasksByMood = MoodInsights.compareAll(
+                    moodRange, inRange.filter { it.kind == GameEvent.TASK }.groupingBy { it.day }.eachCount().mapValues { it.value.toDouble() },
+                ),
+                habitMoods = habitStats.filter { !it.habit.archived }
+                    .map { h -> HabitMood(h.habit.name, h.habit.color, MoodInsights.rate(moodRange, h.habit.createdDay) { h.isDoneOn(it) }) }
+                    .filter { it.rate.comparable && it.rate.gap >= 0.15 }
+                    .sortedByDescending { it.rate.gap }
+                    .take(3),
                 loading = false,
             )
         }
