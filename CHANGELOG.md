@@ -3,6 +3,16 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.38.0] - 2026-12-17
+
+Humeur et habitudes : ce qui va avec tes bonnes journées.
+
+### Ajouté
+- Dans Statistiques, sous le graphique de l'humeur : les tâches faites par jour les bonnes journées (humeur 4 ou 5) comparées aux autres, et jusqu'à trois habitudes les plus liées aux bonnes journées (« faite 80 % des bons jours contre 40 % des autres »). Tout est calculé sur le téléphone, et rien ne s'affiche tant qu'il n'y a pas au moins 3 jours de chaque côté.
+
+### Conservé
+- Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.
+
 ## [0.37.0] - 2026-12-16
 
 La séance de concentration.
