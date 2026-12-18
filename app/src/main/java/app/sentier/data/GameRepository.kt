@@ -199,6 +199,9 @@ class GameRepository(
         return gain
     }
 
+    /** Nombre de tâches validées un jour donné. */
+    suspend fun tasksDoneOn(day: Long = today().toEpochDay()): Int = dao.countKindOnDay(GameEvent.TASK, day)
+
     /** Une routine (matin ou soir) est entièrement faite : bonus versé une seule fois par routine et par jour. */
     suspend fun onRoutineDone(kind: RoutineKind, day: Long = today().toEpochDay()): Gain? {
         val key = day * 2 + kind.ordinal

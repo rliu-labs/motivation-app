@@ -105,4 +105,13 @@ class GameTest {
         val unlocked = some.filter { it.unlocked }.map { it.id }.toSet()
         assertEquals(setOf("first_task", "tasks_10", "streak_7", "level_5"), unlocked)
     }
+
+    @Test
+    fun daysSavedByARestDayOrAFreezeAreReported() {
+        val days = setOf(10L, 11L, 13L, 14L)
+        val info = Streaks.compute(days, today = 14, gifts = false)
+        assertEquals(setOf(12L), info.absorbedDays)
+        val none = Streaks.compute(setOf(10L, 11L, 12L), today = 12, gifts = false)
+        assertEquals(emptySet<Long>(), none.absorbedDays)
+    }
 }

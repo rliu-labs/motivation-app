@@ -68,6 +68,10 @@ interface TaskDao {
     )
     suspend fun overdueTasks(today: Long): List<Task>
 
+    /** Tâches principales encore à faire dont l'échéance tombe au plus tard le jour [day]. */
+    @Query("SELECT COUNT(*) FROM task WHERE parent_id IS NULL AND completed_at IS NULL AND due_day IS NOT NULL AND due_day <= :day")
+    suspend fun countOpenDueBy(day: Long): Int
+
     @Query("SELECT * FROM task WHERE parent_id = :parentId ORDER BY position, id")
     fun observeSubtasks(parentId: Long): Flow<List<Task>>
 

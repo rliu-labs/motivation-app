@@ -70,6 +70,7 @@ import app.sentier.ui.review.WeeklyReviewScreen
 import app.sentier.notify.Notifier
 import app.sentier.ui.progress.CreditsScreen
 import app.sentier.ui.progress.ProgressScreen
+import app.sentier.ui.penalties.PenaltiesScreen
 import app.sentier.ui.reminders.RemindersScreen
 import app.sentier.ui.tasks.TasksScreen
 import app.sentier.ui.today.TodayScreen
@@ -226,7 +227,10 @@ fun SentierRoot(
                                 )
                             }
                             composable("reminders") {
-                                RemindersScreen(onBack = { nav.popBackStack() })
+                                RemindersScreen(onBack = { nav.popBackStack() }, onOpenPenalties = { nav.navigate("penalties") })
+                            }
+                            composable("penalties") {
+                                PenaltiesScreen(onBack = { nav.popBackStack() })
                             }
                             composable("stats") {
                                 StatsScreen(onBack = { nav.popBackStack() })

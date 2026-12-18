@@ -3,6 +3,20 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.41.0] - 2026-12-17
+
+Les pénalités facultatives et l'alerte du soir.
+
+### Ajouté
+- **Alerte du soir** (22 h par défaut) : s'il y a moins de 5 tâches faites, une notification dit combien il en reste. Elle se tait quand l'objectif est atteint, un jour de repos ou en mode pause. L'objectif et l'heure se règlent dans Rappels.
+- **Pénalités** (nouvel écran, accessible depuis Rappels), **éteintes par défaut** : sous un minimum de 3 ou 5 tâches par jour, tu perds de l'XP et de l'or. La perte par tâche manquante (0 à 20 XP, 0 à 5 or) et le plafond par jour se règlent. Par défaut : 10 XP et 2 or par tâche manquante, au plus 30 XP et 6 or par jour.
+- Jours de repos au choix (dimanche par défaut) et mode pause : ni pénalité ni alerte.
+
+### Règles
+- Allumées, les pénalités ne valent qu'à partir d'aujourd'hui, jamais avant. Elles sont examinées chaque matin pour la veille (au plus une semaine en arrière).
+- On ne perd jamais de niveau ni d'or que l'on n'a pas. S'il y avait moins de tâches de prévues que le minimum, c'est ce nombre-là qui compte.
+- Un jour sauvé par un jour de repos de la série ou par un gel est pardonné. Une pénalité ne compte pas comme une action pour la série.
+- Les réglages sont inclus dans les sauvegardes.
 ## [0.40.0] - 2026-12-17
 
 Un compagnon qui grandit avec toi.
