@@ -147,10 +147,16 @@ class Settings(private val context: Context) {
         val equippedAvatar = stringPreferencesKey("equipped_avatar")
         val equippedConfetti = stringPreferencesKey("equipped_confetti")
         val top3 = stringPreferencesKey("top3")
+        val companionName = stringPreferencesKey("companion_name")
         val routineMorning = stringPreferencesKey("routine_morning")
         val routineEvening = stringPreferencesKey("routine_evening")
         val focus = stringPreferencesKey("focus_session")
     }
+
+    /** Nom du compagnon. */
+    val companionName: Flow<String> = context.dataStore.data.map { it[Keys.companionName] ?: app.sentier.domain.Companion.DEFAULT_NAME }
+
+    suspend fun setCompanionName(name: String) = context.dataStore.edit { it[Keys.companionName] = app.sentier.domain.Companion.cleanName(name) }
 
     private fun routineKey(kind: RoutineKind) = if (kind == RoutineKind.MORNING) Keys.routineMorning else Keys.routineEvening
 

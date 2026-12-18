@@ -3,6 +3,17 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.40.0] - 2026-12-17
+
+Un compagnon qui grandit avec toi.
+
+### Ajouté
+- Sur l'écran Aujourd'hui, un petit compagnon (Pépin par défaut) dans la carte de progression. Il naît œuf, puis devient bébé (niveau 3), jeune (8), adulte (15) et légendaire (25). Son visage suit ta journée : endormi, content, puis radieux quand tout est fait.
+- Appuie sur lui pour l'entendre, voir sa prochaine étape et le renommer.
+
+### Conservé
+- Aucune migration de base de données : le nom est dans les réglages, tes données ne sont pas touchées.
+
 ## [0.39.0] - 2026-12-17
 
 Les routines du matin et du soir.
