@@ -3,7 +3,7 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [0.39.0] - 2026-12-17
+## [0.41.0] - 2026-12-17
 
 Les pénalités facultatives et l'alerte du soir.
 
@@ -17,6 +17,34 @@ Les pénalités facultatives et l'alerte du soir.
 - On ne perd jamais de niveau ni d'or que l'on n'a pas. S'il y avait moins de tâches de prévues que le minimum, c'est ce nombre-là qui compte.
 - Un jour sauvé par un jour de repos de la série ou par un gel est pardonné. Une pénalité ne compte pas comme une action pour la série.
 - Les réglages sont inclus dans les sauvegardes.
+## [0.40.0] - 2026-12-17
+
+Un compagnon qui grandit avec toi.
+
+### Ajouté
+- Sur l'écran Aujourd'hui, un petit compagnon (Pépin par défaut) dans la carte de progression. Il naît œuf, puis devient bébé (niveau 3), jeune (8), adulte (15) et légendaire (25). Son visage suit ta journée : endormi, content, puis radieux quand tout est fait.
+- Appuie sur lui pour l'entendre, voir sa prochaine étape et le renommer.
+
+### Conservé
+- Aucune migration de base de données : le nom est dans les réglages, tes données ne sont pas touchées.
+
+## [0.39.0] - 2026-12-17
+
+Les routines du matin et du soir.
+
+### Ajouté
+- Deux boutons en bas de l'écran Aujourd'hui : « Routine du matin » et « Routine du soir ». Tu choisis les habitudes (oui/non) de chaque routine, puis tu les enchaînes sur un écran guidé, avec une barre d'avancement et la prochaine étape mise en avant.
+- Finir toutes les habitudes d'une routine rapporte un bonus de 15 XP (une fois par routine et par jour).
+
+### Conservé
+- Aucune migration de base de données : les routines sont dans les réglages, tes données ne sont pas touchées.
+
+## [0.38.0] - 2026-12-17
+
+Humeur et habitudes : ce qui va avec tes bonnes journées.
+
+### Ajouté
+- Dans Statistiques, sous le graphique de l'humeur : les tâches faites par jour les bonnes journées (humeur 4 ou 5) comparées aux autres, et jusqu'à trois habitudes les plus liées aux bonnes journées (« faite 80 % des bons jours contre 40 % des autres »). Tout est calculé sur le téléphone, et rien ne s'affiche tant qu'il n'y a pas au moins 3 jours de chaque côté.
 
 ### Conservé
 - Aucune migration de base de données : tes données ne sont pas touchées par la mise à jour.

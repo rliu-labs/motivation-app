@@ -23,6 +23,7 @@ import app.sentier.domain.Cosmetic
 import app.sentier.domain.Equipped
 import app.sentier.domain.PenaltySettings
 import app.sentier.domain.PenaltySettings.Companion.sanitized
+import app.sentier.domain.RoutineKind
 import app.sentier.domain.tr
 import app.sentier.domain.Journeys
 import app.sentier.domain.WorldTour
@@ -168,7 +169,26 @@ class Settings(private val context: Context) {
         val equippedAvatar = stringPreferencesKey("equipped_avatar")
         val equippedConfetti = stringPreferencesKey("equipped_confetti")
         val top3 = stringPreferencesKey("top3")
+        val companionName = stringPreferencesKey("companion_name")
+        val routineMorning = stringPreferencesKey("routine_morning")
+        val routineEvening = stringPreferencesKey("routine_evening")
         val focus = stringPreferencesKey("focus_session")
+    }
+
+    /** Nom du compagnon. */
+    val companionName: Flow<String> = context.dataStore.data.map { it[Keys.companionName] ?: app.sentier.domain.Companion.DEFAULT_NAME }
+
+    suspend fun setCompanionName(name: String) = context.dataStore.edit { it[Keys.companionName] = app.sentier.domain.Companion.cleanName(name) }
+
+    private fun routineKey(kind: RoutineKind) = if (kind == RoutineKind.MORNING) Keys.routineMorning else Keys.routineEvening
+
+    /** Identifiants des habitudes d'une routine, dans l'ordre choisi. */
+    fun routine(kind: RoutineKind): Flow<List<Long>> = context.dataStore.data.map { p ->
+        p[routineKey(kind)].orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+    }
+
+    suspend fun setRoutine(kind: RoutineKind, ids: List<Long>) = context.dataStore.edit {
+        if (ids.isEmpty()) it.remove(routineKey(kind)) else it[routineKey(kind)] = ids.distinct().joinToString(",")
     }
 
     /** Séance de concentration en cours (null s'il n'y en a pas). */

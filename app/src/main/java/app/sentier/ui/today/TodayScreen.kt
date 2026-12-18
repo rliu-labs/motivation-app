@@ -6,6 +6,8 @@
 package app.sentier.ui.today
 
 import app.sentier.domain.tr
+import app.sentier.domain.CompanionMood
+import app.sentier.domain.CompanionStage
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,6 +90,7 @@ fun TodayScreen(
     onOpenProgress: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenFocus: () -> Unit = {},
+    onOpenRoutine: (app.sentier.domain.RoutineKind) -> Unit = {},
     modifier: Modifier = Modifier,
     onOpenNote: (Long) -> Unit = {},
     vm: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
@@ -103,6 +106,8 @@ fun TodayScreen(
     var quickFromCompletion by remember { mutableStateOf(false) }
     var pickingRecurrence by remember { mutableStateOf(false) }
     var pickingTop3 by remember { mutableStateOf(false) }
+    var showCompanion by remember { mutableStateOf(false) }
+    val companionName by vm.companionName.collectAsStateWithLifecycle()
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
@@ -156,7 +161,14 @@ fun TodayScreen(
                     }
                 }
             }
-            item { ProgressCard(done = state.done.size, total = state.total) }
+            item {
+                ProgressCard(
+                    done = state.done.size, total = state.total,
+                    companion = {
+                        CompanionView(CompanionStage.of(game.level.level), CompanionMood.of(state.done.size, state.total), companionName, 56.dp, Modifier.clickable { showCompanion = true })
+                    },
+                )
+            }
             item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
             item { MoodCard() }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
@@ -202,6 +214,15 @@ fun TodayScreen(
             }
             item { ChestCard(chest, onOpen = vm::openChest) }
             item {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    app.sentier.domain.RoutineKind.entries.forEach { k ->
+                        androidx.compose.material3.OutlinedButton(onClick = { onOpenRoutine(k) }, modifier = Modifier.weight(1f)) {
+                            Text("${k.emoji} ${k.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+            item {
                 androidx.compose.material3.OutlinedButton(
                     onClick = onOpenFocus,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -218,6 +239,17 @@ fun TodayScreen(
             },
             onRepeatClick = { pickingRecurrence = true },
             repeatLabel = quickRecurrence?.describe(),
+        )
+    }
+
+    if (showCompanion) {
+        CompanionDialog(
+            stage = CompanionStage.of(game.level.level),
+            mood = CompanionMood.of(state.done.size, state.total),
+            level = game.level.level,
+            name = companionName,
+            onRename = vm::renameCompanion,
+            onDismiss = { showCompanion = false },
         )
     }
 
@@ -313,7 +345,7 @@ private fun TodayHabitRow(h: HabitWithStats, today: Long, note: String?, onClick
 
 /** Anneau de progression du jour et message encourageant. */
 @Composable
-private fun ProgressCard(done: Int, total: Int) {
+private fun ProgressCard(done: Int, total: Int, companion: @Composable () -> Unit = {}) {
     val target = if (total == 0) 0f else done.toFloat() / total
     val progress by animateFloatAsState(target, label = "progress")
     Card(
@@ -346,6 +378,8 @@ private fun ProgressCard(done: Int, total: Int) {
                     )
                 }
             }
+            Spacer(Modifier.weight(1f))
+            companion()
         }
     }
 }

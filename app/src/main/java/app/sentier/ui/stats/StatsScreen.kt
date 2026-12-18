@@ -145,12 +145,27 @@ private fun StatsContent(s: Stats, goal: Int, year: YearActivity?, trends: app.s
         )
         val steps = s.stepsByMood
         val sleep = s.sleepByMood
-        if (steps.comparable || sleep.comparable) {
+        val tasks = s.tasksByMood
+        if (steps.comparable || sleep.comparable || tasks.comparable || s.habitMoods.isNotEmpty()) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(tr("Les jours « bien » ou « super » comparés aux autres", "“Good” or “great” days compared with the others"), style = MaterialTheme.typography.labelLarge)
                 if (steps.comparable) {
                     Text(
                         tr("🚶 ${fmt(Math.round(steps.goodDays))} pas contre ${fmt(Math.round(steps.otherDays))}", "🚶 ${fmt(Math.round(steps.goodDays))} steps vs ${fmt(Math.round(steps.otherDays))}"),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (tasks.comparable) {
+                    Text(
+                        tr("✅ ${"%.1f".format(Lang.locale, tasks.goodDays)} tâches par jour contre ${"%.1f".format(Lang.locale, tasks.otherDays)}", "✅ ${"%.1f".format(Lang.locale, tasks.goodDays)} tasks a day vs ${"%.1f".format(Lang.locale, tasks.otherDays)}"),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                s.habitMoods.forEach { hm ->
+                    val good = Math.round(hm.rate.goodRate * 100)
+                    val other = Math.round(hm.rate.otherRate * 100)
+                    Text(
+                        tr("💡 ${hm.name} : faite $good % des bons jours contre $other % des autres", "💡 ${hm.name}: done $good% of good days vs $other% of the others"),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

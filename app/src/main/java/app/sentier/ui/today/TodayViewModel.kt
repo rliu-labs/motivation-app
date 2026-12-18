@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import app.sentier.domain.ChestReward
+import app.sentier.domain.Companion as CompanionRules
 import app.sentier.domain.ChestState
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -76,6 +77,11 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
             }
         }
     }
+
+    val companionName: StateFlow<String> = app.settings.companionName
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CompanionRules.DEFAULT_NAME)
+
+    fun renameCompanion(name: String) = viewModelScope.launch { app.settings.setCompanionName(name) }
 
     /** Choisit (ou change) le Top 3 du jour : jusqu'à trois tâches. */
     fun setTop3(ids: List<Long>) = viewModelScope.launch { app.settings.setTop3(today.toEpochDay(), ids.distinct().take(3)) }
