@@ -2,9 +2,9 @@
 
 **English** · [Français](README.fr.md)
 
-<img src="docs/icon.svg" width="96" alt="Sentier icon" />
+<img src="docs/icon.svg" width="96" alt="Défi du Jour icon" />
 
-# Sentier
+# Défi du Jour
 
 **An Android app to make a little progress every day: tasks, habits, steps, and a touch of game.**
 
@@ -17,9 +17,9 @@
 
 </div>
 
-Sentier (French for *path*) brings what matters in a day onto a single screen: tasks to do, habits to keep,
+Défi du Jour (French for *challenge of the day*) brings what matters in a day onto a single screen: tasks to do, habits to keep,
 and steps to walk. Every small win shows up right away, and a missed day never wipes out weeks of effort:
-rest days and streak freezes protect your streak, and nothing you earn is ever taken away.
+rest days and streak freezes protect your streak, and nothing you earn is taken away unless you turn on optional penalties.
 
 Every Sunday, a weekly review sums up your highlights and sets a slightly higher goal for the week ahead; a year heatmap
 and a daily note per habit help you see how far you have come.
@@ -88,7 +88,9 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 - Levels, and a reward shop you fill yourself ("A dessert", "A video game night"…).
 - Day streaks with **rest days**: one missed day does not break the streak. When rest days run out, a **streak freeze**
   saves it: one free freeze every three months, more in the shop.
-- 14 badges to unlock. Nothing is ever taken away: no penalties, no lost points.
+- 14 badges to unlock.
+- **Optional penalties**, off by default: below a minimum of 3 or 5 tasks a day, you lose some XP and gold, within a daily cap.
+  You never lose a level, and rest days and pause mode are spared.
 - **Weekly challenges**, from Monday to Sunday, each with an XP and gold bonus: walk 70,000 steps (the Silk Road),
   work out 7 days in a row (Olympic spirit), finish 3 hard tasks (the labours of Hercules)…
 - **Rare treasures** from the world's cultures, earned with levels, streaks, badges and challenges:
@@ -152,7 +154,7 @@ challenges and treasures (off when the phone's animations are off), small downlo
 
 ## Install
 
-Sentier is not on the Play Store; the APK is downloaded from GitHub. On your Android phone:
+Défi du Jour is not on the Play Store; the APK is downloaded from GitHub. On your Android phone:
 
 1. Open the [latest release](https://github.com/rliu-labs/motivation-app/releases/latest) and tap the **`Sentier-….apk`** file.
 2. Open the downloaded file. The first time, Android asks you to allow installs from your browser: accept.
@@ -176,7 +178,7 @@ Never uninstall the app to update it: uninstalling deletes its data.
 | Without steps | Everything else works: tasks, habits, game, challenges, statistics. Only the world tour and step goals wait for a step source |
 | Widgets | Any home screen (launcher) that supports Android widgets; resizable. Light and dark previews in the widget picker on Android 12+ |
 | Notifications | Reminders work on every supported version; Android 13+ asks for permission when you turn them on |
-| Look | Material 3 colors that follow your wallpaper on Android 12+, Sentier's green theme before that; light, dark or system theme everywhere |
+| Look | Material 3 colors that follow your wallpaper on Android 12+, Défi du Jour's green theme before that; light, dark or system theme everywhere |
 | Accessibility | Screen reader labels on charts, maps and buttons; animations follow the phone's "remove animations" setting |
 | Language | French or English, chosen in settings (or following the phone's language), journeys included |
 | Offline | Works fully offline; data stays on the phone |
@@ -250,12 +252,12 @@ Without a signing key, the APK is signed with the local debug key. In CI, the ke
 
 ## Privacy
 
-Sentier works fully offline and requires no account. Tasks, habits, notes and steps are stored on the phone,
+Défi du Jour works fully offline and requires no account. Tasks, habits, notes and steps are stored on the phone,
 and the app itself never sends them anywhere. If Android backup is turned on, the phone's own backup may include
-Sentier's data in your Google account, like other apps' data, so it survives a phone change; you can turn this off
+Défi du Jour's data in your Google account, like other apps' data, so it survives a phone change; you can turn this off
 in Android settings. Step, sleep and workout access (Health Connect or sensor) and notifications can be revoked at any time in Android settings.
 Reminders and the weekly review are computed on the phone; no push service is involved. The automatic backup only writes to the folder you choose; if that folder is synced
-(Google Drive, Nextcloud…), the sync app, not Sentier, sends the file.
+(Google Drive, Nextcloud…), the sync app, not Défi du Jour, sends the file.
 
 > [!WARNING]
 > **Backup files are not encrypted.** A backup (manual export or weekly automatic backup) is a plain JSON file that
@@ -268,7 +270,7 @@ Reminders are hidden on a locked phone by default: tasks and habits only show on
 
 ## Libraries used
 
-Sentier contains only open-source libraries from Google (Android Jetpack) and JetBrains (Kotlin). None of them
+Défi du Jour contains only open-source libraries from Google (Android Jetpack) and JetBrains (Kotlin). None of them
 collects data, shows ads or connects to the Internet: the app does not even have the Internet permission.
 The exact versions are defined in [`gradle/libs.versions.toml`](gradle/libs.versions.toml); the table below matches them
 for this release.
@@ -302,13 +304,13 @@ for this release.
 | AndroidX Test (`core`, `ext:junit`) | 1.6.1 / 1.2.1 | Apache 2.0 |
 
 The newest Compose, Core, Lifecycle and Navigation releases (late 2026) require Android Gradle Plugin 9.1 and
-compileSdk 37; Sentier will move to them with that toolchain upgrade.
+compileSdk 37; Défi du Jour will move to them with that toolchain upgrade.
 
 Dependabot proposes library updates every month, and GitHub's security alerts flag any library with a known vulnerability.
 
 ## License and acknowledgements
 
-Sentier is free software, released under the [GNU GPL v3.0](LICENSE) or later.
+Défi du Jour is free software, released under the [GNU GPL v3.0](LICENSE) or later.
 
 Some ideas come from great open-source apps: the task model and recurrence options from
 [Tasks.org](https://github.com/tasks/tasks), the reward loop from [Habitica](https://github.com/HabitRPG/habitica-android),

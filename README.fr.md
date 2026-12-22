@@ -2,9 +2,9 @@
 
 [English](README.md) · **Français**
 
-<img src="docs/icon.svg" width="96" alt="Icône de Sentier" />
+<img src="docs/icon.svg" width="96" alt="Icône de Défi du Jour" />
 
-# Sentier
+# Défi du Jour
 
 **Une appli Android pour avancer un peu chaque jour : tâches, habitudes, pas, et une touche de jeu.**
 
@@ -17,9 +17,9 @@
 
 </div>
 
-Sentier rassemble sur un seul écran ce qui compte dans une journée : les tâches à faire, les habitudes à tenir
+Défi du Jour rassemble sur un seul écran ce qui compte dans une journée : les tâches à faire, les habitudes à tenir
 et les pas à marcher. Chaque petite victoire se voit tout de suite, et un jour manqué n'efface jamais des semaines d'efforts :
-les jours de repos et les gels de série protègent ta série, et rien de ce que tu gagnes n'est jamais repris.
+les jours de repos et les gels de série protègent ta série, et rien de ce que tu gagnes n'est repris, sauf si tu actives les pénalités facultatives.
 
 Chaque dimanche, un bilan de la semaine résume tes moments forts et fixe un objectif un peu plus haut pour la semaine suivante ; un calendrier de l'année
 et une note quotidienne par habitude t'aident à voir le chemin parcouru.
@@ -88,7 +88,9 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 - Des niveaux, et une boutique de récompenses que tu remplis toi-même (« Un dessert », « Une soirée jeu vidéo »…).
 - Séries de jours avec **jours de repos** : un jour manqué ne casse pas la série. Quand il n'en reste plus, un **gel de série**
   la sauve : un gel offert tous les trois mois, d'autres dans la boutique.
-- 14 badges à débloquer. Rien n'est jamais repris : pas de pénalités, pas de points perdus.
+- 14 badges à débloquer.
+- **Pénalités facultatives**, désactivées par défaut : sous un minimum de 3 ou 5 tâches par jour, tu perds un peu d'XP et d'or, dans la limite d'un plafond quotidien.
+  Tu ne perds jamais de niveau, et les jours de repos comme le mode pause sont épargnés.
 - **Défis de la semaine**, du lundi au dimanche, chacun avec un bonus d'XP et d'or : marcher 70 000 pas (la route de la soie),
   faire du sport 7 jours d'affilée (l'esprit olympique), finir 3 tâches difficiles (les travaux d'Hercule)…
 - **Trésors rares** venus des cultures du monde, gagnés avec les niveaux, les séries, les badges et les défis :
@@ -152,7 +154,7 @@ défis et trésors (coupés quand les animations du téléphone le sont), petit 
 
 ## Installation
 
-Sentier n'est pas sur le Play Store ; l'APK se télécharge depuis GitHub. Sur ton téléphone Android :
+Défi du Jour n'est pas sur le Play Store ; l'APK se télécharge depuis GitHub. Sur ton téléphone Android :
 
 1. Ouvre la [dernière version](https://github.com/rliu-labs/motivation-app/releases/latest) et appuie sur le fichier **`Sentier-….apk`**.
 2. Ouvre le fichier téléchargé. La première fois, Android te demande d'autoriser les installations depuis ton navigateur : accepte.
@@ -176,7 +178,7 @@ Ne désinstalle jamais l'appli pour la mettre à jour : la désinstaller supprim
 | Sans les pas | Tout le reste fonctionne : tâches, habitudes, jeu, défis, statistiques. Seuls le tour du monde et les objectifs de pas attendent une source de pas |
 | Widgets | Tout écran d'accueil (lanceur) qui gère les widgets Android ; redimensionnables. Aperçus clairs et sombres dans le sélecteur de widgets sur Android 12+ |
 | Notifications | Les rappels fonctionnent sur toutes les versions prises en charge ; Android 13+ demande l'autorisation quand tu les actives |
-| Apparence | Couleurs Material 3 qui suivent ton fond d'écran sur Android 12+, le thème vert de Sentier avant ; thème clair, sombre ou du système partout |
+| Apparence | Couleurs Material 3 qui suivent ton fond d'écran sur Android 12+, le thème vert de Défi du Jour avant ; thème clair, sombre ou du système partout |
 | Accessibilité | Descriptions pour les lecteurs d'écran sur les graphiques, cartes et boutons ; les animations suivent le réglage « supprimer les animations » du téléphone |
 | Langue | Français ou anglais, au choix dans les réglages (ou selon la langue du téléphone), voyages compris |
 | Hors ligne | Fonctionne entièrement hors ligne ; les données restent sur le téléphone |
@@ -250,12 +252,12 @@ Sans clé de signature, l'APK est signé avec la clé de débogage locale. En in
 
 ## Confidentialité
 
-Sentier fonctionne entièrement hors ligne et ne demande aucun compte. Tâches, habitudes, notes et pas sont stockés sur le téléphone,
+Défi du Jour fonctionne entièrement hors ligne et ne demande aucun compte. Tâches, habitudes, notes et pas sont stockés sur le téléphone,
 et l'appli elle-même ne les envoie jamais nulle part. Si la sauvegarde Android est activée, la sauvegarde du téléphone peut inclure
-les données de Sentier dans ton compte Google, comme celles des autres applis, pour qu'elles survivent à un changement de téléphone ; tu peux la désactiver
+les données de Défi du Jour dans ton compte Google, comme celles des autres applis, pour qu'elles survivent à un changement de téléphone ; tu peux la désactiver
 dans les réglages Android. L'accès aux pas, au sommeil et au sport (Health Connect ou capteur) et les notifications peuvent être retirés à tout moment dans les réglages Android.
 Les rappels et le bilan de la semaine sont calculés sur le téléphone ; aucun service de notifications distant n'intervient. La sauvegarde automatique n'écrit que dans le dossier que tu choisis ; si ce dossier est synchronisé
-(Google Drive, Nextcloud…), c'est l'appli de synchronisation, pas Sentier, qui envoie le fichier.
+(Google Drive, Nextcloud…), c'est l'appli de synchronisation, pas Défi du Jour, qui envoie le fichier.
 
 > [!WARNING]
 > **Les fichiers de sauvegarde ne sont pas chiffrés.** Une sauvegarde (export manuel ou sauvegarde automatique hebdomadaire) est un simple fichier JSON que
@@ -268,7 +270,7 @@ Les rappels sont cachés par défaut sur un téléphone verrouillé : les tâche
 
 ## Bibliothèques utilisées
 
-Sentier ne contient que des bibliothèques libres de Google (Android Jetpack) et de JetBrains (Kotlin). Aucune
+Défi du Jour ne contient que des bibliothèques libres de Google (Android Jetpack) et de JetBrains (Kotlin). Aucune
 ne collecte de données, n'affiche de publicité ni ne se connecte à Internet : l'appli n'a même pas la permission Internet.
 Les versions exactes sont définies dans [`gradle/libs.versions.toml`](gradle/libs.versions.toml) ; le tableau ci-dessous correspond
 à cette version.
@@ -302,13 +304,13 @@ Les versions exactes sont définies dans [`gradle/libs.versions.toml`](gradle/li
 | AndroidX Test (`core`, `ext:junit`) | 1.6.1 / 1.2.1 | Apache 2.0 |
 
 Les dernières versions de Compose, Core, Lifecycle et Navigation (fin 2026) demandent Android Gradle Plugin 9.1 et
-compileSdk 37 ; Sentier les adoptera avec cette mise à niveau des outils.
+compileSdk 37 ; Défi du Jour les adoptera avec cette mise à niveau des outils.
 
 Dependabot propose chaque mois les mises à jour des bibliothèques, et les alertes de sécurité de GitHub signalent toute bibliothèque ayant une vulnérabilité connue.
 
 ## Licence et remerciements
 
-Sentier est un logiciel libre, publié sous la licence [GNU GPL v3.0](LICENSE) ou ultérieure.
+Défi du Jour est un logiciel libre, publié sous la licence [GNU GPL v3.0](LICENSE) ou ultérieure.
 
 Certaines idées viennent d'excellentes applis libres : le modèle de tâche et les options de répétition de
 [Tasks.org](https://github.com/tasks/tasks), la boucle de récompense de [Habitica](https://github.com/HabitRPG/habitica-android),
