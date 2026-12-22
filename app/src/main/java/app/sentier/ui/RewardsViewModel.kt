@@ -18,10 +18,12 @@ import app.sentier.domain.Challenge
 import app.sentier.domain.Treasure
 import app.sentier.ui.common.app
 import app.sentier.ui.celebrate.Celebration
+import app.sentier.ui.celebrate.ChestPopup
 import app.sentier.ui.progress.GameIcons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +31,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/** Le coffre à l'écran ; [popup] est vide le temps que son contenu soit enregistré. */
+data class ChestDialog(val popup: ChestPopup? = null)
 
 /**
  * Surveille, tant que l'appli est ouverte, les défis relevés (pour verser leur bonus aussitôt)
@@ -47,6 +52,27 @@ class RewardsViewModel(
     private val _questBonus = MutableSharedFlow<Unit>(extraBufferCapacity = 2)
     /** Les trois quêtes de la semaine viennent d'être accomplies. */
     val questBonus: SharedFlow<Unit> = _questBonus
+
+    private val _chest = MutableStateFlow<ChestDialog?>(null)
+    /** Coffre en cours d'ouverture ou annoncé : les autres fêtes attendent qu'il soit fermé. */
+    val chest: StateFlow<ChestDialog?> = _chest
+
+    /** Ouvre le coffre du jour [day] et annonce son contenu. */
+    fun openChest(day: Long) {
+        if (_chest.value != null) return
+        // Posé avant d'enregistrer le gain : un niveau gagné grâce au coffre ne passe pas devant.
+        _chest.value = ChestDialog()
+        viewModelScope.launch {
+            _chest.value = gameRepo.openChest(day)?.let { reward ->
+                val g = gameRepo.observe().first()
+                ChestDialog(ChestPopup(reward, g.gold, g.level, g.streak.freezes))
+            }
+        }
+    }
+
+    fun dismissChest() {
+        _chest.value = null
+    }
 
     /** Trésors gagnés pas encore annoncés (le plus précieux en dernier). */
     val newTreasures: StateFlow<List<Treasure>> =

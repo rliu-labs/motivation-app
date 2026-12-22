@@ -63,6 +63,7 @@ import app.sentier.ui.journey.JourneyScreen
 import app.sentier.ui.journey.PassportScreen
 import app.sentier.ui.journey.TreasureDialog
 import app.sentier.ui.celebrate.CelebrationOverlay
+import app.sentier.ui.celebrate.ChestPopupDialog
 import app.sentier.ui.celebrate.CheerHost
 import app.sentier.ui.celebrate.Confetti
 import app.sentier.ui.stats.StatsScreen
@@ -101,6 +102,7 @@ fun SentierRoot(
     val rewards: RewardsViewModel = viewModel(factory = RewardsViewModel.Factory)
     val newTreasures by rewards.newTreasures.collectAsStateWithLifecycle()
     val celebration by rewards.celebration.collectAsStateWithLifecycle()
+    val chestDialog by rewards.chest.collectAsStateWithLifecycle()
     var confetti by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(rewards) {
         rewards.challengeDone.collect { c ->
@@ -185,6 +187,7 @@ fun SentierRoot(
                                     snackbar, onOpenTask = openTask, onOpenHabits = openHabitsTab, onOpenProgress = openProgressTab,
                                     onOpenReminders = { nav.navigate("reminders") }, onOpenFocus = { nav.navigate("focus") }, onOpenRoutine = { nav.navigate("routine/${it.name}") }, modifier = tabModifier,
                                     onOpenNote = { id -> nav.navigate("note/$id/${LocalDate.now().toEpochDay()}") },
+                                    onOpenChest = rewards::openChest,
                                 )
                             }
                             composable(Tab.TASKS.route) {
@@ -266,8 +269,11 @@ fun SentierRoot(
         // Pop-up de félicitations à chaque tâche ou habitude validée (légère, sans blocage).
         CheerHost((androidx.compose.ui.platform.LocalContext.current.applicationContext as app.sentier.SentierApplication).game.cheers)
 
+        val chest = chestDialog
         val current = celebration
-        if (current != null) {
+        if (chest != null) {
+            chest.popup?.let { ChestPopupDialog(it, onDismiss = rewards::dismissChest) }
+        } else if (current != null) {
             CelebrationOverlay(current, onDismiss = rewards::dismissCelebration)
         } else if (newTreasures.isNotEmpty()) {
             val best = newTreasures.maxBy { it.rarity.ordinal }

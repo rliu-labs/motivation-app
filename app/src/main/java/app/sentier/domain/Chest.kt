@@ -34,11 +34,4 @@ object Chest {
             else -> ChestReward(ChestKind.FREEZE, 0, 0)
         }
     }
-
-    fun describe(r: ChestReward): String = when (r.kind) {
-        ChestKind.GOLD -> tr("+${r.gold} or", "+${r.gold} gold")
-        ChestKind.XP -> "+${r.xp} XP"
-        ChestKind.BOTH -> tr("Gros coffre ! +${r.xp} XP et +${r.gold} or", "Big chest! +${r.xp} XP and +${r.gold} gold")
-        ChestKind.FREEZE -> tr("Rare : un gel de série offert ! ❄️", "Rare: a free streak freeze! ❄️")
-    }
 }
