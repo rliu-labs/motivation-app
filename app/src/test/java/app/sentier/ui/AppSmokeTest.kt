@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -80,6 +81,20 @@ class AppSmokeTest {
         rule.onNodeWithText("Progrès").performClick()
         rule.onNodeWithText("Crédits et licence").performScrollTo().performClick()
         rule.onNodeWithText("Tasks.org").assertExists()
+    }
+
+    @Test
+    fun openChestShowsPopup() {
+        val app = ApplicationProvider.getApplicationContext<SentierApplication>()
+        runBlocking { (1..3).forEach { app.tasks.complete(app.tasks.addTask("Coffre $it")) } }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Fait aujourd'hui")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Ouvrir"))
+        // Action sémantique : la petite pop-up de félicitations peut recouvrir le haut de l'écran.
+        rule.onNodeWithText("Ouvrir").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("chestPopup"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Génial !").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("chestPopup"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithText("Ouvert aujourd'hui", substring = true).assertExists()
     }
 
     @Test

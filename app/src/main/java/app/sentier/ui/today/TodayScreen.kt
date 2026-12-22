@@ -93,6 +93,7 @@ fun TodayScreen(
     onOpenRoutine: (app.sentier.domain.RoutineKind) -> Unit = {},
     modifier: Modifier = Modifier,
     onOpenNote: (Long) -> Unit = {},
+    onOpenChest: (day: Long) -> Unit = {},
     vm: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
     habitsVm: HabitsViewModel = viewModel(factory = HabitsViewModel.Factory),
     gameVm: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
@@ -129,12 +130,6 @@ fun TodayScreen(
             val message = result.gain?.let { tr("$base +${it.xp} XP, +${it.gold} or", "$base +${it.xp} XP, +${it.gold} gold") } ?: base
             val action = snackbar.showSnackbar(message, actionLabel = tr("Annuler", "Undo"), duration = SnackbarDuration.Short)
             if (action == SnackbarResult.ActionPerformed) vm.undo(result)
-        }
-    }
-
-    LaunchedEffect(vm) {
-        vm.chestOpened.collect { r ->
-            snackbar.showSnackbar(tr("Coffre ouvert : ", "Chest opened: ") + app.sentier.domain.Chest.describe(r), duration = SnackbarDuration.Long)
         }
     }
 
@@ -212,7 +207,7 @@ fun TodayScreen(
                     )
                 }
             }
-            item { ChestCard(chest, onOpen = vm::openChest) }
+            item { ChestCard(chest, onOpen = { onOpenChest(state.today.toEpochDay()) }) }
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     app.sentier.domain.RoutineKind.entries.forEach { k ->

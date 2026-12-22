@@ -3,6 +3,18 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.42.0] - 2026-12-21
+
+Le coffre surprise s'ouvre en grand.
+
+### Changé
+- Ouvrir le coffre affiche un popup animé au centre de l'écran (le coffre tremble, s'ouvre, le gain jaillit) à la place de la bande du bas. Il a sa propre couleur pour l'or, l'XP, le gros coffre et le gel de série, et montre ton solde, ton niveau ou tes gels.
+- Si le coffre te fait monter de niveau ou gagner un trésor, l'annonce vient après.
+- Animations coupées dans le téléphone : le résultat s'affiche directement.
+
+### Conservé
+- Les gains et leurs chances sont inchangés. Aucune migration de base de données, aucune nouvelle permission.
+
 ## [0.41.0] - 2026-12-17
 
 Les pénalités facultatives et l'alerte du soir.
