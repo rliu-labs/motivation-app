@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [Français](README.fr.md)
+
 <img src="docs/icon.svg" width="96" alt="Sentier icon" />
 
 # Sentier
@@ -205,7 +207,7 @@ Never uninstall the app to update it: uninstalling deletes its data.
 | 20. Themed journeys | Way of St James, capitals of Europe, Silk Road | ✅ v0.20 |
 | 21. Wine and châteaux | Wine Route, Loire Valley châteaux | ✅ v0.21 |
 
-Release notes are in the [changelog](CHANGELOG.md).
+Release notes are in the [changelog](CHANGELOG.en.md).
 
 ## Under the hood
 
