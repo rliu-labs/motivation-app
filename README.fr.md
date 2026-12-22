@@ -19,7 +19,7 @@
 
 Défi du Jour rassemble sur un seul écran ce qui compte dans une journée : les tâches à faire, les habitudes à tenir
 et les pas à marcher. Chaque petite victoire se voit tout de suite, et un jour manqué n'efface jamais des semaines d'efforts :
-les jours de repos et les gels de série protègent ta série, et rien de ce que tu gagnes n'est jamais repris.
+les jours de repos et les gels de série protègent ta série, et rien de ce que tu gagnes n'est repris, sauf si tu actives les pénalités facultatives.
 
 Chaque dimanche, un bilan de la semaine résume tes moments forts et fixe un objectif un peu plus haut pour la semaine suivante ; un calendrier de l'année
 et une note quotidienne par habitude t'aident à voir le chemin parcouru.
@@ -88,7 +88,9 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 - Des niveaux, et une boutique de récompenses que tu remplis toi-même (« Un dessert », « Une soirée jeu vidéo »…).
 - Séries de jours avec **jours de repos** : un jour manqué ne casse pas la série. Quand il n'en reste plus, un **gel de série**
   la sauve : un gel offert tous les trois mois, d'autres dans la boutique.
-- 14 badges à débloquer. Rien n'est jamais repris : pas de pénalités, pas de points perdus.
+- 14 badges à débloquer.
+- **Pénalités facultatives**, désactivées par défaut : sous un minimum de 3 ou 5 tâches par jour, tu perds un peu d'XP et d'or, dans la limite d'un plafond quotidien.
+  Tu ne perds jamais de niveau, et les jours de repos comme le mode pause sont épargnés.
 - **Défis de la semaine**, du lundi au dimanche, chacun avec un bonus d'XP et d'or : marcher 70 000 pas (la route de la soie),
   faire du sport 7 jours d'affilée (l'esprit olympique), finir 3 tâches difficiles (les travaux d'Hercule)…
 - **Trésors rares** venus des cultures du monde, gagnés avec les niveaux, les séries, les badges et les défis :

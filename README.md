@@ -19,7 +19,7 @@
 
 Défi du Jour (French for *challenge of the day*) brings what matters in a day onto a single screen: tasks to do, habits to keep,
 and steps to walk. Every small win shows up right away, and a missed day never wipes out weeks of effort:
-rest days and streak freezes protect your streak, and nothing you earn is ever taken away.
+rest days and streak freezes protect your streak, and nothing you earn is taken away unless you turn on optional penalties.
 
 Every Sunday, a weekly review sums up your highlights and sets a slightly higher goal for the week ahead; a year heatmap
 and a daily note per habit help you see how far you have come.
@@ -88,7 +88,9 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 - Levels, and a reward shop you fill yourself ("A dessert", "A video game night"…).
 - Day streaks with **rest days**: one missed day does not break the streak. When rest days run out, a **streak freeze**
   saves it: one free freeze every three months, more in the shop.
-- 14 badges to unlock. Nothing is ever taken away: no penalties, no lost points.
+- 14 badges to unlock.
+- **Optional penalties**, off by default: below a minimum of 3 or 5 tasks a day, you lose some XP and gold, within a daily cap.
+  You never lose a level, and rest days and pause mode are spared.
 - **Weekly challenges**, from Monday to Sunday, each with an XP and gold bonus: walk 70,000 steps (the Silk Road),
   work out 7 days in a row (Olympic spirit), finish 3 hard tasks (the labours of Hercules)…
 - **Rare treasures** from the world's cultures, earned with levels, streaks, badges and challenges:
