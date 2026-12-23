@@ -26,7 +26,7 @@ et une note quotidienne par habitude t'aident à voir le chemin parcouru.
 
 L'appli fonctionne sur téléphone, tablette et pliable, en portrait comme en paysage, et t'emmène faire un tour du monde illustré.
 
-Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton téléphone. L'appli est en français ou en anglais : choisis la langue dans les réglages (onglet Progrès), ou laisse-la suivre le téléphone.
+Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton téléphone. L'appli est en français ou en anglais : choisis la langue dans les paramètres (engrenage de la page Aujourd'hui), ou laisse-la suivre le téléphone.
 
 ## Captures d'écran
 
@@ -165,7 +165,7 @@ Pour mettre à jour, installe le nouvel APK de la même façon : il remplace l'a
 
 Les mises à jour gardent tes données parce que chaque version est signée avec la même clé, conserve le même identifiant (`app.sentier`)
 avec un numéro de version plus élevé, et que la base de données n'évolue que par des migrations (jamais en l'effaçant).
-Par précaution, avant d'installer une nouvelle version, ouvre **Progrès → Sauvegarde → Exporter** et garde le fichier en lieu sûr :
+Par précaution, avant d'installer une nouvelle version, ouvre **Paramètres → Sauvegarde → Exporter** et garde le fichier en lieu sûr :
 en cas de problème, **Importer une sauvegarde** remet tout en place (tâches, habitudes, historique, points, badges et réglages).
 Ne désinstalle jamais l'appli pour la mettre à jour : la désinstaller supprime ses données.
 
