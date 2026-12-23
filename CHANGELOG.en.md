@@ -5,6 +5,16 @@
 All notable changes to Sentier. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.43.0] - 2026-12-23
+
+A widget to see your tasks at a glance.
+
+### Added
+- Small "Tasks" home screen widget: how many tasks are left for today and how many are overdue (in red). A tap opens the app.
+
+### Kept
+- No database migration, no new permission.
+
 ## [0.42.0] - 2026-12-21
 
 The surprise chest opens big.

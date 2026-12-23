@@ -6,6 +6,7 @@
 package app.sentier.widget
 
 import app.sentier.domain.tr
+import app.sentier.data.isDoneOn
 import app.sentier.data.GameRepository
 import app.sentier.data.HabitDao
 import app.sentier.data.HabitRepository
@@ -32,6 +33,10 @@ data class WidgetData(
     val items: List<ReminderItem> = emptyList(),
     /** Nombre total de choses à faire aujourd'hui. */
     val remaining: Int = 0,
+    /** Tâches à faire aujourd'hui qui ne sont pas en retard. */
+    val dueTasks: Int = 0,
+    /** Tâches dont l'échéance est passée. */
+    val lateTasks: Int = 0,
 ) {
     val stepProgress: Float get() = if (stepGoal <= 0) 0f else (steps.toFloat() / stepGoal).coerceIn(0f, 1f)
 
@@ -67,7 +72,9 @@ data class WidgetData(
             settings: Settings,
         ): WidgetData {
             val today = tasks.today().toEpochDay()
-            val pending = ReminderContent.pendingTasks(tasks.observeToday().first(), today) +
+            val todayTasks = tasks.observeToday().first().filter { !it.isDoneOn(today) }
+            val late = todayTasks.count { t -> t.dueDay != null && t.dueDay < today }
+            val pending = ReminderContent.pendingTasks(todayTasks, today) +
                 ReminderContent.pendingHabits(habits.observeHabitsWithStats().first(), today)
             val state = game.observe().first()
             val stepSettings = settings.currentSteps()
@@ -81,6 +88,8 @@ data class WidgetData(
                 stepsOn = stepSettings.source != StepSource.NONE,
                 items = pending.take(MAX_ITEMS),
                 remaining = pending.size,
+                dueTasks = todayTasks.size - late,
+                lateTasks = late,
             )
         }
     }

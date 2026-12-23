@@ -20,4 +20,10 @@
     <string name="launcher_objectif">Objectif Jour</string>
     <string name="launcher_boost">Boost</string>
     <string name="launcher_motiva">MotivaJour</string>
+    <string name="widget_tasks_name">Défi du Jour : tâches</string>
+    <string name="widget_tasks_description">Les tâches qui restent à faire et celles en retard.</string>
+    <string name="widget_preview_tasks_due_count">3</string>
+    <string name="widget_preview_tasks_due_label">à faire</string>
+    <string name="widget_preview_tasks_late_count">1</string>
+    <string name="widget_preview_tasks_late_label">en retard</string>
 </resources>

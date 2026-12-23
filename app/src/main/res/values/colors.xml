@@ -8,4 +8,5 @@
     <color name="widget_preview_text_secondary">#FF424940</color>
     <color name="widget_preview_accent">#FF2E7D5B</color>
     <color name="widget_preview_track">#FFDCE5DA</color>
+    <color name="widget_preview_error">#FFBA1A1A</color>
 </resources>

@@ -7,4 +7,5 @@
     <color name="widget_preview_text_secondary">#FFC0C9BD</color>
     <color name="widget_preview_accent">#FF8DD5AE</color>
     <color name="widget_preview_track">#FF3A4239</color>
+    <color name="widget_preview_error">#FFFFB4AB</color>
 </resources>

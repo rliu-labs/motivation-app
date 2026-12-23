@@ -5,6 +5,16 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.43.0] - 2026-12-23
+
+Un widget pour voir ses tâches d'un coup d'œil.
+
+### Ajouté
+- Petit widget « Tâches » pour l'écran d'accueil : le nombre de tâches à faire aujourd'hui et le nombre de tâches en retard (en rouge). Un appui ouvre l'appli.
+
+### Conservé
+- Aucune migration de base de données, aucune nouvelle permission.
+
 ## [0.42.0] - 2026-12-21
 
 Le coffre surprise s'ouvre en grand.

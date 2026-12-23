@@ -44,6 +44,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.unit.ColorProvider
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -58,7 +59,7 @@ object Widgets {
     /** Vrai si au moins un widget de Sentier est posé. */
     fun anyPlaced(context: Context): Boolean {
         val manager = AppWidgetManager.getInstance(context) ?: return false
-        return listOf(TodayWidgetReceiver::class.java, StepsWidgetReceiver::class.java).any { cls ->
+        return listOf(TodayWidgetReceiver::class.java, StepsWidgetReceiver::class.java, TasksWidgetReceiver::class.java).any { cls ->
             runCatching { manager.getAppWidgetIds(ComponentName(context, cls)).isNotEmpty() }.getOrDefault(false)
         }
     }
@@ -66,6 +67,7 @@ object Widgets {
     suspend fun updateAll(context: Context) {
         TodayWidget().updateAll(context)
         StepsWidget().updateAll(context)
+        TasksWidget().updateAll(context)
     }
 
     internal suspend fun load(context: Context): WidgetData {
@@ -89,6 +91,23 @@ class StepsWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = Widgets.load(context)
         provideContent { GlanceTheme { StepsContent(data) } }
+    }
+}
+
+/** Petit widget « Tâches » : combien restent à faire et combien sont en retard. */
+class TasksWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val data = Widgets.load(context)
+        provideContent { GlanceTheme { TasksContent(data) } }
+    }
+}
+
+class TasksWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TasksWidget()
+
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        (context.applicationContext as? SentierApplication)?.startWidgetSync()
     }
 }
 
@@ -249,5 +268,36 @@ private fun StepsContent(data: WidgetData) {
             maxLines = 1,
         )
         Text(tr("Niveau ${data.level}", "Level ${data.level}"), style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
+    }
+}
+
+@Composable
+private fun TasksContent(data: WidgetData) {
+    val colors = GlanceTheme.colors
+    Row(
+        GlanceModifier
+            .fillMaxSize()
+            .appWidgetBackground()
+            .cornerRadius(20.dp)
+            .background(colors.widgetBackground)
+            .padding(8.dp)
+            .clickable(actionStartActivity<MainActivity>()),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TaskCount(data.dueTasks, tr("à faire", "to do"), colors.primary, GlanceModifier.defaultWeight())
+        TaskCount(
+            data.lateTasks,
+            tr("en retard", "overdue"),
+            if (data.lateTasks > 0) colors.error else colors.onSurfaceVariant,
+            GlanceModifier.defaultWeight(),
+        )
+    }
+}
+
+@Composable
+private fun TaskCount(count: Int, label: String, color: ColorProvider, modifier: GlanceModifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("$count", style = TextStyle(color = color, fontSize = 26.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+        Text(label, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
     }
 }
