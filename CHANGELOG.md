@@ -5,6 +5,17 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.44.0] - 2026-12-23
+
+Les paramètres à portée de main.
+
+### Changé
+- Un engrenage en haut de la page « Aujourd'hui » ouvre un nouvel écran « Paramètres » : rappels, thème, langue, icône et nom de l'appli, sauvegarde, crédits.
+- Ces réglages ne sont plus en bas de l'onglet Progrès. La cloche des rappels reste en place.
+
+### Conservé
+- Aucune migration de base de données, aucune nouvelle permission.
+
 ## [0.43.0] - 2026-12-23
 
 Un widget pour voir ses tâches d'un coup d'œil.

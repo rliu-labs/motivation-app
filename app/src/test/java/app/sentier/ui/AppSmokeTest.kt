@@ -78,7 +78,9 @@ class AppSmokeTest {
         rule.waitUntil(5_000) {
             rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Nouvelle habitude")).fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithText("Progrès").performClick()
+        rule.onAllNodes(hasTextExactly("Aujourd'hui"))[0].performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Paramètres")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Paramètres").performClick()
         rule.onNodeWithText("Crédits et licence").performScrollTo().performClick()
         rule.onNodeWithText("Tasks.org").assertExists()
     }
@@ -137,6 +139,9 @@ class AppSmokeTest {
         rule.onNodeWithText("Être actif 3 jours").performScrollTo().assertIsDisplayed()
         rule.onNodeWithContentDescription("Retour").performClick()
 
+        rule.onAllNodes(hasTextExactly("Aujourd'hui"))[0].performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Paramètres")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Paramètres").performClick()
         rule.onNodeWithText("Thème").performScrollTo().performClick()
         rule.onNodeWithText("Sombre").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Sombre")).fetchSemanticsNodes().isNotEmpty() }
@@ -146,7 +151,7 @@ class AppSmokeTest {
 
     @Test
     fun openBackup() {
-        rule.onNodeWithText("Progrès").performClick()
+        rule.onNodeWithContentDescription("Paramètres").performClick()
         rule.onNodeWithText("Sauvegarde").performScrollTo().performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Exporter mes données")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Importer une sauvegarde").assertIsDisplayed()

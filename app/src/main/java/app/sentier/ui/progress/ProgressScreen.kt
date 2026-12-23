@@ -8,7 +8,6 @@ package app.sentier.ui.progress
 import app.sentier.domain.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,14 +28,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Paid
@@ -75,37 +71,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import android.app.Activity
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import app.sentier.data.GameState
-import app.sentier.domain.AppLanguage
-import app.sentier.ui.common.AppLocale
 import app.sentier.data.Reward
 import app.sentier.domain.CosmeticKind
 import app.sentier.domain.Cosmetics
 import app.sentier.data.RewardPurchase
-import app.sentier.data.ThemeMode
 import app.sentier.domain.Badge
 import app.sentier.domain.Challenge
 import app.sentier.domain.WeekChallenges
 import app.sentier.domain.Streaks
-import app.sentier.domain.AppIcons
-import app.sentier.domain.AppLogo
-import app.sentier.domain.IconStyle
-import app.sentier.ui.common.AppIconPreview
-import app.sentier.ui.common.AppIconSetting
 import app.sentier.ui.common.SectionHeader
 import java.text.NumberFormat
-import java.util.Locale
-
-/** Nom d'une langue, chacune écrite dans sa propre langue. */
-private fun languageLabel(l: AppLanguage): String = when (l) {
-    AppLanguage.SYSTEM -> tr("Comme le téléphone", "Same as the phone")
-    AppLanguage.FR -> "Français"
-    AppLanguage.EN -> "English"
-}
 
 /** Couleur de l'or, lisible sur fond clair et sombre. */
 val GoldColor = Color(0xFFE0A100)
@@ -115,8 +91,6 @@ val LocalAvatar = androidx.compose.runtime.staticCompositionLocalOf { Cosmetics.
 
 @Composable
 fun ProgressScreen(
-    onOpenCredits: () -> Unit,
-    onOpenBackup: () -> Unit = {},
     onOpenStats: () -> Unit = {},
     onOpenReview: () -> Unit = {},
     vm: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
@@ -127,15 +101,6 @@ fun ProgressScreen(
     val purchases by vm.purchases.collectAsStateWithLifecycle()
     val owned by vm.ownedItems.collectAsStateWithLifecycle()
     val equipped by vm.equipped.collectAsStateWithLifecycle()
-    val theme by vm.theme.collectAsStateWithLifecycle()
-    val language by vm.language.collectAsStateWithLifecycle()
-    val activity = LocalContext.current as? Activity
-    var choosingTheme by remember { mutableStateOf(false) }
-    var choosingLanguage by remember { mutableStateOf(false) }
-    var choosingIcon by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-    var appIcon by remember { mutableStateOf(AppIconSetting.current(context)) }
-    val today = remember { java.time.LocalDate.now() }
     var buying by remember { mutableStateOf<Reward?>(null) }
     var editing by remember { mutableStateOf<Reward?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -222,171 +187,7 @@ fun ProgressScreen(
 
         RareBadgesSection(state.rareBadges)
 
-        ListItem(
-            headlineContent = { Text(tr("Thème", "Theme")) },
-            supportingContent = { Text(theme.label) },
-            leadingContent = { Icon(Icons.Filled.DarkMode, contentDescription = null) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-            modifier = Modifier.clickable { choosingTheme = true }.padding(horizontal = 4.dp),
-        )
-        ListItem(
-            headlineContent = { Text(tr("Langue", "Language")) },
-            supportingContent = { Text(languageLabel(language)) },
-            leadingContent = { Icon(Icons.Filled.Language, contentDescription = null) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-            modifier = Modifier.clickable { choosingLanguage = true }.padding(horizontal = 4.dp),
-        )
-        ListItem(
-            headlineContent = { Text(tr("Icône et nom de l'appli", "App icon and name")) },
-            supportingContent = { Text(stringResource(AppIconSetting.labelRes(appIcon.first)) + " · " + AppIcons.styleName(appIcon.second)) },
-            leadingContent = { AppIconPreview(appIcon.first, appIcon.second, 32.dp) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-            modifier = Modifier.clickable { choosingIcon = true }.padding(horizontal = 4.dp),
-        )
-        ListItem(
-            headlineContent = { Text(tr("Sauvegarde", "Backup")) },
-            supportingContent = { Text(tr("Exporter ou importer toutes tes données", "Export or import all your data")) },
-            leadingContent = { Icon(Icons.Filled.Backup, contentDescription = null) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-            modifier = Modifier.clickable(onClick = onOpenBackup).padding(horizontal = 4.dp),
-        )
-        ListItem(
-            headlineContent = { Text(tr("Crédits et licence", "Credits and license")) },
-            supportingContent = { Text(tr("Logiciel libre, GPL-3.0", "Free software, GPL-3.0")) },
-            leadingContent = { Icon(Icons.Filled.Info, contentDescription = null) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-            modifier = Modifier.clickable(onClick = onOpenCredits).padding(horizontal = 4.dp),
-        )
         Spacer(Modifier.height(16.dp))
-    }
-
-    if (choosingTheme) {
-        AlertDialog(
-            onDismissRequest = { choosingTheme = false },
-            title = { Text(tr("Thème", "Theme")) },
-            text = {
-                Column(Modifier.selectableGroup()) {
-                    for (mode in ThemeMode.entries) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .selectable(selected = mode == theme, role = Role.RadioButton, onClick = {
-                                    vm.setTheme(mode)
-                                    choosingTheme = false
-                                })
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = mode == theme, onClick = null)
-                            Text(mode.label, modifier = Modifier.padding(start = 12.dp))
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choosingTheme = false }) { Text(tr("Fermer", "Close")) } },
-        )
-    }
-
-    if (choosingIcon) {
-        val level = state.level.level
-        AlertDialog(
-            onDismissRequest = { choosingIcon = false },
-            title = { Text(tr("Icône et nom de l'appli", "App icon and name")) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(tr("Logo", "Logo"), style = MaterialTheme.typography.labelLarge)
-                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        for (l in AppLogo.entries) {
-                            Column(
-                                Modifier.selectable(selected = l == appIcon.first, role = Role.RadioButton, onClick = {
-                                    AppIconSetting.set(context, l, appIcon.second)
-                                    appIcon = l to appIcon.second
-                                }),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                AppIconPreview(
-                                    l, appIcon.second, 48.dp,
-                                    Modifier.then(if (l == appIcon.first) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
-                                )
-                                Text(stringResource(AppIconSetting.labelRes(l)), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            }
-                        }
-                    }
-                    Text(tr("Habillage", "Style"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-                    Column(Modifier.selectableGroup()) {
-                        for (st in IconStyle.entries) {
-                            val available = AppIcons.isAvailable(st, level, today)
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .selectable(selected = st == appIcon.second, enabled = available, role = Role.RadioButton, onClick = {
-                                        AppIconSetting.set(context, appIcon.first, st)
-                                        appIcon = appIcon.first to st
-                                    })
-                                    .padding(vertical = 6.dp)
-                                    .alpha(if (available) 1f else 0.45f),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected = st == appIcon.second, onClick = null, enabled = available)
-                                AppIconPreview(appIcon.first, st, 40.dp, Modifier.padding(start = 12.dp))
-                                Column(Modifier.padding(start = 12.dp)) {
-                                    Text(AppIcons.styleName(st))
-                                    if (!available) {
-                                        Text(
-                                            AppIcons.lockedHint(st),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Text(
-                        tr("Les paliers se débloquent avec ton niveau (tu es niveau $level). Les saisons sont ouvertes à tous, pendant quelques semaines autour de la fête. Ton lanceur peut mettre quelques secondes à actualiser l'icône ; tes données ne changent pas.",
-                            "Tiers unlock with your level (you are level $level). Seasons are open to everyone for a few weeks around the holiday. Your launcher may take a few seconds to refresh the icon; your data stays the same."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { choosingIcon = false }) { Text(tr("Fermer", "Close")) } },
-        )
-    }
-
-    if (choosingLanguage) {
-        AlertDialog(
-            onDismissRequest = { choosingLanguage = false },
-            title = { Text(tr("Langue", "Language")) },
-            text = {
-                Column(Modifier.selectableGroup()) {
-                    for (l in AppLanguage.entries) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .selectable(selected = l == language, role = Role.RadioButton, onClick = {
-                                    choosingLanguage = false
-                                    vm.setLanguage(l) { activity?.let { AppLocale.restart(it) } }
-                                })
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = l == language, onClick = null)
-                            Text(languageLabel(l), modifier = Modifier.padding(start = 12.dp))
-                        }
-                    }
-                    Text(
-                        tr("L'appli redémarre pour changer de langue. Tes données ne changent pas.",
-                            "The app restarts to change language. Your data stays the same."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { choosingLanguage = false }) { Text(tr("Fermer", "Close")) } },
-        )
     }
 
     buying?.let { reward ->

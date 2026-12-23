@@ -26,7 +26,7 @@ and a daily note per habit help you see how far you have come.
 
 It works on phones, tablets and foldables, in portrait or landscape, and takes you on an illustrated walk around the world.
 
-No account, no ads, no tracking: your data stays on your phone. The app is in French or English: pick the language in settings (Progress tab), or let it follow the phone.
+No account, no ads, no tracking: your data stays on your phone. The app is in French or English: pick the language in settings (gear on the Today page), or let it follow the phone.
 
 ## Screenshots
 
@@ -165,7 +165,7 @@ To update, install the new APK the same way: it replaces the previous version an
 
 Updates keep your data because every release is signed with the same key, keeps the same app id (`app.sentier`)
 with a higher build number, and the database only ever changes through migrations (never by wiping it).
-As a safety net before installing a new version, open **Progress → Backup → Export** and keep the file somewhere safe:
+As a safety net before installing a new version, open **Settings → Backup → Export** and keep the file somewhere safe:
 if anything goes wrong, **Import a backup** puts everything back (tasks, habits, history, points, badges and settings).
 Never uninstall the app to update it: uninstalling deletes its data.
 

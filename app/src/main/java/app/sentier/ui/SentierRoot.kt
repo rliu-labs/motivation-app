@@ -73,6 +73,7 @@ import app.sentier.ui.progress.CreditsScreen
 import app.sentier.ui.progress.ProgressScreen
 import app.sentier.ui.penalties.PenaltiesScreen
 import app.sentier.ui.reminders.RemindersScreen
+import app.sentier.ui.settings.SettingsScreen
 import app.sentier.ui.tasks.TasksScreen
 import app.sentier.ui.today.TodayScreen
 
@@ -189,7 +190,7 @@ fun SentierRoot(
                             composable(Tab.TODAY.route) {
                                 TodayScreen(
                                     snackbar, onOpenTask = openTask, onOpenHabits = openHabitsTab, onOpenProgress = openProgressTab,
-                                    onOpenReminders = { nav.navigate("reminders") }, onOpenFocus = { nav.navigate("focus") }, onOpenRoutine = { nav.navigate("routine/${it.name}") }, modifier = tabModifier,
+                                    onOpenReminders = { nav.navigate("reminders") }, onOpenSettings = { nav.navigate("settings") }, onOpenFocus = { nav.navigate("focus") }, onOpenRoutine = { nav.navigate("routine/${it.name}") }, modifier = tabModifier,
                                     onOpenNote = { id -> nav.navigate("note/$id/${LocalDate.now().toEpochDay()}") },
                                     onOpenChest = rewards::openChest,
                                 )
@@ -206,8 +207,6 @@ fun SentierRoot(
                             composable(Tab.PROGRESS.route) {
                                 Box(tabModifier) {
                                     ProgressScreen(
-                                        onOpenCredits = { nav.navigate("credits") },
-                                        onOpenBackup = { nav.navigate("backup") },
                                         onOpenStats = { nav.navigate("stats") },
                                         onOpenReview = { nav.navigate("review") },
                                     )
@@ -231,6 +230,14 @@ fun SentierRoot(
                                     habitId = entry.arguments?.getLong("id") ?: 0L,
                                     day = LocalDate.ofEpochDay(entry.arguments?.getLong("day") ?: LocalDate.now().toEpochDay()),
                                     onBack = { nav.popBackStack() },
+                                )
+                            }
+                            composable("settings") {
+                                SettingsScreen(
+                                    onBack = { nav.popBackStack() },
+                                    onOpenReminders = { nav.navigate("reminders") },
+                                    onOpenBackup = { nav.navigate("backup") },
+                                    onOpenCredits = { nav.navigate("credits") },
                                 )
                             }
                             composable("reminders") {

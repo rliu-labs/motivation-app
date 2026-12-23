@@ -5,6 +5,17 @@
 All notable changes to Sentier. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.44.0] - 2026-12-23
+
+Settings within reach.
+
+### Changed
+- A gear at the top of the "Today" page opens a new "Settings" screen: reminders, theme, language, app icon and name, backup, credits.
+- These settings no longer sit at the bottom of the Progress tab. The reminders bell stays.
+
+### Kept
+- No database migration, no new permission.
+
 ## [0.43.0] - 2026-12-23
 
 A widget to see your tasks at a glance.

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +90,7 @@ fun TodayScreen(
     onOpenHabits: () -> Unit,
     onOpenProgress: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenFocus: () -> Unit = {},
     onOpenRoutine: (app.sentier.domain.RoutineKind) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -151,8 +153,13 @@ fun TodayScreen(
                         Text(longDate(state.today), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         GameSummary(game, onClick = onOpenProgress, modifier = Modifier.padding(top = 12.dp))
                     }
-                    IconButton(onClick = onOpenReminders, modifier = Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 8.dp)) {
-                        Icon(Icons.Outlined.Notifications, contentDescription = tr("Rappels", "Reminders"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 8.dp)) {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(Icons.Outlined.Settings, contentDescription = tr("Paramètres", "Settings"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = onOpenReminders) {
+                            Icon(Icons.Outlined.Notifications, contentDescription = tr("Rappels", "Reminders"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
