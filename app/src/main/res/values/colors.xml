@@ -8,4 +8,6 @@
     <color name="widget_preview_text_secondary">#FF424940</color>
     <color name="widget_preview_accent">#FF2E7D5B</color>
     <color name="widget_preview_track">#FFDCE5DA</color>
+    <color name="widget_pill_text">#FFFFFFFF</color>
+    <color name="widget_pill_text_secondary">#FFC3C9D0</color>
 </resources>

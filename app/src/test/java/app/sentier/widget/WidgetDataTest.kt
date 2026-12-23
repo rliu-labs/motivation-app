@@ -86,6 +86,27 @@ class WidgetDataTest {
     }
 
     @Test
+    fun countsDueAndLateTasks() = runBlocking {
+        tasks.addTask("Aujourd'hui", dueDay = today)
+        val late = tasks.addTask("Hier", dueDay = today.minusDays(1))
+        tasks.addTask("La semaine dernière", dueDay = today.minusDays(7))
+        tasks.addTask("Demain", dueDay = today.plusDays(1))
+        habits.addFromTemplate(HabitTemplates.first { it.name == "Méditer" })
+
+        var data = load()
+        assertEquals(1, data.dueTasks)
+        assertEquals(2, data.lateTasks)
+        assertEquals(0f, data.taskProgress, 0.001f)
+
+        ReminderActions.complete(tasks, habits, ReminderItem.Type.TASK, late)
+        data = load()
+        assertEquals(1, data.dueTasks)
+        assertEquals(1, data.lateTasks)
+        assertEquals(1, data.doneTasks)
+        assertEquals(1f / 3, data.taskProgress, 0.001f)
+    }
+
+    @Test
     fun manyItemsAreCapped() = runBlocking {
         repeat(12) { tasks.addTask("Tâche $it", dueDay = today) }
         val data = load()

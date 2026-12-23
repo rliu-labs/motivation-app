@@ -94,7 +94,7 @@ private val MAX_CONTENT_WIDTH = 840.dp
 @Composable
 fun SentierRoot(
     nav: NavHostController = rememberNavController(),
-    /** Écran demandé par une notification (le bilan du dimanche), ouvert une fois puis oublié. */
+    /** Écran demandé par une notification ou un widget, ouvert une fois puis oublié. */
     openRequest: String? = null,
     onOpenHandled: () -> Unit = {},
 ) {
@@ -124,6 +124,10 @@ fun SentierRoot(
     LaunchedEffect(openRequest) {
         if (openRequest == Notifier.OPEN_REVIEW) {
             nav.navigate("review") { launchSingleTop = true }
+            onOpenHandled()
+        } else if (openRequest == Notifier.OPEN_TODAY) {
+            // Revient à « Aujourd'hui », quel que soit l'écran resté ouvert.
+            nav.popBackStack(Tab.TODAY.route, inclusive = false)
             onOpenHandled()
         }
     }

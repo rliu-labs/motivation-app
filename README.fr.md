@@ -137,6 +137,7 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 **Widgets et sauvegarde**
 - Un widget « Aujourd'hui » pour l'écran d'accueil : la série, les pas et ce qui reste pour la journée, à cocher d'un geste sans ouvrir l'appli.
 - Un petit widget « Pas et série ».
+- Un petit widget « Tâches » : combien restent à faire aujourd'hui et combien sont en retard.
 - Exporte toutes tes données dans un fichier JSON rangé où tu veux, et restaure-les sur le même téléphone ou un nouveau.
   La restauration demande confirmation et se fait en tout ou rien : un fichier abîmé ne change rien.
 - Sauvegarde automatique hebdomadaire, facultative, dans un dossier de ton choix, en gardant les quatre dernières.

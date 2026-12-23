@@ -45,6 +45,8 @@ object Notifier {
     /** Écran à ouvrir quand on touche une notification. */
     const val EXTRA_OPEN = "app.sentier.OUVRIR"
     const val OPEN_REVIEW = "bilan"
+    /** La page « Aujourd'hui » (les tâches du jour), demandée par le widget « Tâches ». */
+    const val OPEN_TODAY = "aujourdhui"
 
     /** Identifiant de la notification d'une chose à faire (stable d'un soir à l'autre). */
     fun itemId(type: ReminderItem.Type, id: Long): Int = when (type) {

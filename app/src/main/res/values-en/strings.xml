@@ -13,4 +13,10 @@
     <string name="widget_preview_goal">of 8,000 steps</string>
     <string name="widget_preview_streak_days">🔥 12 days</string>
     <string name="widget_steps_description">Your steps for the day and your current streak.</string>
+    <string name="widget_tasks_name">Daily Challenge: tasks</string>
+    <string name="widget_tasks_description">Tasks left to do and overdue ones.</string>
+    <string name="widget_preview_tasks_due_count">3</string>
+    <string name="widget_preview_tasks_due_label">to do</string>
+    <string name="widget_preview_tasks_late_count">1</string>
+    <string name="widget_preview_tasks_late_label">overdue</string>
 </resources>

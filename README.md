@@ -137,6 +137,7 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 **Widgets and backup**
 - A "Today" home screen widget: streak, steps and what is left for today, ticked off with one tap without opening the app.
 - A small "Steps and streak" widget.
+- A small "Tasks" widget: how many are left for today and how many are overdue.
 - Export all your data to a JSON file you keep wherever you like, and restore it on the same or a new phone.
   The restore asks for confirmation and is all-or-nothing: a damaged file changes nothing.
 - Optional weekly automatic backup to a folder of your choice, keeping the last four.
