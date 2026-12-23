@@ -10,7 +10,7 @@ et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/
 Un widget pour voir ses tâches d'un coup d'œil.
 
 ### Ajouté
-- Petit widget « Tâches » pour l'écran d'accueil : le nombre de tâches à faire aujourd'hui et le nombre de tâches en retard (en rouge). Un appui ouvre l'appli.
+- Petit widget « Tâches » pour l'écran d'accueil, en capsule sombre : le nombre de tâches à faire aujourd'hui, le nombre de tâches en retard et un anneau montrant la part déjà faite. Un appui ouvre l'appli.
 
 ### Conservé
 - Aucune migration de base de données, aucune nouvelle permission.

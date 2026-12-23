@@ -10,7 +10,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 A widget to see your tasks at a glance.
 
 ### Added
-- Small "Tasks" home screen widget: how many tasks are left for today and how many are overdue (in red). A tap opens the app.
+- Small "Tasks" home screen widget, a dark pill: how many tasks are left for today, how many are overdue, and a ring showing the share already done. A tap opens the app.
 
 ### Kept
 - No database migration, no new permission.

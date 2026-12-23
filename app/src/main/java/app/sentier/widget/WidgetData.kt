@@ -37,7 +37,16 @@ data class WidgetData(
     val dueTasks: Int = 0,
     /** Tâches dont l'échéance est passée. */
     val lateTasks: Int = 0,
+    /** Tâches validées aujourd'hui. */
+    val doneTasks: Int = 0,
 ) {
+    /** Part des tâches du jour déjà faites (1 s'il n'y avait rien à faire). */
+    val taskProgress: Float
+        get() {
+            val total = doneTasks + dueTasks + lateTasks
+            return if (total == 0) 1f else doneTasks.toFloat() / total
+        }
+
     val stepProgress: Float get() = if (stepGoal <= 0) 0f else (steps.toFloat() / stepGoal).coerceIn(0f, 1f)
 
     val stepsText: String get() = formatInt(steps)
@@ -72,7 +81,7 @@ data class WidgetData(
             settings: Settings,
         ): WidgetData {
             val today = tasks.today().toEpochDay()
-            val todayTasks = tasks.observeToday().first().filter { !it.isDoneOn(today) }
+            val (done, todayTasks) = tasks.observeToday().first().partition { it.isDoneOn(today) }
             val late = todayTasks.count { t -> t.dueDay != null && t.dueDay < today }
             val pending = ReminderContent.pendingTasks(todayTasks, today) +
                 ReminderContent.pendingHabits(habits.observeHabitsWithStats().first(), today)
@@ -90,6 +99,7 @@ data class WidgetData(
                 remaining = pending.size,
                 dueTasks = todayTasks.size - late,
                 lateTasks = late,
+                doneTasks = done.size,
             )
         }
     }

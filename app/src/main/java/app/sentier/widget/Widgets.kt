@@ -9,6 +9,12 @@ import app.sentier.domain.tr
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import androidx.glance.layout.Box
+import androidx.glance.LocalContext
+import android.graphics.Path
+import android.graphics.Paint
+import android.graphics.Canvas
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -271,33 +277,76 @@ private fun StepsContent(data: WidgetData) {
     }
 }
 
+/** Capsule sombre translucide, assortie aux widgets Santé : anneau du jour, puis à faire et en retard. */
 @Composable
-private fun TasksContent(data: WidgetData) {
-    val colors = GlanceTheme.colors
-    Row(
-        GlanceModifier
-            .fillMaxSize()
-            .appWidgetBackground()
-            .cornerRadius(20.dp)
-            .background(colors.widgetBackground)
-            .padding(8.dp)
-            .clickable(actionStartActivity<MainActivity>()),
-        verticalAlignment = Alignment.CenterVertically,
+internal fun TasksContent(data: WidgetData) {
+    val context = LocalContext.current
+    Box(
+        GlanceModifier.fillMaxSize().appWidgetBackground().clickable(actionStartActivity<MainActivity>()),
+        contentAlignment = Alignment.Center,
     ) {
-        TaskCount(data.dueTasks, tr("à faire", "to do"), colors.primary, GlanceModifier.defaultWeight())
-        TaskCount(
-            data.lateTasks,
-            tr("en retard", "overdue"),
-            if (data.lateTasks > 0) colors.error else colors.onSurfaceVariant,
-            GlanceModifier.defaultWeight(),
-        )
+        Row(
+            GlanceModifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .background(ImageProvider(R.drawable.widget_pill_background))
+                .padding(start = 12.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                provider = ImageProvider(taskRing(context.resources.displayMetrics.density, data.taskProgress)),
+                contentDescription = tr(
+                    "${data.doneTasks} tâches faites aujourd'hui",
+                    "${data.doneTasks} tasks done today",
+                ),
+                modifier = GlanceModifier.size(46.dp),
+            )
+            Spacer(GlanceModifier.width(9.dp))
+            Column {
+                TaskCount(R.drawable.ic_widget_todo, data.dueTasks, tr("à faire", "to do"))
+                Spacer(GlanceModifier.height(6.dp))
+                TaskCount(
+                    if (data.lateTasks > 0) R.drawable.ic_widget_late else R.drawable.ic_widget_late_none,
+                    data.lateTasks,
+                    tr("en retard", "overdue"),
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun TaskCount(count: Int, label: String, color: ColorProvider, modifier: GlanceModifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$count", style = TextStyle(color = color, fontSize = 26.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-        Text(label, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
+private fun TaskCount(icon: Int, count: Int, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(ImageProvider(icon), contentDescription = null, modifier = GlanceModifier.size(16.dp))
+        Spacer(GlanceModifier.width(5.dp))
+        Text(
+            "$count",
+            style = TextStyle(color = ColorProvider(R.color.widget_pill_text), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
+        Spacer(GlanceModifier.width(4.dp))
+        Text(label, style = TextStyle(color = ColorProvider(R.color.widget_pill_text_secondary), fontSize = 11.sp), maxLines = 1)
     }
+}
+
+/** L'anneau de progression et sa coche, dessinés à la densité de l'écran. */
+private fun taskRing(density: Float, progress: Float): Bitmap {
+    val size = (46 * density).toInt()
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.scale(size / 128f, size / 128f)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = 12f
+        color = 0xFF1F3B30.toInt()
+    }
+    canvas.drawCircle(64f, 64f, 50f, paint)
+    paint.color = 0xFF5FD89A.toInt()
+    if (progress > 0f) canvas.drawArc(14f, 14f, 114f, 114f, -90f, 360f * progress, false, paint)
+    paint.strokeWidth = 10f
+    canvas.drawPath(Path().apply { moveTo(44f, 66f); lineTo(58f, 80f); lineTo(85f, 49f) }, paint)
+    return bitmap
 }
