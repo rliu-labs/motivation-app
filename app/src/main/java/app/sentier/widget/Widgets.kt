@@ -5,10 +5,12 @@
  */
 package app.sentier.widget
 
+import app.sentier.notify.Notifier
 import app.sentier.domain.tr
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import androidx.glance.layout.Box
 import androidx.glance.LocalContext
 import android.graphics.Path
@@ -27,6 +29,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartActivity as actionStartIntent
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -281,8 +284,12 @@ private fun StepsContent(data: WidgetData) {
 @Composable
 internal fun TasksContent(data: WidgetData) {
     val context = LocalContext.current
+    // Ouvre directement « Aujourd'hui », même si l'appli était restée sur un autre écran.
+    val openToday = Intent(context, MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .putExtra(Notifier.EXTRA_OPEN, Notifier.OPEN_TODAY)
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().clickable(actionStartActivity<MainActivity>()),
+        GlanceModifier.fillMaxSize().appWidgetBackground().clickable(actionStartIntent(openToday)),
         contentAlignment = Alignment.Center,
     ) {
         Row(
