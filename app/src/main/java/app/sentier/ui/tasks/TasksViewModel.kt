@@ -5,6 +5,7 @@
  */
 package app.sentier.ui.tasks
 
+import app.sentier.domain.QuickAddParser
 import app.sentier.domain.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -250,7 +251,12 @@ class TasksViewModel(
     fun add(title: String, recurrence: Recurrence? = null, fromCompletion: Boolean = false) = viewModelScope.launch {
         val s = state.value
         val due = if (s.view == TaskView.CALENDAR && !s.searching) s.selectedDay else null
-        repo.addTask(title, listId = s.selectedListId, dueDay = due, recurrence = recurrence, repeatFromCompletion = fromCompletion)
+        val today = repo.today()
+        val q = QuickAddParser.parse(title, today)
+        // Une heure sans jour veut dire aujourd'hui, pour que le rappel ait une date.
+        val day = q.day ?: due ?: if (q.minute != null) today else null
+        val id = repo.addTask(q.title, listId = s.selectedListId, dueDay = day, recurrence = recurrence, repeatFromCompletion = fromCompletion, reminderMinute = q.minute)
+        if (q.minute != null) app?.let { runCatching { TaskReminders.update(it, id) } }
     }
 
     fun addList(name: String, color: Long) = viewModelScope.launch {

@@ -18,6 +18,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.sentier.domain.AppLanguage
 import app.sentier.domain.CosmeticKind
+import app.sentier.domain.TodayBlock
 import app.sentier.domain.Cosmetics
 import app.sentier.domain.Cosmetic
 import app.sentier.domain.Equipped
@@ -172,6 +173,7 @@ class Settings(private val context: Context) {
         val top3 = stringPreferencesKey("top3")
         val companionName = stringPreferencesKey("companion_name")
         val lowEnergyDay = longPreferencesKey("low_energy_day")
+        val todayHidden = stringSetPreferencesKey("today_hidden_blocks")
         val routineMorning = stringPreferencesKey("routine_morning")
         val routineEvening = stringPreferencesKey("routine_evening")
         val focus = stringPreferencesKey("focus_session")
@@ -187,6 +189,14 @@ class Settings(private val context: Context) {
 
     suspend fun setLowEnergyDay(day: Long?) = context.dataStore.edit {
         if (day == null) it.remove(Keys.lowEnergyDay) else it[Keys.lowEnergyDay] = day
+    }
+
+    /** Blocs masqués sur « Aujourd'hui » (identifiants de TodayBlock). */
+    val hiddenBlocks: Flow<Set<String>> = context.dataStore.data.map { it[Keys.todayHidden] ?: emptySet() }
+
+    suspend fun setBlockHidden(id: String, hidden: Boolean) = context.dataStore.edit {
+        val now = it[Keys.todayHidden] ?: emptySet()
+        it[Keys.todayHidden] = if (hidden) now + id else now - id
     }
 
     private fun routineKey(kind: RoutineKind) = if (kind == RoutineKind.MORNING) Keys.routineMorning else Keys.routineEvening
@@ -345,6 +355,7 @@ class Settings(private val context: Context) {
             p[Keys.equippedAvatar]?.let { put("equipped_avatar", it) }
             p[Keys.equippedConfetti]?.let { put("equipped_confetti", it) }
             p[Keys.equippedAccessory]?.let { put("equipped_accessory", it) }
+            p[Keys.todayHidden]?.let { put("today_hidden_blocks", JSONArray(it.toList())) }
         }
     }
 
@@ -404,6 +415,9 @@ class Settings(private val context: Context) {
             Triple("equipped_accessory", Keys.equippedAccessory, CosmeticKind.ACCESSORY),
         ).forEach { (name, key, kind) ->
             o.optString(name).takeIf { v -> Cosmetics.byKey(v)?.kind == kind }?.let { p[key] = it }
+        }
+        o.optJSONArray("today_hidden_blocks")?.let { a ->
+            p[Keys.todayHidden] = (0 until a.length()).mapNotNull { a.opt(it) as? String }.filter { id -> TodayBlock.entries.any { it.id == id } }.toSet()
         }
         p.remove(Keys.adaptiveDay)
         // Le capteur repart de zéro : son compteur est propre à chaque téléphone.

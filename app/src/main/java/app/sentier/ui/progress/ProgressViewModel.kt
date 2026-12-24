@@ -67,6 +67,11 @@ class ProgressViewModel(
     val ownedItems: StateFlow<Set<Int>> = game.ownedItems()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    val hiddenBlocks: StateFlow<Set<String>> = settings.hiddenBlocks
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun setBlockHidden(id: String, hidden: Boolean) = viewModelScope.launch { settings.setBlockHidden(id, hidden) }
+
     val equipped: StateFlow<Equipped> = settings.equipped
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Equipped())
 

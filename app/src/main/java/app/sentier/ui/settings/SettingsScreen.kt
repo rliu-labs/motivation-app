@@ -26,6 +26,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import app.sentier.domain.TodayBlock
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
@@ -91,6 +95,8 @@ fun SettingsScreen(
     var choosingTheme by remember { mutableStateOf(false) }
     var choosingLanguage by remember { mutableStateOf(false) }
     var choosingIcon by remember { mutableStateOf(false) }
+    var choosingBlocks by remember { mutableStateOf(false) }
+    val hiddenBlocks by vm.hiddenBlocks.collectAsStateWithLifecycle()
     var appIcon by remember { mutableStateOf(AppIconSetting.current(context)) }
     val today = remember { java.time.LocalDate.now() }
 
@@ -137,6 +143,13 @@ fun SettingsScreen(
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                 modifier = Modifier.clickable { choosingIcon = true }.padding(horizontal = 4.dp),
             )
+            ListItem(
+                headlineContent = { Text(tr("Blocs d'« Aujourd'hui »", "“Today” blocks")) },
+                supportingContent = { Text(tr("Choisis ce qui s'affiche", "Choose what is shown")) },
+                leadingContent = { Icon(Icons.Filled.Dashboard, contentDescription = null) },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                modifier = Modifier.clickable { choosingBlocks = true }.padding(horizontal = 4.dp),
+            )
             SectionHeader(tr("Données", "Data"))
             ListItem(
                 headlineContent = { Text(tr("Sauvegarde", "Backup")) },
@@ -181,6 +194,28 @@ fun SettingsScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { choosingTheme = false }) { Text(tr("Fermer", "Close")) } },
+        )
+    }
+
+    if (choosingBlocks) {
+        AlertDialog(
+            onDismissRequest = { choosingBlocks = false },
+            title = { Text(tr("Blocs affichés", "Shown blocks")) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    for (block in TodayBlock.entries) {
+                        val on = block.id !in hiddenBlocks
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = { vm.setBlockHidden(block.id, !it) }).padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(block.label, Modifier.weight(1f))
+                            Switch(checked = on, onCheckedChange = null)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosingBlocks = false }) { Text(tr("Fermer", "Close")) } },
         )
     }
 

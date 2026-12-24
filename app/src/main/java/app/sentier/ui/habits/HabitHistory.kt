@@ -6,6 +6,7 @@
 package app.sentier.ui.habits
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,17 +53,18 @@ import kotlin.math.roundToInt
 
 /** Historique d'une habitude : chiffres clés et calendrier des jours faits, manqués et hors programme. */
 @Composable
-fun HabitHistory(s: HabitWithStats, today: LocalDate, modifier: Modifier = Modifier) {
+fun HabitHistory(s: HabitWithStats, today: LocalDate, modifier: Modifier = Modifier, onDay: (LocalDate) -> Unit = {}) {
     val h = s.habit
     val todayEpoch = today.toEpochDay()
     val start = minOf(h.createdDay, s.values.keys.minOrNull() ?: h.createdDay)
     val color = Color(h.color)
     var month by remember { mutableStateOf(YearMonth.from(today)) }
-    val firstMonth = YearMonth.from(LocalDate.ofEpochDay(start))
+    // On peut remonter un an en arrière pour corriger, même avant la création de l'habitude.
+    val firstMonth = minOf(YearMonth.from(LocalDate.ofEpochDay(start)), YearMonth.from(today).minusMonths(11))
 
-    val current = HabitInsights.currentStreak(h, todayEpoch, start, s::isDoneOn)
-    val best = HabitInsights.bestStreak(h, todayEpoch, start, s::isDoneOn)
-    val rate30 = HabitInsights.successRate(h, todayEpoch, start, 30, s::isDoneOn)
+    val current = HabitInsights.currentStreak(h, todayEpoch, start, s::isDoneOn, s::isSkippedOn)
+    val best = HabitInsights.bestStreak(h, todayEpoch, start, s::isDoneOn, s::isSkippedOn)
+    val rate30 = HabitInsights.successRate(h, todayEpoch, start, 30, s::isDoneOn, s::isSkippedOn)
     val total = s.values.keys.count { s.isDoneOn(it) }
 
     Card(modifier.fillMaxWidth()) {
@@ -113,14 +115,23 @@ fun HabitHistory(s: HabitWithStats, today: LocalDate, modifier: Modifier = Modif
                 Row(Modifier.fillMaxWidth()) {
                     for (day in week) {
                         Box(Modifier.weight(1f).aspectRatio(1f).padding(3.dp), contentAlignment = Alignment.Center) {
-                            if (day != null) DayCell(day, HabitInsights.status(h, day.toEpochDay(), todayEpoch, start, s::isDoneOn), color, day == today)
+                            if (day != null) DayCell(
+                                day, HabitInsights.status(h, day.toEpochDay(), todayEpoch, start, s::isDoneOn, s::isSkippedOn), color, day == today,
+                                onClick = if (day <= today) ({ onDay(day) }) else null,
+                            )
                         }
                     }
                 }
             }
+            Text(
+                tr("Touche un jour pour le corriger.", "Tap a day to correct it."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Legend(color, tr("Fait", "Done"))
                 if (!HabitInsights.isQuota(h)) Legend(MaterialTheme.colorScheme.error.copy(alpha = 0.55f), tr("Manqué", "Missed"))
+                if (s.values.containsValue(app.sentier.data.Habit.SKIP)) Legend(MaterialTheme.colorScheme.tertiaryContainer, tr("Pause", "Paused"))
                 if (h.weekdays != 0) Legend(MaterialTheme.colorScheme.surfaceVariant, tr("Hors programme", "Not planned"))
             }
         }
@@ -138,17 +149,19 @@ private fun Fact(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DayCell(day: LocalDate, status: DayStatus, color: Color, isToday: Boolean) {
+private fun DayCell(day: LocalDate, status: DayStatus, color: Color, isToday: Boolean, onClick: (() -> Unit)? = null) {
     val (bg, fg) = when (status) {
         DayStatus.DONE -> color to Color.White
         DayStatus.MISSED -> MaterialTheme.colorScheme.error.copy(alpha = 0.3f) to MaterialTheme.colorScheme.onSurface
         DayStatus.OFF -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f) to MaterialTheme.colorScheme.onSurfaceVariant
+        DayStatus.SKIPPED -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
         else -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val label = when (status) {
         DayStatus.DONE -> tr("fait", "done")
         DayStatus.MISSED -> tr("manqué", "missed")
         DayStatus.OFF -> tr("hors programme", "not planned")
+        DayStatus.SKIPPED -> tr("en pause", "paused")
         else -> ""
     }
     Box(
@@ -157,6 +170,7 @@ private fun DayCell(day: LocalDate, status: DayStatus, color: Color, isToday: Bo
             .aspectRatio(1f)
             .clip(CircleShape)
             .background(bg)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .then(if (isToday) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
             .semantics { contentDescription = "${day.dayOfMonth} $label".trim() },
         contentAlignment = Alignment.Center,

@@ -9,7 +9,7 @@ package app.sentier.domain
 object AvoidHabit {
     /** Jours écoulés depuis le dernier écart, ou depuis la création s'il n'y en a aucun (jours en epoch day). */
     fun daysWithout(values: Map<Long, Double>, createdDay: Long, today: Long): Long {
-        val last = values.entries.filter { it.value < 0 && it.key <= today }.maxOfOrNull { it.key }
+        val last = values.entries.filter { it.value == app.sentier.data.Habit.RELAPSE && it.key <= today }.maxOfOrNull { it.key }
         return (today - (last ?: createdDay)).coerceAtLeast(0)
     }
 

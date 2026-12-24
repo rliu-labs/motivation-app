@@ -100,6 +100,7 @@ fun HabitEditScreen(
     val notes by vm.notes.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }
+    var correcting by remember { mutableStateOf<LocalDate?>(null) }
     val context = LocalContext.current
     var canPost by remember { mutableStateOf(Notifier.canPost(context)) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -149,7 +150,34 @@ fun HabitEditScreen(
                 }
             }
 
-            stats?.let { s -> HabitHistory(s, vm.today) }
+            stats?.let { s -> HabitHistory(s, vm.today, onDay = { correcting = it }) }
+
+            stats?.let { s ->
+                Text(tr("Pause", "Pause"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val until = s.pausedUntil(vm.today.toEpochDay())
+                if (until != null) {
+                    val date = app.sentier.ui.common.friendlyDate(LocalDate.ofEpochDay(until), vm.today).lowercase()
+                    Text(tr("En pause jusqu'à $date : ta série et ton score ne bougent pas.", "Paused until $date: your streak and score stay put."))
+                    androidx.compose.material3.OutlinedButton(onClick = { vm.resume() }) { Text(tr("Reprendre", "Resume")) }
+                } else {
+                    Text(
+                        tr("Vacances, maladie : mets-la en pause sans perdre ta série ni ton score.", "Holidays, illness: pause it without losing your streak or score."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (days in listOf(1, 3, 7, 14, 30)) {
+                            AssistChip(onClick = { vm.pause(days) }, label = { Text(if (days == 1) tr("Aujourd'hui", "Today") else tr("$days jours", "$days days")) })
+                        }
+                    }
+                }
+            }
+
+            correcting?.let { day ->
+                stats?.let { s ->
+                    HabitDayDialog(s, day, vm.today, onChoose = { vm.setDay(day, it); correcting = null }, onDismiss = { correcting = null })
+                }
+            }
 
             if (stats != null) {
                 HabitJournal(notes, vm.today, onWrite = { day -> onOpenNote(habitId, day) })

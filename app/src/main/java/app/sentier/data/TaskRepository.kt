@@ -38,6 +38,7 @@ class TaskRepository(
         parentId: Long? = null,
         recurrence: Recurrence? = null,
         repeatFromCompletion: Boolean = false,
+        reminderMinute: Int? = null,
     ): Long {
         val clean = title.trim()
         require(clean.isNotEmpty())
@@ -49,6 +50,7 @@ class TaskRepository(
                 dueDay = (dueDay ?: if (recurrence != null) today() else null)?.toEpochDay(),
                 recurrence = recurrence?.toRRule(),
                 repeatFromCompletion = recurrence != null && repeatFromCompletion,
+                reminderMinute = reminderMinute,
                 parentId = parentId,
                 position = dao.maxPosition(parentId) + 1,
             )

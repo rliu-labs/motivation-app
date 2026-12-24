@@ -113,8 +113,8 @@ data class Trends(
             val start = minOf(h.habit.createdDay, h.values.keys.minOrNull() ?: h.habit.createdDay)
             // Il faut au moins 45 jours d'historique pour comparer deux périodes de 30 jours.
             if (start > today - 45) return@mapNotNull null
-            val now = HabitInsights.successRate(h.habit, today, start, 30, h::isDoneOn) ?: return@mapNotNull null
-            val before = HabitInsights.successRate(h.habit, today - 30, start, 30, h::isDoneOn) ?: return@mapNotNull null
+            val now = HabitInsights.successRate(h.habit, today, start, 30, h::isDoneOn, h::isSkippedOn) ?: return@mapNotNull null
+            val before = HabitInsights.successRate(h.habit, today - 30, start, 30, h::isDoneOn, h::isSkippedOn) ?: return@mapNotNull null
             HabitTrend(h.habit.name, h.habit.color, now, before)
         }
 

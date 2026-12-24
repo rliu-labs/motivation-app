@@ -66,7 +66,7 @@ object ReminderContent {
      * ne rappelle rien.
      */
     fun isDueToday(h: HabitWithStats, today: Long): Boolean {
-        if (h.habit.archived || h.isDoneOn(today)) return false
+        if (h.habit.archived || h.isDoneOn(today) || h.isSkippedOn(today)) return false
         // Jours précis : rien à faire les autres jours.
         if (!h.habit.isScheduledOn(today)) return false
         if (h.habit.weekdays != 0) return true

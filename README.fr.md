@@ -81,6 +81,8 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 - Habitudes oui/non ou chiffrées (8 verres d'eau, 10 pages…) avec une fréquence souple (3 fois par semaine…),
   ou des **jours précis** : en semaine seulement, le week-end seulement, tous les lundis, les jours de ton choix. Les jours hors programme ne pénalisent jamais le score et l'habitude est masquée dans Aujourd'hui.
 - Habitudes **à éviter** avec un compteur de jours sans écart.
+- Correction de n'importe quel jour passé, et pause sans perdre sa série.
+- Saisie rapide (« sport demain 18h »), blocs d'« Aujourd'hui » au choix, widget d'une habitude avec +1.
 - Les 5 derniers jours d'un coup d'œil, une couleur et une icône par habitude, 6 modèles prêts à l'emploi.
 - Un rappel facultatif par habitude, à l'heure choisie, seulement quand elle reste à faire.
 - Une **note du jour** pour chaque habitude, comme un petit journal : écris-la depuis l'écran Aujourd'hui, relis-la dans le journal de l'habitude.

@@ -51,6 +51,23 @@ class HabitEditViewModel(
         repo.getHabit(habitId)?.takeIf { it.isAvoid }?.let { repo.toggleRelapse(it) }
     }
 
+    /** Corrige un jour depuis le calendrier de l'historique. */
+    fun setDay(day: LocalDate, choice: DayChoice) = viewModelScope.launch {
+        val h = repo.getHabit(habitId) ?: return@launch
+        val rewards = repo.correctionRewards(day)
+        when (choice) {
+            DayChoice.Done -> { repo.clear(h, day); repo.toggle(h, day, rewards) }
+            DayChoice.Nothing -> repo.clear(h, day)
+            DayChoice.Skip -> repo.skip(h, day)
+            DayChoice.Slip -> { repo.clear(h, day); repo.toggleRelapse(h, day) }
+            is DayChoice.Value -> { repo.clear(h, day); repo.setValue(h, day, choice.value, rewards) }
+        }
+    }
+
+    fun pause(days: Int) = viewModelScope.launch { repo.getHabit(habitId)?.let { repo.pause(it, days) } }
+
+    fun resume() = viewModelScope.launch { repo.getHabit(habitId)?.let { repo.resume(it) } }
+
     /** Journal de l'habitude, la note la plus récente en premier. */
     val notes: StateFlow<List<HabitNote>> =
         (if (habitId == 0L) flowOf(emptyList()) else repo.observeNotes(habitId))

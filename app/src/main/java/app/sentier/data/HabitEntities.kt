@@ -58,6 +58,8 @@ data class Habit(
         const val TYPE_NUMERIC = 1
         const val TYPE_AVOID = 2
         const val RELAPSE = -1.0
+        /** Jour « passé » (pause, vacances, maladie) : ni réussi ni manqué, il ne fait rien perdre. */
+        const val SKIP = -2.0
     }
 }
 
