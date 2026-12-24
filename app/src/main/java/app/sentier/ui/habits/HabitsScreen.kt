@@ -213,7 +213,7 @@ private fun HabitRow(
             Text(h.habit.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val progress = h.progress(today)
             Text(
-                if (progress != null) subtitle(h.habit) + " · " + progress.label() + if (progress.reached) " ✓" else "" else subtitle(h.habit),
+                if (h.habit.isAvoid) tr("À éviter", "To avoid") + " · " + app.sentier.domain.AvoidHabit.label(h.daysWithout(today)) else if (progress != null) subtitle(h.habit) + " · " + progress.label() + if (progress.reached) " ✓" else "" else subtitle(h.habit),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (progress?.reached == true) color else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

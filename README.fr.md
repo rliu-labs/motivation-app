@@ -62,6 +62,8 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 **Aujourd'hui**
 - Un seul écran pour la journée : les tâches du jour ou en retard, les habitudes à cocher, les pas.
 - Anneau de progression et messages d'encouragement.
+- Journée « petite énergie » : l'icône batterie n'affiche que l'essentiel.
+- Un compagnon qui grandit avec ton niveau, avec des accessoires à acheter avec ton or.
 - Ajout rapide en une ligne, et un bouton « Annuler » après chaque validation.
 - Les tâches suivent **ton propre ordre** (le même que « Mon ordre » dans l'onglet Tâches) : fais glisser la poignée pour changer tes priorités.
 - Un petit pop-up de félicitations (messages variés, points gagnés) à chaque tâche ou habitude cochée ; il ne bloque jamais, tu peux continuer à cocher.
@@ -78,6 +80,7 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 **Habitudes**
 - Habitudes oui/non ou chiffrées (8 verres d'eau, 10 pages…) avec une fréquence souple (3 fois par semaine…),
   ou des **jours précis** : en semaine seulement, le week-end seulement, tous les lundis, les jours de ton choix. Les jours hors programme ne pénalisent jamais le score et l'habitude est masquée dans Aujourd'hui.
+- Habitudes **à éviter** avec un compteur de jours sans écart.
 - Les 5 derniers jours d'un coup d'œil, une couleur et une icône par habitude, 6 modèles prêts à l'emploi.
 - Un rappel facultatif par habitude, à l'heure choisie, seulement quand elle reste à faire.
 - Une **note du jour** pour chaque habitude, comme un petit journal : écris-la depuis l'écran Aujourd'hui, relis-la dans le journal de l'habitude.

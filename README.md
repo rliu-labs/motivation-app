@@ -62,6 +62,8 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 **Today**
 - One screen for the day: tasks due today or overdue, habits to check off, steps.
 - Progress ring and encouraging messages.
+- “Low energy” day: the battery icon shows only the essentials.
+- A companion that grows with your level, with accessories to buy with your gold.
 - One-line quick add, and an "Undo" button after every completion.
 - Tasks follow **your own order** (the same as "My order" in the Tasks tab): drag the handle to change your priorities.
 - A small congratulation pop-up (varied messages, points earned) each time you check a task or a habit; it never blocks, so you can keep ticking.
@@ -78,6 +80,7 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 **Habits**
 - Yes/no or measurable habits (8 glasses of water, 10 pages…) with flexible frequency (3 times a week…),
   or **set days**: weekdays only, weekends only, every Monday, any days you pick. Off days never hurt the score and the habit is hidden from Today.
+- Habits **to avoid**, with a counter of days without a slip.
 - Last 5 days at a glance, a color and an icon per habit, 6 ready-made templates.
 - An optional reminder per habit, at the time you choose, only when it is still to do.
 - A **note of the day** for each habit, like a small journal: write it from the Today screen, read it back in the habit's journal.

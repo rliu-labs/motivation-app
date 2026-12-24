@@ -180,15 +180,21 @@ fun HabitEditScreen(
             Text(tr("Type", "Type"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 SegmentedButton(
-                    selected = !h.isNumeric,
+                    selected = !h.isNumeric && !h.isAvoid,
                     onClick = { vm.edit { it.copy(type = Habit.TYPE_BOOLEAN) } },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    shape = SegmentedButtonDefaults.itemShape(0, 3),
                 ) { Text(tr("Oui / non", "Yes / no")) }
                 SegmentedButton(
                     selected = h.isNumeric,
                     onClick = { vm.edit { it.copy(type = Habit.TYPE_NUMERIC, target = if (it.target <= 1.0) 8.0 else it.target) } },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    shape = SegmentedButtonDefaults.itemShape(1, 3),
                 ) { Text(tr("Chiffrée", "Measurable")) }
+                SegmentedButton(
+                    selected = h.isAvoid,
+                    // Une habitude à éviter se tient tous les jours.
+                    onClick = { vm.edit { it.copy(type = Habit.TYPE_AVOID, freqNum = 1, freqDen = 1, weekdays = 0) } },
+                    shape = SegmentedButtonDefaults.itemShape(2, 3),
+                ) { Text(tr("À éviter", "To avoid")) }
             }
             if (h.isNumeric) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -215,76 +221,91 @@ fun HabitEditScreen(
                 }
             }
 
-            Text(tr("Fréquence", "Frequency"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val mode = when {
-                h.weekdays != 0 -> FreqMode.DAYS
-                h.freqNum >= h.freqDen -> FreqMode.DAILY
-                h.freqDen == 7 -> FreqMode.WEEK
-                else -> FreqMode.MONTH
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (m in FreqMode.entries) {
-                    FilterChip(
-                        selected = m == mode,
-                        onClick = {
-                            vm.edit {
-                                when (m) {
-                                    FreqMode.DAILY -> it.copy(freqNum = 1, freqDen = 1, weekdays = 0)
-                                    FreqMode.WEEK -> it.copy(freqNum = 3, freqDen = 7, weekdays = 0)
-                                    FreqMode.MONTH -> it.copy(freqNum = 10, freqDen = 30, weekdays = 0)
-                                    FreqMode.DAYS -> it.copy(freqNum = 1, freqDen = 1, weekdays = if (it.weekdays != 0) it.weekdays else Weekdays.WORK_DAYS)
-                                }
-                            }
-                        },
-                        label = { Text(m.label) },
-                    )
+            if (h.isAvoid) {
+                Text(
+                    tr("Coche « J'ai tenu » chaque jour. En cas d'écart, note-le : le compteur de jours repart à zéro, sans pénalité.", "Check “I held on” every day. If you slip, note it: the day counter restarts, with no penalty."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                stats?.let { s ->
+                    val today = vm.today.toEpochDay()
+                    Text(app.sentier.domain.AvoidHabit.label(s.daysWithout(today)), style = MaterialTheme.typography.titleLarge)
+                    androidx.compose.material3.OutlinedButton(onClick = { vm.toggleRelapse() }) {
+                        Text(if (s.isRelapseOn(today)) tr("Annuler l'écart d'aujourd'hui", "Undo today's slip") else tr("J'ai craqué aujourd'hui", "I slipped today"))
+                    }
                 }
-            }
-            if (mode == FreqMode.DAYS) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AssistChip(
-                        onClick = { vm.edit { it.copy(weekdays = Weekdays.WORK_DAYS) } },
-                        label = { Text(tr("En semaine", "Weekdays")) },
-                    )
-                    AssistChip(
-                        onClick = { vm.edit { it.copy(weekdays = Weekdays.WEEKEND) } },
-                        label = { Text(tr("Week-end", "Weekend")) },
-                    )
-                    AssistChip(
-                        onClick = { vm.edit { it.copy(weekdays = Weekdays.ALL) } },
-                        label = { Text(tr("Tous les jours", "Every day")) },
-                    )
+            } else {
+                Text(tr("Fréquence", "Frequency"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val mode = when {
+                    h.weekdays != 0 -> FreqMode.DAYS
+                    h.freqNum >= h.freqDen -> FreqMode.DAILY
+                    h.freqDen == 7 -> FreqMode.WEEK
+                    else -> FreqMode.MONTH
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (d in java.time.DayOfWeek.entries) {
-                        val on = (h.weekdays and Weekdays.bit(d)) != 0
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (m in FreqMode.entries) {
                         FilterChip(
-                            selected = on,
+                            selected = m == mode,
                             onClick = {
-                                // Au moins un jour reste choisi.
                                 vm.edit {
-                                    val next = it.weekdays xor Weekdays.bit(d)
-                                    if (next == 0) it else it.copy(weekdays = next)
+                                    when (m) {
+                                        FreqMode.DAILY -> it.copy(freqNum = 1, freqDen = 1, weekdays = 0)
+                                        FreqMode.WEEK -> it.copy(freqNum = 3, freqDen = 7, weekdays = 0)
+                                        FreqMode.MONTH -> it.copy(freqNum = 10, freqDen = 30, weekdays = 0)
+                                        FreqMode.DAYS -> it.copy(freqNum = 1, freqDen = 1, weekdays = if (it.weekdays != 0) it.weekdays else Weekdays.WORK_DAYS)
+                                    }
                                 }
                             },
-                            label = { Text(d.getDisplayName(java.time.format.TextStyle.SHORT, app.sentier.domain.Lang.locale).trimEnd('.')) },
+                            label = { Text(m.label) },
                         )
                     }
                 }
-                Text(
-                    describeWeekdays(h.weekdays),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            if (mode == FreqMode.WEEK || mode == FreqMode.MONTH) {
-                val max = if (mode == FreqMode.WEEK) 6 else 29
-                Stepper(
-                    label = if (mode == FreqMode.WEEK) tr("Fois par semaine", "Times per week") else tr("Fois par mois", "Times per month"),
-                    value = "${h.freqNum}",
-                    onMinus = { vm.edit { it.copy(freqNum = (it.freqNum - 1).coerceAtLeast(1)) } },
-                    onPlus = { vm.edit { it.copy(freqNum = (it.freqNum + 1).coerceAtMost(max)) } },
-                )
+                if (mode == FreqMode.DAYS) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AssistChip(
+                            onClick = { vm.edit { it.copy(weekdays = Weekdays.WORK_DAYS) } },
+                            label = { Text(tr("En semaine", "Weekdays")) },
+                        )
+                        AssistChip(
+                            onClick = { vm.edit { it.copy(weekdays = Weekdays.WEEKEND) } },
+                            label = { Text(tr("Week-end", "Weekend")) },
+                        )
+                        AssistChip(
+                            onClick = { vm.edit { it.copy(weekdays = Weekdays.ALL) } },
+                            label = { Text(tr("Tous les jours", "Every day")) },
+                        )
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (d in java.time.DayOfWeek.entries) {
+                            val on = (h.weekdays and Weekdays.bit(d)) != 0
+                            FilterChip(
+                                selected = on,
+                                onClick = {
+                                    // Au moins un jour reste choisi.
+                                    vm.edit {
+                                        val next = it.weekdays xor Weekdays.bit(d)
+                                        if (next == 0) it else it.copy(weekdays = next)
+                                    }
+                                },
+                                label = { Text(d.getDisplayName(java.time.format.TextStyle.SHORT, app.sentier.domain.Lang.locale).trimEnd('.')) },
+                            )
+                        }
+                    }
+                    Text(
+                        describeWeekdays(h.weekdays),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                if (mode == FreqMode.WEEK || mode == FreqMode.MONTH) {
+                    val max = if (mode == FreqMode.WEEK) 6 else 29
+                    Stepper(
+                        label = if (mode == FreqMode.WEEK) tr("Fois par semaine", "Times per week") else tr("Fois par mois", "Times per month"),
+                        value = "${h.freqNum}",
+                        onMinus = { vm.edit { it.copy(freqNum = (it.freqNum - 1).coerceAtLeast(1)) } },
+                        onPlus = { vm.edit { it.copy(freqNum = (it.freqNum + 1).coerceAtMost(max)) } },
+                    )
+                }
             }
 
             Text(tr("Rappel", "Reminder"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

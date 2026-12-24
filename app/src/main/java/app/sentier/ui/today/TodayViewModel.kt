@@ -82,6 +82,13 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
 
     fun renameCompanion(name: String) = viewModelScope.launch { app.settings.setCompanionName(name) }
 
+    /** Vrai si la journée d'aujourd'hui est en « petite énergie ». */
+    val lowEnergy: StateFlow<Boolean> = app.settings.lowEnergyDay
+        .map { it == today.toEpochDay() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setLowEnergy(on: Boolean) = viewModelScope.launch { app.settings.setLowEnergyDay(if (on) today.toEpochDay() else null) }
+
     /** Choisit (ou change) le Top 3 du jour : jusqu'à trois tâches. */
     fun setTop3(ids: List<Long>) = viewModelScope.launch { app.settings.setTop3(today.toEpochDay(), ids.distinct().take(3)) }
 

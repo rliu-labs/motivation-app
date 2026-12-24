@@ -8,6 +8,7 @@ package app.sentier.ui.today
 import app.sentier.domain.tr
 import app.sentier.domain.CompanionMood
 import app.sentier.domain.CompanionStage
+import app.sentier.domain.LowEnergy
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Settings
@@ -101,6 +103,7 @@ fun TodayScreen(
     gameVm: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val game by gameVm.state.collectAsStateWithLifecycle()
+    val accessory = gameVm.equipped.collectAsStateWithLifecycle().value.accessory.key
     val state by vm.state.collectAsStateWithLifecycle()
     val chest by vm.chest.collectAsStateWithLifecycle()
     val habits by habitsVm.state.collectAsStateWithLifecycle()
@@ -112,6 +115,7 @@ fun TodayScreen(
     var showCompanion by remember { mutableStateOf(false) }
     val companionName by vm.companionName.collectAsStateWithLifecycle()
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
+    val lowEnergy by vm.lowEnergy.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
     val reorder = rememberReorderState(listState, vm::reorder)
@@ -154,6 +158,13 @@ fun TodayScreen(
                         GameSummary(game, onClick = onOpenProgress, modifier = Modifier.padding(top = 12.dp))
                     }
                     Row(Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 8.dp)) {
+                        IconButton(onClick = { vm.setLowEnergy(!lowEnergy) }) {
+                            Icon(
+                                Icons.Outlined.BatterySaver,
+                                contentDescription = if (lowEnergy) tr("Quitter la petite énergie", "Leave low energy") else tr("Journée petite énergie", "Low-energy day"),
+                                tint = if (lowEnergy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(Icons.Outlined.Settings, contentDescription = tr("Paramètres", "Settings"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -167,16 +178,32 @@ fun TodayScreen(
                 ProgressCard(
                     done = state.done.size, total = state.total,
                     companion = {
-                        CompanionView(CompanionStage.of(game.level.level), CompanionMood.of(state.done.size, state.total), companionName, 56.dp, Modifier.clickable { showCompanion = true })
+                        CompanionView(CompanionStage.of(game.level.level), CompanionMood.of(state.done.size, state.total), companionName, 56.dp, Modifier.clickable { showCompanion = true }, accessory = accessory)
                     },
                 )
             }
-            item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
-            item { MoodCard() }
+            if (lowEnergy) {
+                item(key = "energie") {
+                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("Petite énergie : juste l'essentiel. Le reste attendra.", "Low energy: just the essentials. The rest can wait."),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        androidx.compose.material3.TextButton(onClick = { vm.setLowEnergy(false) }) { Text(tr("Tout voir", "Show all")) }
+                    }
+                }
+            }
+            if (!lowEnergy) {
+                item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
+                item { MoodCard() }
+            }
             val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
-            if (todayHabits.isNotEmpty()) {
-                item { SectionHeader(tr("Habitudes du jour", "Today's habits")) }
-                items(todayHabits, key = { "h-${it.habit.id}" }) { h ->
+            val shownHabits = if (lowEnergy) listOfNotNull(LowEnergy.habit(todayHabits) { it.isDoneOn(habits.today.toEpochDay()) }) else todayHabits
+            if (shownHabits.isNotEmpty()) {
+                item { SectionHeader(if (lowEnergy) tr("Une habitude", "One habit") else tr("Habitudes du jour", "Today's habits")) }
+                items(shownHabits, key = { "h-${it.habit.id}" }) { h ->
                     TodayHabitRow(
                         h = h,
                         today = habits.today.toEpochDay(),
@@ -187,13 +214,25 @@ fun TodayScreen(
                 }
             }
 
-            item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
-            if (state.late.isNotEmpty()) {
+            if (!lowEnergy) item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
+            if (!lowEnergy && state.late.isNotEmpty()) {
                 item(key = "retard") {
                     OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
                 }
             }
-            if (reorder.items.isNotEmpty()) {
+            if (lowEnergy) {
+                val essentials = LowEnergy.tasks(state.todo, state.top3, state.top3.isNotEmpty())
+                if (essentials.isNotEmpty()) {
+                    item(key = "h-essentiel") { SectionHeader(tr("L'essentiel", "The essentials")) }
+                    items(essentials, key = { "e-${it.id}" }) { task ->
+                        TaskRow(
+                            task = task, checked = false, list = task.listId?.let(state.lists::get), today = state.today,
+                            onToggle = { vm.toggle(task, isDone = false) }, onClick = { onOpenTask(task.id) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+            } else if (reorder.items.isNotEmpty()) {
                 item(key = "h-todo") { SectionHeader(tr("À faire, dans ton ordre", "To do, in your order")) }
                 // Même ordre que « Mon ordre » dans l'onglet Tâches : glisse la poignée pour changer les priorités.
                 reorderableTasks(reorder) { task, m, handle ->
@@ -215,7 +254,7 @@ fun TodayScreen(
                 }
             }
             item { ChestCard(chest, onOpen = { onOpenChest(state.today.toEpochDay()) }) }
-            item {
+            if (!lowEnergy) item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     app.sentier.domain.RoutineKind.entries.forEach { k ->
                         androidx.compose.material3.OutlinedButton(onClick = { onOpenRoutine(k) }, modifier = Modifier.weight(1f)) {
@@ -224,7 +263,7 @@ fun TodayScreen(
                     }
                 }
             }
-            item {
+            if (!lowEnergy) item {
                 androidx.compose.material3.OutlinedButton(
                     onClick = onOpenFocus,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -252,6 +291,7 @@ fun TodayScreen(
             name = companionName,
             onRename = vm::renameCompanion,
             onDismiss = { showCompanion = false },
+            accessory = accessory,
         )
     }
 
@@ -298,6 +338,13 @@ private fun TodayHabitRow(h: HabitWithStats, today: Long, note: String?, onClick
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(h.habit.name, style = MaterialTheme.typography.bodyLarge)
+            if (h.habit.isAvoid) {
+                Text(
+                    app.sentier.domain.AvoidHabit.label(h.daysWithout(today)) + if (h.isRelapseOn(today)) tr(" · écart noté, demain est un nouveau jour", " · slip noted, tomorrow is a new day") else "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             h.progress(today)?.let { p ->
                 Text(
                     p.label() + if (p.reached) " ✓" else "",
@@ -365,7 +412,7 @@ private fun ProgressCard(done: Int, total: Int, companion: @Composable () -> Uni
                 Text("$done/$total", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     encouragement(done, total),
                     style = MaterialTheme.typography.titleMedium,
@@ -380,7 +427,7 @@ private fun ProgressCard(done: Int, total: Int, companion: @Composable () -> Uni
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
             companion()
         }
     }

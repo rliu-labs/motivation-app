@@ -5,6 +5,21 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.45.0] - 2026-12-24
+
+Plus de motivation, surtout les jours difficiles.
+
+### Ajouté
+- **Petite énergie** : l'icône batterie en haut d'« Aujourd'hui » réduit l'écran à l'essentiel (ton Top 3 ou tes 3 premières tâches, et une habitude). « Tout voir » revient à l'écran complet, qui revient aussi tout seul le lendemain.
+- **Habitudes à éviter** (tabac, sucre, écrans…) : tu coches « J'ai tenu », un compteur affiche les jours sans écart, et « J'ai craqué » le remet à zéro sans pénalité.
+- **Accessoires du compagnon** achetés avec l'or : nœud papillon, fleur, lunettes, écharpe et casquette.
+
+### Corrigé
+- Le compagnon n'est plus écrasé par le message d'encouragement sur les petits écrans.
+
+### Conservé
+- Aucune migration de base de données, aucune nouvelle permission. Les pénalités facultatives, si tu les as activées, s'appliquent aussi les jours de petite énergie.
+
 ## [0.44.0] - 2026-12-23
 
 Les paramètres à portée de main.
