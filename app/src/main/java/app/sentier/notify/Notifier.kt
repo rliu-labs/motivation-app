@@ -40,6 +40,7 @@ object Notifier {
     const val ID_FOCUS = 6
     const val ID_ALERT = 7
     const val ID_PENALTY = 8
+    const val ID_TEST = 9
     const val CHANNEL_PENALTY = "penalites"
 
     /** Écran à ouvrir quand on touche une notification. */
@@ -140,6 +141,13 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
         post(context, ID_ALERT, notification)
+    }
+
+    /** Notification d'essai, sur le même canal que les rappels. */
+    fun showTest(context: Context, title: String, text: String) {
+        if (!canPost(context)) return
+        ensureChannel(context)
+        post(context, ID_TEST, base(context, title, text).build())
     }
 
     /** Annonce qu'une pénalité est tombée pour un jour manqué. */

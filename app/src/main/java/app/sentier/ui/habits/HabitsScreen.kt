@@ -267,7 +267,9 @@ private fun HabitCell(h: HabitWithStats, day: LocalDate, color: Color, onClick: 
             .testTag("cell-${h.habit.id}-$epoch"),
         contentAlignment = Alignment.Center,
     ) {
-        if (h.habit.isNumeric) {
+        if (h.isSkippedOn(epoch)) {
+            Text("⏸", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.bodyMedium)
+        } else if (h.habit.isNumeric) {
             Text(
                 if (value > 0) formatValue(value) else "·",
                 color = if (done) color else if (value > 0) color.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline,

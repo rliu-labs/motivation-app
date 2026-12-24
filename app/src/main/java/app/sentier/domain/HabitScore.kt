@@ -38,6 +38,7 @@ object HabitScore {
         startDay: Long,
         today: Long,
         weekdays: Int = 0,
+        skipped: Set<Long> = emptySet(),
     ): Double {
         if (today < startDay) return 0.0
         val num = freqNum.coerceAtLeast(1)
@@ -52,6 +53,11 @@ object HabitScore {
         while (day <= lastDay) {
             // Un jour hors programme ne fait pas baisser le score (sauf s'il est fait quand même : bonus).
             if (weekdays != 0 && (weekdays and Weekdays.bit(java.time.LocalDate.ofEpochDay(day).dayOfWeek)) == 0 && (completion[day] ?: 0.0) <= 0.0) {
+                day++
+                continue
+            }
+            // Un jour passé (pause) ne change pas le score.
+            if (day in skipped) {
                 day++
                 continue
             }

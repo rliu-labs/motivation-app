@@ -126,4 +126,32 @@ class HabitRepositoryTest {
         assertTrue(repo.toggle(habit))
     }
 
+
+    @Test
+    fun pauseKeepsTheStreakAndCanBeResumed() = runBlocking {
+        val id = repo.addHabit(Habit(name = "Lire", color = 0, createdDay = 0))
+        val habit = repo.getHabit(id)!!
+        val t = today.toEpochDay()
+        repo.toggle(habit, today.minusDays(3))
+        repo.skip(habit, today.minusDays(2))
+        repo.skip(habit, today.minusDays(1))
+        repo.pause(habit, 3)
+        var stats = repo.observeHabitWithStats(id).first()!!
+        assertEquals(t + 2, stats.pausedUntil(t))
+        val start = stats.values.keys.min()
+        val streak = app.sentier.domain.HabitInsights.currentStreak(stats.habit, t, start, stats::isDoneOn, stats::isSkippedOn)
+        assertEquals(1, streak.count)
+        repo.resume(habit)
+        stats = repo.observeHabitWithStats(id).first()!!
+        assertEquals(null, stats.pausedUntil(t))
+        assertTrue(stats.isSkippedOn(t - 1))
+    }
+
+
+    @Test
+    fun oldCorrectionsEarnNothing() {
+        assertTrue(repo.correctionRewards(today.minusDays(6)))
+        assertFalse(repo.correctionRewards(today.minusDays(7)))
+    }
+
 }

@@ -68,7 +68,7 @@ object Widgets {
     /** Vrai si au moins un widget de Sentier est posé. */
     fun anyPlaced(context: Context): Boolean {
         val manager = AppWidgetManager.getInstance(context) ?: return false
-        return listOf(TodayWidgetReceiver::class.java, StepsWidgetReceiver::class.java, TasksWidgetReceiver::class.java).any { cls ->
+        return listOf(TodayWidgetReceiver::class.java, StepsWidgetReceiver::class.java, TasksWidgetReceiver::class.java, HabitWidgetReceiver::class.java).any { cls ->
             runCatching { manager.getAppWidgetIds(ComponentName(context, cls)).isNotEmpty() }.getOrDefault(false)
         }
     }
@@ -77,6 +77,7 @@ object Widgets {
         TodayWidget().updateAll(context)
         StepsWidget().updateAll(context)
         TasksWidget().updateAll(context)
+        HabitWidget().updateAll(context)
     }
 
     internal suspend fun load(context: Context): WidgetData {

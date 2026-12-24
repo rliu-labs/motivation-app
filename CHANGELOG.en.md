@@ -5,6 +5,21 @@
 All notable changes to Sentier. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.46.0] - 2026-12-24
+
+Comfort and reliability.
+
+### Added
+- **Correct a past day**: tap a day in a habit's calendar. A correction older than 7 days earns no XP or gold.
+- **Pause a habit** (1 to 30 days, or one past day from the calendar): streak and score stay put.
+- **Reminders**: two test buttons and, if Android is saving battery on the app, a shortcut to the setting.
+- **“Today” blocks**: choose in Settings what is shown.
+- **Quick add**: “sport tomorrow 18h” sets the date and reminder.
+- **Single-habit widget** with a +1 button; tap the name to switch habit.
+
+### Kept
+- No database migration, no new permission.
+
 ## [0.45.0] - 2026-12-24
 
 More motivation, especially on hard days.

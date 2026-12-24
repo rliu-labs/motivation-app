@@ -19,4 +19,6 @@
     <string name="widget_preview_tasks_due_label">to do</string>
     <string name="widget_preview_tasks_late_count">1</string>
     <string name="widget_preview_tasks_late_label">overdue</string>
+    <string name="widget_habit_name">Daily Challenge: one habit</string>
+    <string name="widget_habit_description">One habit with a +1 button, without opening the app.</string>
 </resources>

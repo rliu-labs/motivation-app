@@ -113,6 +113,8 @@ fun RemindersScreen(onBack: () -> Unit, onOpenPenalties: () -> Unit = {}, vm: Re
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
             )
 
+            ReliabilityCard(canPost)
+
             ReminderCard(
                 title = tr("Le matin", "Morning"),
                 description = tr("Le programme de la journée : tâches et habitudes à faire.", "The plan for the day: tasks and habits to do."),

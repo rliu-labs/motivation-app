@@ -59,7 +59,7 @@ fun QuickAddBar(
             .testTag("quickAdd"),
         placeholder = { Text(placeholder) },
         leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
-        supportingText = repeatLabel?.let { { Text(it) } },
+        supportingText = listOfNotNull(understood(text), repeatLabel).takeIf { it.isNotEmpty() }?.let { { Text(it.joinToString(" · ")) } },
         trailingIcon = {
             Row {
                 if (onRepeatClick != null) {
@@ -86,4 +86,15 @@ fun QuickAddBar(
         ),
         keyboardActions = KeyboardActions(onDone = { submit() }),
     )
+}
+
+/** Ce que la saisie a compris (« Demain · 18:00 »), affiché avant de valider. */
+private fun understood(text: String): String? {
+    val today = java.time.LocalDate.now()
+    val q = app.sentier.domain.QuickAddParser.parse(text, today)
+    val parts = listOfNotNull(
+        q.day?.let { friendlyDate(it, today) },
+        q.minute?.let { tr("rappel à ", "reminder at ") + app.sentier.notify.ReminderContent.formatMinute(it) },
+    )
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

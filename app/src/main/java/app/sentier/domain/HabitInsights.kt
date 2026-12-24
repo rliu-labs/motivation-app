@@ -12,7 +12,7 @@ import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 
 /** État d'un jour pour une habitude, pour le calendrier d'historique. */
-enum class DayStatus { DONE, MISSED, OFF, PENDING, FUTURE, NONE }
+enum class DayStatus { DONE, MISSED, OFF, SKIPPED, PENDING, FUTURE, NONE }
 
 /** Avancement d'une habitude « X fois par semaine / par mois » dans la période en cours. */
 data class PeriodProgress(val done: Int, val target: Int, val monthly: Boolean) {
@@ -65,7 +65,8 @@ object HabitInsights {
     }
 
     /** Statut d'un jour pour le calendrier. */
-    fun status(h: Habit, day: Long, today: Long, startDay: Long, isDone: (Long) -> Boolean): DayStatus = when {
+    fun status(h: Habit, day: Long, today: Long, startDay: Long, isDone: (Long) -> Boolean, isSkipped: (Long) -> Boolean = { false }): DayStatus = when {
+        isSkipped(day) -> DayStatus.SKIPPED
         day > today -> DayStatus.FUTURE
         isDone(day) -> DayStatus.DONE
         day < startDay -> DayStatus.NONE
@@ -76,7 +77,7 @@ object HabitInsights {
     }
 
     /** Série en cours. Aujourd'hui non fait ne casse pas la série. */
-    fun currentStreak(h: Habit, today: Long, startDay: Long, isDone: (Long) -> Boolean): Streak {
+    fun currentStreak(h: Habit, today: Long, startDay: Long, isDone: (Long) -> Boolean, isSkipped: (Long) -> Boolean = { false }): Streak {
         val unit = unitOf(h)
         if (isQuota(h)) {
             var count = 0
@@ -86,7 +87,8 @@ object HabitInsights {
             while (true) {
                 range = periodRange(h, range.first - 1)
                 if (range.last < startDay) break
-                if (range.count { isDone(it) } >= h.freqNum) count++ else break
+                // Une période avec une pause ne casse pas la série.
+                if (range.count { isDone(it) } >= h.freqNum) count++ else if (range.none(isSkipped)) break
             }
             return Streak(count, unit)
         }
@@ -96,7 +98,7 @@ object HabitInsights {
         while (day >= startDay) {
             when {
                 isDone(day) -> count++
-                h.isScheduledOn(day) -> break
+                h.isScheduledOn(day) && !isSkipped(day) -> break
             }
             day--
         }
@@ -104,7 +106,7 @@ object HabitInsights {
     }
 
     /** Meilleure série de toute l'histoire connue. */
-    fun bestStreak(h: Habit, today: Long, startDay: Long, isDone: (Long) -> Boolean): Streak {
+    fun bestStreak(h: Habit, today: Long, startDay: Long, isDone: (Long) -> Boolean, isSkipped: (Long) -> Boolean = { false }): Streak {
         val unit = unitOf(h)
         var best = 0
         var run = 0
@@ -113,7 +115,7 @@ object HabitInsights {
             while (range.first <= today) {
                 val reached = range.count { it <= today && isDone(it) } >= h.freqNum
                 val isCurrent = today in range
-                if (reached) { run++; best = maxOf(best, run) } else if (!isCurrent) run = 0
+                if (reached) { run++; best = maxOf(best, run) } else if (!isCurrent && range.none(isSkipped)) run = 0
                 range = periodRange(h, range.last + 1)
             }
             return Streak(best, unit)
@@ -121,21 +123,21 @@ object HabitInsights {
         for (day in startDay..today) {
             when {
                 isDone(day) -> { run++; best = maxOf(best, run) }
-                h.isScheduledOn(day) && day != today -> run = 0
+                h.isScheduledOn(day) && day != today && !isSkipped(day) -> run = 0
             }
         }
         return Streak(best, unit)
     }
 
     /** Taux de réussite (0 à 1) sur les [days] derniers jours, ou null s'il n'y a rien à mesurer. */
-    fun successRate(h: Habit, today: Long, startDay: Long, days: Int, isDone: (Long) -> Boolean): Double? {
+    fun successRate(h: Habit, today: Long, startDay: Long, days: Int, isDone: (Long) -> Boolean, isSkipped: (Long) -> Boolean = { false }): Double? {
         val from = maxOf(startDay, today - days + 1)
         if (from > today) return null
         val doneDays = (from..today).count(isDone)
         val expected = if (isQuota(h)) {
-            (today - from + 1).toDouble() * h.freqNum / h.freqDen.coerceAtLeast(1)
+            (from..today).count { !isSkipped(it) }.toDouble() * h.freqNum / h.freqDen.coerceAtLeast(1)
         } else {
-            (from..today).count { h.isScheduledOn(it) && (it != today || isDone(it)) }.toDouble()
+            (from..today).count { h.isScheduledOn(it) && !isSkipped(it) && (it != today || isDone(it)) }.toDouble()
         }
         if (expected <= 0.0) return null
         return (doneDays / expected).coerceIn(0.0, 1.0)

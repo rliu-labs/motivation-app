@@ -40,7 +40,7 @@ class RoutineViewModel(private val app: SentierApplication, private val kind: Ro
     private val today = app.habits.today().toEpochDay()
 
     val state: StateFlow<RoutineState> = combine(app.settings.routine(kind), app.habits.observeHabitsWithStats()) { ids, habits ->
-        val byId = habits.filter { !it.habit.archived && !it.habit.isNumeric }.associateBy { it.habit.id }
+        val byId = habits.filter { !it.habit.archived && !it.habit.isNumeric && !it.isSkippedOn(today) }.associateBy { it.habit.id }
         RoutineState(
             kind, today,
             items = ids.mapNotNull(byId::get),

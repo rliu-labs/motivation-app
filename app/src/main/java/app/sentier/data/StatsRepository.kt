@@ -207,7 +207,7 @@ class StatsRepository(
             val walked = stepDays.values.filter { it > 0 }
             val rates = habitStats.filter { !it.habit.archived }.map { h ->
                 val since = maxOf(first, h.habit.createdDay)
-                val days = (last - since + 1).toInt().coerceAtLeast(1)
+                val days = ((last - since + 1).toInt() - (since..last).count { h.isSkippedOn(it) }).coerceAtLeast(1)
                 HabitRate(h.habit.name, h.habit.color, (since..last).count { h.isDoneOn(it) }, days)
             }
             val moodRange = moods.filterKeys { it in first..last }

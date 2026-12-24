@@ -9,6 +9,7 @@ import app.sentier.domain.tr
 import app.sentier.domain.CompanionMood
 import app.sentier.domain.CompanionStage
 import app.sentier.domain.LowEnergy
+import app.sentier.domain.TodayBlock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -116,6 +117,8 @@ fun TodayScreen(
     val companionName by vm.companionName.collectAsStateWithLifecycle()
     val notes by habitsVm.notes.collectAsStateWithLifecycle()
     val lowEnergy by vm.lowEnergy.collectAsStateWithLifecycle()
+    val hidden by vm.hiddenBlocks.collectAsStateWithLifecycle()
+    fun shows(block: TodayBlock) = block.id !in hidden
 
     val listState = rememberLazyListState()
     val reorder = rememberReorderState(listState, vm::reorder)
@@ -196,10 +199,10 @@ fun TodayScreen(
                 }
             }
             if (!lowEnergy) {
-                item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
-                item { MoodCard() }
+                if (shows(TodayBlock.STEPS)) item { StepsMiniCard(habits.steps, onClick = onOpenHabits) }
+                if (shows(TodayBlock.MOOD)) item { MoodCard() }
             }
-            val todayHabits = habits.habits.filter { it.habit.isScheduledOn(habits.today.toEpochDay()) || it.isDoneOn(habits.today.toEpochDay()) }
+            val todayHabits = habits.habits.filter { (it.habit.isScheduledOn(habits.today.toEpochDay()) && !it.isSkippedOn(habits.today.toEpochDay())) || it.isDoneOn(habits.today.toEpochDay()) }
             val shownHabits = if (lowEnergy) listOfNotNull(LowEnergy.habit(todayHabits) { it.isDoneOn(habits.today.toEpochDay()) }) else todayHabits
             if (shownHabits.isNotEmpty()) {
                 item { SectionHeader(if (lowEnergy) tr("Une habitude", "One habit") else tr("Habitudes du jour", "Today's habits")) }
@@ -214,7 +217,7 @@ fun TodayScreen(
                 }
             }
 
-            if (!lowEnergy) item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
+            if (!lowEnergy && shows(TodayBlock.TOP3)) item { Top3Card(state, onToggle = { t, done -> vm.toggle(t, done) }, onChoose = { pickingTop3 = true }) }
             if (!lowEnergy && state.late.isNotEmpty()) {
                 item(key = "retard") {
                     OverdueBanner(count = state.late.size, actionLabel = tr("Tout à aujourd'hui", "Move all to today"), onAction = vm::moveLateToToday)
@@ -253,8 +256,8 @@ fun TodayScreen(
                     )
                 }
             }
-            item { ChestCard(chest, onOpen = { onOpenChest(state.today.toEpochDay()) }) }
-            if (!lowEnergy) item {
+            if (shows(TodayBlock.CHEST)) item { ChestCard(chest, onOpen = { onOpenChest(state.today.toEpochDay()) }) }
+            if (!lowEnergy && shows(TodayBlock.ROUTINES)) item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     app.sentier.domain.RoutineKind.entries.forEach { k ->
                         androidx.compose.material3.OutlinedButton(onClick = { onOpenRoutine(k) }, modifier = Modifier.weight(1f)) {
@@ -263,7 +266,7 @@ fun TodayScreen(
                     }
                 }
             }
-            if (!lowEnergy) item {
+            if (!lowEnergy && shows(TodayBlock.FOCUS)) item {
                 androidx.compose.material3.OutlinedButton(
                     onClick = onOpenFocus,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),

@@ -5,6 +5,21 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.46.0] - 2026-12-24
+
+Confort et fiabilité.
+
+### Ajouté
+- **Corriger un jour passé** : touche un jour du calendrier d'une habitude. Une correction de plus de 7 jours ne rapporte ni XP ni or.
+- **Pause par habitude** (1 à 30 jours, ou un jour passé depuis le calendrier) : la série et le score ne bougent pas.
+- **Rappels** : deux boutons de test et, si Android économise la batterie sur l'appli, un raccourci vers le réglage.
+- **Blocs d'« Aujourd'hui »** : choisis dans les Paramètres ce qui s'affiche.
+- **Saisie rapide** : « sport demain 18h » fixe la date et le rappel.
+- **Widget d'une habitude** avec bouton +1 ; toucher le nom change d'habitude.
+
+### Conservé
+- Aucune migration de base de données, aucune nouvelle permission.
+
 ## [0.45.0] - 2026-12-24
 
 Plus de motivation, surtout les jours difficiles.

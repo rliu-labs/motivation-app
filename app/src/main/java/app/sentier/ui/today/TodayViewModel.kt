@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sentier.domain.Recurrence
+import app.sentier.domain.QuickAddParser
+import app.sentier.notify.TaskReminders
 import app.sentier.data.CompletionResult
 import app.sentier.data.Gain
 import app.sentier.data.TaskList
@@ -82,6 +84,9 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
 
     fun renameCompanion(name: String) = viewModelScope.launch { app.settings.setCompanionName(name) }
 
+    val hiddenBlocks: StateFlow<Set<String>> = app.settings.hiddenBlocks
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     /** Vrai si la journée d'aujourd'hui est en « petite énergie ». */
     val lowEnergy: StateFlow<Boolean> = app.settings.lowEnergyDay
         .map { it == today.toEpochDay() }
@@ -134,7 +139,11 @@ class TodayViewModel(private val app: SentierApplication) : ViewModel() {
     }
 
     fun add(title: String, recurrence: Recurrence? = null, fromCompletion: Boolean = false) =
-        viewModelScope.launch { repo.addTask(title, dueDay = today, recurrence = recurrence, repeatFromCompletion = fromCompletion) }
+        viewModelScope.launch {
+            val q = QuickAddParser.parse(title, today)
+            val id = repo.addTask(q.title, dueDay = q.day ?: today, recurrence = recurrence, repeatFromCompletion = fromCompletion, reminderMinute = q.minute)
+            if (q.minute != null) runCatching { TaskReminders.update(app, id) }
+        }
 
     companion object {
         val Factory = viewModelFactory { initializer { TodayViewModel(app()) } }

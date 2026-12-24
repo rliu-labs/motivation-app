@@ -26,4 +26,6 @@
     <string name="widget_preview_tasks_due_label">à faire</string>
     <string name="widget_preview_tasks_late_count">1</string>
     <string name="widget_preview_tasks_late_label">en retard</string>
+    <string name="widget_habit_name">Défi du Jour : une habitude</string>
+    <string name="widget_habit_description">Une habitude avec un bouton +1, sans ouvrir l\'appli.</string>
 </resources>

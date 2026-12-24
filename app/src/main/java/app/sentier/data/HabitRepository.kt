@@ -23,7 +23,15 @@ data class HabitWithStats(
     fun valueOn(day: Long): Double = values[day] ?: 0.0
     fun completionOn(day: Long): Double = HabitScore.completionOf(valueOn(day), habit.isNumeric, habit.target)
     fun isDoneOn(day: Long): Boolean = completionOn(day) >= 1.0
-    fun isRelapseOn(day: Long): Boolean = valueOn(day) < 0
+    fun isRelapseOn(day: Long): Boolean = valueOn(day) == Habit.RELAPSE
+    fun isSkippedOn(day: Long): Boolean = valueOn(day) == Habit.SKIP
+    /** Dernier jour d'une pause en cours à partir d'aujourd'hui, ou null s'il n'y en a pas. */
+    fun pausedUntil(today: Long): Long? {
+        if (!isSkippedOn(today)) return null
+        var day = today
+        while (isSkippedOn(day + 1)) day++
+        return day
+    }
     fun daysWithout(today: Long): Long = app.sentier.domain.AvoidHabit.daysWithout(values, habit.createdDay, today)
 
     /** Avancement de la semaine ou du mois en cours pour une habitude « X fois par semaine / mois », sinon null. */
@@ -59,7 +67,8 @@ class HabitRepository(
         val completion = values.mapValues { (_, v) -> HabitScore.completionOf(v, habit.isNumeric, habit.target) }
         val start = minOf(habit.createdDay, logs.minOfOrNull { it.day } ?: habit.createdDay)
             .coerceAtLeast(today - HISTORY_DAYS)
-        val strength = HabitScore.compute(completion, habit.freqNum, habit.freqDen, start, today, habit.weekdays)
+        val skipped = values.filterValues { it == Habit.SKIP }.keys
+        val strength = HabitScore.compute(completion, habit.freqNum, habit.freqDen, start, today, habit.weekdays, skipped)
         return HabitWithStats(habit, values, strength)
     }
 
@@ -79,7 +88,7 @@ class HabitRepository(
     suspend fun delete(habit: Habit) = dao.delete(habit)
 
     /** Coche ou décoche une habitude oui/non. Renvoie true si elle est maintenant faite. */
-    suspend fun toggle(habit: Habit, day: LocalDate = today()): Boolean {
+    suspend fun toggle(habit: Habit, day: LocalDate = today(), rewards: Boolean = true): Boolean {
         val epoch = day.toEpochDay()
         val current = dao.getLog(habit.id, epoch)
         val done = if (current != null && current.value > 0) {
@@ -89,24 +98,59 @@ class HabitRepository(
             dao.putLog(HabitLog(habit.id, epoch, 1.0))
             true
         }
-        game?.onHabit(habit, epoch, done)
+        if (rewards || !done) game?.onHabit(habit, epoch, done)
         return done
     }
 
     /** Note (ou annule) un écart pour une habitude à éviter. Renvoie true si l'écart est maintenant noté. */
     suspend fun toggleRelapse(habit: Habit, day: LocalDate = today()): Boolean {
         val epoch = day.toEpochDay()
-        val noted = (dao.getLog(habit.id, epoch)?.value ?: 0.0) < 0
+        val noted = dao.getLog(habit.id, epoch)?.value == Habit.RELAPSE
         if (noted) dao.deleteLog(habit.id, epoch) else dao.putLog(HabitLog(habit.id, epoch, Habit.RELAPSE))
         game?.onHabit(habit, epoch, done = false)
         return !noted
     }
 
     /** Enregistre une valeur chiffrée (0 efface). */
-    suspend fun setValue(habit: Habit, day: LocalDate, value: Double) {
+    suspend fun setValue(habit: Habit, day: LocalDate, value: Double, rewards: Boolean = true) {
         val epoch = day.toEpochDay()
         if (value <= 0) dao.deleteLog(habit.id, epoch) else dao.putLog(HabitLog(habit.id, epoch, value))
-        game?.onHabit(habit, epoch, HabitScore.completionOf(value, habit.isNumeric, habit.target) >= 1.0)
+        val done = HabitScore.completionOf(value, habit.isNumeric, habit.target) >= 1.0
+        if (rewards || !done) game?.onHabit(habit, epoch, done)
+    }
+
+    /**
+     * Une correction depuis le calendrier ne rapporte XP et or que pour les [REWARD_DAYS] derniers jours,
+     * pour ne pas fabriquer de l'or en remplissant le passé. Décocher retire toujours le gain.
+     */
+    fun correctionRewards(day: LocalDate): Boolean = day.toEpochDay() > today().toEpochDay() - REWARD_DAYS
+
+    /** Efface ce qui est noté pour un jour. */
+    suspend fun clear(habit: Habit, day: LocalDate) {
+        dao.deleteLog(habit.id, day.toEpochDay())
+        game?.onHabit(habit, day.toEpochDay(), false)
+    }
+
+    /** Marque un jour comme « passé » : ni réussi ni manqué. */
+    suspend fun skip(habit: Habit, day: LocalDate) {
+        dao.putLog(HabitLog(habit.id, day.toEpochDay(), Habit.SKIP))
+        game?.onHabit(habit, day.toEpochDay(), false)
+    }
+
+    /** Met l'habitude en pause [days] jours à partir d'aujourd'hui, sans écraser ce qui est déjà noté. */
+    suspend fun pause(habit: Habit, days: Int) {
+        val start = today().toEpochDay()
+        for (day in start until start + days.coerceIn(1, MAX_PAUSE_DAYS)) {
+            if (dao.getLog(habit.id, day) == null) dao.putLog(HabitLog(habit.id, day, Habit.SKIP))
+        }
+    }
+
+    /** Termine la pause : retire les jours « passés » à partir d'aujourd'hui. */
+    suspend fun resume(habit: Habit) {
+        val start = today().toEpochDay()
+        for (day in start until start + MAX_PAUSE_DAYS) {
+            if (dao.getLog(habit.id, day)?.value == Habit.SKIP) dao.deleteLog(habit.id, day)
+        }
     }
 
     /** Notes d'une habitude, la plus récente en premier. */
@@ -127,5 +171,7 @@ class HabitRepository(
 
     companion object {
         const val HISTORY_DAYS = 365L
+        const val REWARD_DAYS = 7L
+        const val MAX_PAUSE_DAYS = 90
     }
 }
