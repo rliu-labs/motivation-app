@@ -5,6 +5,21 @@
 All notable changes to Sentier. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.45.0] - 2026-12-24
+
+More motivation, especially on hard days.
+
+### Added
+- **Low energy**: the battery icon at the top of “Today” trims the screen to the essentials (your Top 3 or first 3 tasks, and one habit). “Show all” brings the full screen back, and so does the next day.
+- **Habits to avoid** (smoking, sugar, screens…): check “I held on”, a counter shows the days without a slip, and “I slipped” resets it with no penalty.
+- **Companion accessories** bought with gold: bow tie, flower, glasses, scarf and cap.
+
+### Fixed
+- The companion is no longer squeezed by the encouraging message on small screens.
+
+### Kept
+- No database migration, no new permission. Optional penalties, if you turned them on, still apply on low-energy days.
+
 ## [0.44.0] - 2026-12-23
 
 Settings within reach.

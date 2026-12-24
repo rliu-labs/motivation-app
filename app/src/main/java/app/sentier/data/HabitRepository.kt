@@ -23,6 +23,8 @@ data class HabitWithStats(
     fun valueOn(day: Long): Double = values[day] ?: 0.0
     fun completionOn(day: Long): Double = HabitScore.completionOf(valueOn(day), habit.isNumeric, habit.target)
     fun isDoneOn(day: Long): Boolean = completionOn(day) >= 1.0
+    fun isRelapseOn(day: Long): Boolean = valueOn(day) < 0
+    fun daysWithout(today: Long): Long = app.sentier.domain.AvoidHabit.daysWithout(values, habit.createdDay, today)
 
     /** Avancement de la semaine ou du mois en cours pour une habitude « X fois par semaine / mois », sinon null. */
     fun progress(today: Long): app.sentier.domain.PeriodProgress? =
@@ -89,6 +91,15 @@ class HabitRepository(
         }
         game?.onHabit(habit, epoch, done)
         return done
+    }
+
+    /** Note (ou annule) un écart pour une habitude à éviter. Renvoie true si l'écart est maintenant noté. */
+    suspend fun toggleRelapse(habit: Habit, day: LocalDate = today()): Boolean {
+        val epoch = day.toEpochDay()
+        val noted = (dao.getLog(habit.id, epoch)?.value ?: 0.0) < 0
+        if (noted) dao.deleteLog(habit.id, epoch) else dao.putLog(HabitLog(habit.id, epoch, Habit.RELAPSE))
+        game?.onHabit(habit, epoch, done = false)
+        return !noted
     }
 
     /** Enregistre une valeur chiffrée (0 efface). */

@@ -45,6 +45,12 @@ class HabitEditViewModel(
         (if (habitId == 0L) flowOf(null) else repo.observeHabitWithStats(habitId))
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Note ou annule un écart d'aujourd'hui (habitude à éviter déjà enregistrée). */
+    fun toggleRelapse() = viewModelScope.launch {
+        // Seulement si le type « à éviter » est déjà enregistré : sinon la valeur serait mal interprétée.
+        repo.getHabit(habitId)?.takeIf { it.isAvoid }?.let { repo.toggleRelapse(it) }
+    }
+
     /** Journal de l'habitude, la note la plus récente en premier. */
     val notes: StateFlow<List<HabitNote>> =
         (if (habitId == 0L) flowOf(emptyList()) else repo.observeNotes(habitId))

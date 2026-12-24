@@ -168,8 +168,10 @@ class Settings(private val context: Context) {
         val equippedTheme = stringPreferencesKey("equipped_theme")
         val equippedAvatar = stringPreferencesKey("equipped_avatar")
         val equippedConfetti = stringPreferencesKey("equipped_confetti")
+        val equippedAccessory = stringPreferencesKey("equipped_accessory")
         val top3 = stringPreferencesKey("top3")
         val companionName = stringPreferencesKey("companion_name")
+        val lowEnergyDay = longPreferencesKey("low_energy_day")
         val routineMorning = stringPreferencesKey("routine_morning")
         val routineEvening = stringPreferencesKey("routine_evening")
         val focus = stringPreferencesKey("focus_session")
@@ -179,6 +181,13 @@ class Settings(private val context: Context) {
     val companionName: Flow<String> = context.dataStore.data.map { it[Keys.companionName] ?: app.sentier.domain.Companion.DEFAULT_NAME }
 
     suspend fun setCompanionName(name: String) = context.dataStore.edit { it[Keys.companionName] = app.sentier.domain.Companion.cleanName(name) }
+
+    /** Jour (epoch day) passé en « petite énergie » ; le lendemain, l'écran redevient normal tout seul. */
+    val lowEnergyDay: Flow<Long?> = context.dataStore.data.map { it[Keys.lowEnergyDay] }
+
+    suspend fun setLowEnergyDay(day: Long?) = context.dataStore.edit {
+        if (day == null) it.remove(Keys.lowEnergyDay) else it[Keys.lowEnergyDay] = day
+    }
 
     private fun routineKey(kind: RoutineKind) = if (kind == RoutineKind.MORNING) Keys.routineMorning else Keys.routineEvening
 
@@ -335,6 +344,7 @@ class Settings(private val context: Context) {
             p[Keys.equippedTheme]?.let { put("equipped_theme", it) }
             p[Keys.equippedAvatar]?.let { put("equipped_avatar", it) }
             p[Keys.equippedConfetti]?.let { put("equipped_confetti", it) }
+            p[Keys.equippedAccessory]?.let { put("equipped_accessory", it) }
         }
     }
 
@@ -391,6 +401,7 @@ class Settings(private val context: Context) {
             Triple("equipped_theme", Keys.equippedTheme, CosmeticKind.THEME),
             Triple("equipped_avatar", Keys.equippedAvatar, CosmeticKind.AVATAR),
             Triple("equipped_confetti", Keys.equippedConfetti, CosmeticKind.CONFETTI),
+            Triple("equipped_accessory", Keys.equippedAccessory, CosmeticKind.ACCESSORY),
         ).forEach { (name, key, kind) ->
             o.optString(name).takeIf { v -> Cosmetics.byKey(v)?.kind == kind }?.let { p[key] = it }
         }
@@ -404,7 +415,7 @@ class Settings(private val context: Context) {
     /** Récompenses de l'appli équipées (ce qui n'existe plus ou n'est pas du bon type est ignoré). */
     val equipped: Flow<Equipped> = context.dataStore.data.map { p ->
         fun pick(key: Preferences.Key<String>, kind: CosmeticKind) = Cosmetics.byKey(p[key])?.takeIf { it.kind == kind } ?: Cosmetics.default(kind)
-        Equipped(pick(Keys.equippedTheme, CosmeticKind.THEME), pick(Keys.equippedAvatar, CosmeticKind.AVATAR), pick(Keys.equippedConfetti, CosmeticKind.CONFETTI))
+        Equipped(pick(Keys.equippedTheme, CosmeticKind.THEME), pick(Keys.equippedAvatar, CosmeticKind.AVATAR), pick(Keys.equippedConfetti, CosmeticKind.CONFETTI), pick(Keys.equippedAccessory, CosmeticKind.ACCESSORY))
     }
 
     suspend fun equip(item: Cosmetic) = context.dataStore.edit {
@@ -412,6 +423,7 @@ class Settings(private val context: Context) {
             CosmeticKind.THEME -> Keys.equippedTheme
             CosmeticKind.AVATAR -> Keys.equippedAvatar
             CosmeticKind.CONFETTI -> Keys.equippedConfetti
+            CosmeticKind.ACCESSORY -> Keys.equippedAccessory
         }] = item.key
     }
 

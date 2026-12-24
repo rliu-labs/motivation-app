@@ -62,6 +62,8 @@ class HabitsViewModel(
 
     fun toggle(habit: Habit, day: LocalDate = today) = viewModelScope.launch { habits.toggle(habit, day) }
 
+    fun toggleRelapse(habit: Habit, day: LocalDate = today) = viewModelScope.launch { habits.toggleRelapse(habit, day) }
+
     fun setValue(habit: Habit, day: LocalDate, value: Double) = viewModelScope.launch { habits.setValue(habit, day, value) }
 
     fun addTemplate(t: HabitTemplate) = viewModelScope.launch { habits.addFromTemplate(t) }

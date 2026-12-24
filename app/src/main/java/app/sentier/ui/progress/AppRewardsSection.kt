@@ -34,12 +34,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Palette
+import app.sentier.domain.CompanionMood
+import app.sentier.domain.CompanionStage
 import app.sentier.domain.Cosmetic
 import app.sentier.domain.CosmeticKind
 import app.sentier.domain.Cosmetics
 import app.sentier.domain.Equipped
 import app.sentier.domain.tr
 import app.sentier.ui.common.SectionHeader
+import app.sentier.ui.today.CompanionView
 
 /** Récompenses de l'appli (thèmes, icônes de profil, confettis), achetées avec l'or. */
 @Composable
@@ -53,7 +56,7 @@ fun AppRewardsSection(
     var buying by remember { mutableStateOf<Cosmetic?>(null) }
     SectionHeader(tr("Récompenses de l'appli", "App rewards"))
     Text(
-        tr("Change l'allure de Défi du Jour avec ton or : thèmes, icônes de profil et confettis.", "Change how Défi du Jour looks with your gold: themes, profile icons and confetti."),
+        tr("Change l'allure de Défi du Jour avec ton or : thèmes, icônes de profil, confettis et accessoires du compagnon.", "Change how Défi du Jour looks with your gold: themes, profile icons, confetti and companion accessories."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 20.dp),
@@ -64,6 +67,7 @@ fun AppRewardsSection(
                 CosmeticKind.THEME -> tr("Thèmes de couleurs", "Colour themes")
                 CosmeticKind.AVATAR -> tr("Icônes de profil", "Profile icons")
                 CosmeticKind.CONFETTI -> tr("Effets de confettis", "Confetti effects")
+                CosmeticKind.ACCESSORY -> tr("Accessoires du compagnon", "Companion accessories")
             },
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
@@ -74,19 +78,22 @@ fun AppRewardsSection(
                 CosmeticKind.THEME -> equipped.theme.key
                 CosmeticKind.AVATAR -> equipped.avatar.key
                 CosmeticKind.CONFETTI -> equipped.confetti.key
+                CosmeticKind.ACCESSORY -> equipped.accessory.key
             }
             ListItem(
                 headlineContent = { Text(item.name) },
                 supportingContent = { if (!mine) Text(tr("${item.cost} or", "${item.cost} gold")) },
                 leadingContent = {
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(Color(item.color).copy(alpha = if (kind == CosmeticKind.AVATAR) 0.18f else 1f)),
+                        Modifier.size(40.dp).clip(CircleShape).background(Color(item.color).copy(alpha = if (kind == CosmeticKind.AVATAR || kind == CosmeticKind.ACCESSORY) 0.18f else 1f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         when (kind) {
                             CosmeticKind.AVATAR -> Icon(GameIcons.of(item.icon), contentDescription = null, tint = Color(item.color))
                             CosmeticKind.THEME -> Icon(Icons.Filled.Palette, contentDescription = null, tint = Color.White)
                             CosmeticKind.CONFETTI -> Icon(Icons.Filled.Celebration, contentDescription = null, tint = Color.White)
+                            // Aperçu sur un compagnon jeune.
+                            CosmeticKind.ACCESSORY -> CompanionView(CompanionStage.YOUNG, CompanionMood.HAPPY, item.name, 36.dp, accessory = item.key)
                         }
                     }
                 },

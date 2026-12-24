@@ -22,7 +22,7 @@ data class Habit(
     val color: Long,
     /** Nom de l'icône (voir HabitIcons). */
     val icon: String = "check",
-    /** 0 = oui/non, 1 = chiffrée. */
+    /** 0 = oui/non, 1 = chiffrée, 2 = à éviter. */
     val type: Int = TYPE_BOOLEAN,
     /** Valeur à atteindre chaque jour pour une habitude chiffrée (ex. 8 verres). */
     val target: Double = 1.0,
@@ -43,6 +43,11 @@ data class Habit(
     @ColumnInfo(name = "weekdays", defaultValue = "0") val weekdays: Int = 0,
 ) {
     val isNumeric: Boolean get() = type == TYPE_NUMERIC
+    /**
+     * Habitude à éviter (tabac, sucre…). Chaque jour on confirme « j'ai tenu » (valeur 1) ;
+     * un écart est noté avec la valeur [RELAPSE], qui ne compte jamais comme « fait ».
+     */
+    val isAvoid: Boolean get() = type == TYPE_AVOID
 
     /** Vrai si l'habitude est prévue ce jour-là (toujours vrai sans jours précis). */
     fun isScheduledOn(epochDay: Long): Boolean =
@@ -51,6 +56,8 @@ data class Habit(
     companion object {
         const val TYPE_BOOLEAN = 0
         const val TYPE_NUMERIC = 1
+        const val TYPE_AVOID = 2
+        const val RELAPSE = -1.0
     }
 }
 

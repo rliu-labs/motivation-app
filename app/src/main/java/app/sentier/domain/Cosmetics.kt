@@ -5,8 +5,8 @@
  */
 package app.sentier.domain
 
-/** Les trois familles de récompenses de l'appli, achetées avec l'or. */
-enum class CosmeticKind { THEME, AVATAR, CONFETTI }
+/** Les familles de récompenses de l'appli, achetées avec l'or. */
+enum class CosmeticKind { THEME, AVATAR, CONFETTI, ACCESSORY }
 
 /**
  * Une récompense de l'appli. [id] est stocké dans le journal du jeu (ref_id de l'achat) : il ne change jamais.
@@ -44,6 +44,13 @@ object Cosmetics {
             Cosmetic(301, "confetti_gold", CosmeticKind.CONFETTI, tr("Pluie d'or", "Golden rain"), 50, 0xFFE0A100),
             Cosmetic(302, "confetti_pastel", CosmeticKind.CONFETTI, tr("Pastel", "Pastel"), 70, 0xFFF48FB1),
             Cosmetic(303, "confetti_party", CosmeticKind.CONFETTI, tr("Feu d'artifice", "Fireworks"), 100, 0xFFAB47BC),
+            // Accessoires du compagnon.
+            Cosmetic(400, "accessory_none", CosmeticKind.ACCESSORY, tr("Au naturel", "Just as is"), 0, 0xFF8D8D8D),
+            Cosmetic(401, "accessory_bowtie", CosmeticKind.ACCESSORY, tr("Nœud papillon", "Bow tie"), 30, 0xFFD32F2F),
+            Cosmetic(402, "accessory_flower", CosmeticKind.ACCESSORY, tr("Fleur", "Flower"), 40, 0xFFEC407A),
+            Cosmetic(403, "accessory_glasses", CosmeticKind.ACCESSORY, tr("Lunettes", "Glasses"), 60, 0xFF37474F),
+            Cosmetic(404, "accessory_scarf", CosmeticKind.ACCESSORY, tr("Écharpe", "Scarf"), 80, 0xFF1E88E5),
+            Cosmetic(405, "accessory_cap", CosmeticKind.ACCESSORY, tr("Casquette", "Cap"), 120, 0xFF2E7D5B),
         )
     }
 
@@ -69,4 +76,5 @@ data class Equipped(
     val theme: Cosmetic = Cosmetics.default(CosmeticKind.THEME),
     val avatar: Cosmetic = Cosmetics.default(CosmeticKind.AVATAR),
     val confetti: Cosmetic = Cosmetics.default(CosmeticKind.CONFETTI),
+    val accessory: Cosmetic = Cosmetics.default(CosmeticKind.ACCESSORY),
 )

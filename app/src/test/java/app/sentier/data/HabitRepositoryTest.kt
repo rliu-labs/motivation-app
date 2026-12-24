@@ -108,4 +108,22 @@ class HabitRepositoryTest {
         repo.delete(repo.getHabit(id)!!)
         assertTrue(repo.observeNotes(id).first().isEmpty())
     }
+
+    @Test
+    fun slipIsNeverCountedAsDoneAndCanBeUndone() = runBlocking {
+        val id = repo.addHabit(Habit(name = "Sucre", color = 0, type = Habit.TYPE_AVOID, createdDay = 0))
+        val habit = repo.getHabit(id)!!
+        repo.toggle(habit)
+        assertTrue(repo.toggleRelapse(habit))
+        var stats = repo.observeHabitWithStats(id).first()!!
+        assertFalse(stats.isDoneOn(today.toEpochDay()))
+        assertTrue(stats.isRelapseOn(today.toEpochDay()))
+        assertFalse(repo.toggleRelapse(habit))
+        stats = repo.observeHabitWithStats(id).first()!!
+        assertFalse(stats.isRelapseOn(today.toEpochDay()))
+        // « J'ai tenu » remplace un écart noté par erreur.
+        repo.toggleRelapse(habit)
+        assertTrue(repo.toggle(habit))
+    }
+
 }
