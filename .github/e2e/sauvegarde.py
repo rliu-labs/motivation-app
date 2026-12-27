@@ -244,12 +244,13 @@ def run_night_job():
     sh("settings put global auto_time 0")
     sh(f"date @{int(time.time()) + 86400 + 3600}")
     dump = sh(f"dumpsys jobscheduler {APP}")
-    ids = set(re.findall(r"#u0a\d+/(\d+)", dump))
-    assert ids, "aucune tâche de fond programmée"
+    ids = set(re.findall(r"u0a\d+/(\d+)", dump))
+    if not ids:
+        print(dump[:6000])
+        raise AssertionError("aucune tâche de fond programmée")
     for i in ids:
-        out = sh(f"cmd jobscheduler run -f -n androidx.work.systemjobscheduler {APP} {i}", check=False)
-        if "Could not find" in out:
-            sh(f"cmd jobscheduler run -f {APP} {i}", check=False)
+        for namespace in ("-n androidx.work.systemjobscheduler ", ""):
+            print("  ", i, sh(f"cmd jobscheduler run -f {namespace}{APP} {i} 2>&1", check=False))
 
 
 def main(old, new):
