@@ -8,6 +8,7 @@ package app.sentier.notify
 import app.sentier.domain.tr
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -42,10 +43,14 @@ object Notifier {
     const val ID_PENALTY = 8
     const val ID_TEST = 9
     const val CHANNEL_PENALTY = "penalites"
+    const val CHANNEL_BACKUP = "sauvegarde"
+    const val ID_BACKUP_FAILED = 10
+    const val ID_BACKUP_SEND = 11
 
     /** Écran à ouvrir quand on touche une notification. */
     const val EXTRA_OPEN = "app.sentier.OUVRIR"
     const val OPEN_REVIEW = "bilan"
+    const val OPEN_BACKUP = "sauvegarde"
     /** La page « Aujourd'hui » (les tâches du jour), demandée par le widget « Tâches ». */
     const val OPEN_TODAY = "aujourdhui"
 
@@ -166,6 +171,42 @@ object Notifier {
         post(context, ID_PENALTY, notification)
     }
 
+    /** La copie de nuit a échoué. */
+    fun showBackupFailed(context: Context, reason: String) =
+        showBackup(context, ID_BACKUP_FAILED, tr("Copie de nuit non faite", "Nightly copy not done"), reason, NotificationCompat.CATEGORY_ERROR)
+
+    /** Le rappel du dimanche : envoyer une copie hors du téléphone. */
+    fun showBackupSend(context: Context) = showBackup(
+        context, ID_BACKUP_SEND,
+        tr("Mets une copie à l'abri", "Put a copy somewhere safe"),
+        tr("Envoie ta sauvegarde chiffrée vers Proton Drive : si tu perds ton téléphone, tu retrouves tout.", "Send your encrypted backup to Proton Drive: if you lose your phone, you get everything back."),
+        NotificationCompat.CATEGORY_REMINDER,
+    )
+
+    private fun showBackup(context: Context, id: Int, title: String, text: String, category: String) {
+        if (!canPost(context)) return
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_BACKUP, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(tr("Sauvegarde", "Backup"))
+                .setDescription(tr("Prévient si la copie de nuit échoue, et rappelle chaque semaine d'en envoyer une ailleurs", "Tells you if the nightly copy fails, and reminds you weekly to send one elsewhere"))
+                .build()
+        )
+        val notification = base(context, title, text, CHANNEL_BACKUP)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(context, OPEN_BACKUP))
+            .setCategory(category)
+            .build()
+        post(context, id, notification)
+    }
+
+    /** Retire les anciens rappels, mais pas l'alerte de sauvegarde : elle arrive la nuit, avant le rappel du matin. */
+    private fun clearReminders(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        for (n in manager.activeNotifications) {
+            if (n.id != ID_BACKUP_FAILED && n.id != ID_BACKUP_SEND) manager.cancel(n.tag, n.id)
+        }
+    }
+
     /** Annonce la fin d'une séance de concentration. */
     fun showFocusDone(context: Context, title: String, text: String) {
         if (!canPost(context)) return
@@ -216,8 +257,7 @@ object Notifier {
     fun showMorning(context: Context, message: ReminderMessage) {
         if (!canPost(context)) return
         ensureChannel(context)
-        val manager = NotificationManagerCompat.from(context)
-        manager.cancelAll()
+        clearReminders(context)
         val notification = base(context, message.title, message.text)
             .setStyle(inbox(message))
             .build()
@@ -231,7 +271,7 @@ object Notifier {
     fun showEvening(context: Context, message: ReminderMessage) {
         if (!canPost(context)) return
         ensureChannel(context)
-        NotificationManagerCompat.from(context).cancelAll()
+        clearReminders(context)
         val summary = base(context, message.title, message.text)
             .setStyle(inbox(message))
             .setGroup(GROUP_EVENING)
@@ -305,7 +345,7 @@ object Notifier {
     }
 
     private fun openApp(context: Context, open: String? = null): PendingIntent = PendingIntent.getActivity(
-        context, if (open == null) 0 else 1,
+        context, when (open) { null -> 0; OPEN_BACKUP -> 2; else -> 1 },
         Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .apply { if (open != null) putExtra(EXTRA_OPEN, open) },

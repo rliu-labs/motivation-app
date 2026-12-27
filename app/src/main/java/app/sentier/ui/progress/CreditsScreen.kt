@@ -53,6 +53,10 @@ private val Credits = listOf(
         tr("Android Jetpack, Compose et icônes Material", "Android Jetpack, Compose and Material icons"), tr("Bibliothèques et icônes de Google.", "Libraries and icons from Google."),
         "Apache 2.0", "https://developer.android.com/jetpack",
     ),
+    Credit(
+        "Bouncy Castle", tr("Argon2id, pour protéger les sauvegardes par ton mot de passe.", "Argon2id, to protect backups with your password."),
+        "MIT", "https://www.bouncycastle.org",
+    ),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

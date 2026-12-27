@@ -143,9 +143,9 @@ Pas de compte, pas de publicité, pas de pistage : tes données restent sur ton 
 - Un widget « Aujourd'hui » pour l'écran d'accueil : la série, les pas et ce qui reste pour la journée, à cocher d'un geste sans ouvrir l'appli.
 - Un petit widget « Pas et série ».
 - Un petit widget « Tâches » : combien restent à faire aujourd'hui et combien sont en retard.
-- Exporte toutes tes données dans un fichier JSON rangé où tu veux, et restaure-les sur le même téléphone ou un nouveau.
-  La restauration demande confirmation et se fait en tout ou rien : un fichier abîmé ne change rien.
-- Sauvegarde automatique hebdomadaire, facultative, dans un dossier de ton choix, en gardant les quatre dernières.
+- **Copie chiffrée chaque nuit** dans `Documents/Défi du Jour`, avec ton mot de passe. Les trois dernières sont gardées et survivent à une désinstallation.
+- Envoi d'une copie chiffrée vers Proton Drive (ou une autre appli) quand tu le décides, avec un rappel chaque dimanche.
+- Restauration sur le même téléphone ou un nouveau : elle demande confirmation et se fait en tout ou rien, un mot de passe faux ou un fichier abîmé ne change rien.
 
 **Pas**
 - Nombre de pas lu dans Health Connect, avec le capteur de pas du téléphone en secours.
@@ -170,8 +170,8 @@ Pour mettre à jour, installe le nouvel APK de la même façon : il remplace l'a
 
 Les mises à jour gardent tes données parce que chaque version est signée avec la même clé, conserve le même identifiant (`app.sentier`)
 avec un numéro de version plus élevé, et que la base de données n'évolue que par des migrations (jamais en l'effaçant).
-Par précaution, avant d'installer une nouvelle version, ouvre **Paramètres → Sauvegarde → Exporter** et garde le fichier en lieu sûr :
-en cas de problème, **Importer une sauvegarde** remet tout en place (tâches, habitudes, historique, points, badges et réglages).
+Par précaution, avant d'installer une nouvelle version, ouvre **Paramètres → Sauvegarde → Sauvegarder maintenant** :
+en cas de problème, **Restaurer une copie** remet tout en place (tâches, habitudes, historique, points, badges et réglages).
 Ne désinstalle jamais l'appli pour la mettre à jour : la désinstaller supprime ses données.
 
 ## Compatibilité
@@ -227,7 +227,7 @@ Les notes de version sont dans le [journal des versions](CHANGELOG.md).
 | Pas | Health Connect, capteur `TYPE_STEP_COUNTER` relevé par WorkManager |
 | Rappels | Tâches WorkManager reprogrammées chaque jour (matin, soir, une par habitude, et le bilan du dimanche), actions des notifications traitées par un récepteur privé |
 | Widgets | Jetpack Glance, rafraîchis quand les données changent |
-| Sauvegarde | Simple fichier JSON via le sélecteur de fichiers du système (aucune permission de stockage), vérifié et restauré en une seule transaction ; copie automatique hebdomadaire dans un dossier choisi via le Storage Access Framework |
+| Sauvegarde | JSON compressé puis chiffré sur le téléphone : clé tirée du mot de passe par Argon2id (46 Mio, 3 passes, sel aléatoire), AES-256-GCM avec un nonce neuf par fichier, en-tête versionné et authentifié. La clé de la copie de nuit est protégée par Android Keystore, le mot de passe n'est jamais enregistré. Écriture par le Storage Access Framework (aucune permission de stockage), restauration en une seule transaction |
 | Mise en page adaptative | Barre en bas sur téléphone, rail de navigation à partir de 600 dp (tablettes, pliables, paysage), largeur du contenu limitée pour la lisibilité |
 | Illustrations | Scènes des voyages, cartes du monde et des pays et calendrier de chaleur dessinés avec Compose Canvas : aucune image, aucun service de cartes |
 | Tests | JUnit, Robolectric, tests d'interface Compose, test de migration de la base, génération des captures d'écran |
@@ -259,24 +259,20 @@ Sans clé de signature, l'APK est signé avec la clé de débogage locale. En in
 ## Confidentialité
 
 Défi du Jour fonctionne entièrement hors ligne et ne demande aucun compte. Tâches, habitudes, notes et pas sont stockés sur le téléphone,
-et l'appli elle-même ne les envoie jamais nulle part. Si la sauvegarde Android est activée, la sauvegarde du téléphone peut inclure
-les données de Défi du Jour dans ton compte Google, comme celles des autres applis, pour qu'elles survivent à un changement de téléphone ; tu peux la désactiver
-dans les réglages Android. L'accès aux pas, au sommeil et au sport (Health Connect ou capteur) et les notifications peuvent être retirés à tout moment dans les réglages Android.
-Les rappels et le bilan de la semaine sont calculés sur le téléphone ; aucun service de notifications distant n'intervient. La sauvegarde automatique n'écrit que dans le dossier que tu choisis ; si ce dossier est synchronisé
-(Google Drive, Nextcloud…), c'est l'appli de synchronisation, pas Défi du Jour, qui envoie le fichier.
+et l'appli elle-même ne les envoie jamais nulle part. Elle est exclue de la sauvegarde Google dans le cloud ; seul le transfert direct entre deux téléphones reste possible.
+L'accès aux pas, au sommeil et au sport (Health Connect ou capteur) et les notifications peuvent être retirés à tout moment dans les réglages Android.
+Les rappels et le bilan de la semaine sont calculés sur le téléphone ; aucun service de notifications distant n'intervient. La copie de nuit n'écrit que dans le dossier que tu choisis.
 
-> [!WARNING]
-> **Les fichiers de sauvegarde ne sont pas chiffrés.** Une sauvegarde (export manuel ou sauvegarde automatique hebdomadaire) est un simple fichier JSON que
-> toute personne qui l'obtient peut lire : tâches, habitudes, notes, pas, sommeil et sport. Garde-le sur le téléphone, une carte SD
-> ou une clé USB, et **ne le mets pas dans un dossier cloud** (Google Drive, Dropbox, OneDrive, Nextcloud…) et ne l'envoie pas par
-> e-mail ou messagerie. Quand tu choisis le dossier de la sauvegarde automatique, prends un dossier qui n'est pas synchronisé.
+> [!IMPORTANT]
+> **Les copies sont chiffrées avec ton mot de passe. Sans lui, elles sont irrécupérables** : personne ne peut le retrouver. Note-le dans un gestionnaire de mots de passe.
+> Les sauvegardes faites avant la 0.47 sont de simples fichiers JSON lisibles : elles restent restaurables, mais supprime-les une fois ta première copie chiffrée faite.
 
 Les rappels sont cachés par défaut sur un téléphone verrouillé : les tâches et habitudes n'apparaissent qu'une fois le téléphone déverrouillé
 (réglage dans *Rappels*).
 
 ## Bibliothèques utilisées
 
-Défi du Jour ne contient que des bibliothèques libres de Google (Android Jetpack) et de JetBrains (Kotlin). Aucune
+Défi du Jour ne contient que des bibliothèques libres de Google (Android Jetpack), de JetBrains (Kotlin) et de Bouncy Castle. Aucune
 ne collecte de données, n'affiche de publicité ni ne se connecte à Internet : l'appli n'a même pas la permission Internet.
 Les versions exactes sont définies dans [`gradle/libs.versions.toml`](gradle/libs.versions.toml) ; le tableau ci-dessous correspond
 à cette version.
@@ -296,6 +292,7 @@ Les versions exactes sont définies dans [`gradle/libs.versions.toml`](gradle/li
 | [WorkManager](https://developer.android.com/jetpack/androidx/releases/work) (`work-runtime-ktx`) | 2.12.0 | Rappels, relevé des pas et sauvegarde automatique en arrière-plan | Apache 2.0 |
 | [Health Connect client](https://developer.android.com/jetpack/androidx/releases/health-connect) (`connect-client`) | 1.1.0 | Lecture des pas, du sommeil et du sport (lecture seule) | Apache 2.0 (inclut Protocol Buffers, BSD-3-Clause) |
 | [Glance](https://developer.android.com/jetpack/androidx/releases/glance) (`glance-appwidget`) | 1.2.0 | Widgets de l'écran d'accueil | Apache 2.0 |
+| [Bouncy Castle](https://www.bouncycastle.org/) (`bcprov-jdk18on`) | 1.87 | Argon2id, pour tirer la clé des sauvegardes du mot de passe | MIT |
 
 **Utilisés seulement pour construire et tester l'appli** (absents de l'APK)
 

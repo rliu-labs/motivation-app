@@ -274,4 +274,82 @@ class BackupRepositoryTest {
         settings.equip(app.sentier.domain.Cosmetics.default(app.sentier.domain.CosmeticKind.CONFETTI))
         Unit
     }
+
+    @Test
+    fun everySettingComesBackAndNothingOldRemains() = runBlocking {
+        fill()
+        settings.setCompanionName("Pixel")
+        settings.setRoutine(app.sentier.domain.RoutineKind.MORNING, listOf(3, 1))
+        settings.setTop3(today.toEpochDay(), listOf(2, 1))
+        settings.setLowEnergyDay(today.toEpochDay())
+        settings.setAutoBackup(true, "content://dossier")
+        val text = BackupRepository(source, settings).export()
+        assertTrue("Le dossier de sauvegarde reste sur ce téléphone", "content://dossier" !in text)
+
+        settings.setCompanionName("Autre")
+        settings.setRoutine(app.sentier.domain.RoutineKind.MORNING, emptyList())
+        settings.setRoutine(app.sentier.domain.RoutineKind.EVENING, listOf(9))
+        settings.setTop3(1, listOf(9))
+        settings.setLowEnergyDay(null)
+        val repo = BackupRepository(target, settings)
+        repo.restore(repo.read(text))
+        assertEquals("Pixel", settings.companionName.first())
+        assertEquals(listOf(3L, 1L), settings.routine(app.sentier.domain.RoutineKind.MORNING).first())
+        assertTrue("Une routine d'avant la restauration ne reste pas", settings.routine(app.sentier.domain.RoutineKind.EVENING).first().isEmpty())
+        assertEquals(today.toEpochDay() to listOf(2L, 1L), settings.top3.first())
+        assertEquals(today.toEpochDay(), settings.lowEnergyDay.first())
+        assertEquals("content://dossier", settings.currentAutoBackup().folder)
+        settings.setAutoBackup(false, null)
+        Unit
+    }
+
+    /** Appli tuée entre le remplacement de la base et celui des réglages : terminé au lancement suivant. */
+    @Test
+    fun interruptedRestoreIsFinishedOrForgotten() = runBlocking {
+        fill()
+        settings.setCompanionName("Pixel")
+        val text = BackupRepository(source, settings).export()
+        val pending = java.io.File(context.noBackupFilesDir, "restauration-en-cours")
+        val saved = JSONObject(text).getJSONObject("settings")
+        settings.setCompanionName("Avant")
+
+        // Coupure avant la fin de la transaction : la base n'a pas le numéro, tout reste comme avant.
+        pending.writeText(JSONObject().put("token", 1234).put("settings", saved).toString())
+        val repo = BackupRepository(target, settings)
+        assertTrue(repo.wasInterrupted)
+        repo.finishInterrupted()
+        assertEquals("Avant", settings.companionName.first())
+        assertTrue(!repo.wasInterrupted)
+
+        // Coupure juste après : la base a été remplacée, les réglages suivent.
+        target.openHelper.writableDatabase.execSQL("PRAGMA application_id = 1234")
+        pending.writeText(JSONObject().put("token", 1234).put("settings", saved).toString())
+        repo.finishInterrupted()
+        assertEquals("Pixel", settings.companionName.first())
+        assertTrue(!repo.wasInterrupted)
+
+        // Fichier provisoire illisible : ignoré.
+        pending.writeText("{")
+        repo.finishInterrupted()
+        assertTrue(!repo.wasInterrupted)
+        assertEquals("Pixel", settings.companionName.first())
+    }
+
+    /** Fichier refusé pendant la restauration : ni la base ni les réglages ne changent. */
+    @Test
+    fun failedRestoreLeavesSettingsAlone() = runBlocking {
+        fill()
+        settings.setCompanionName("Pixel")
+        val json = JSONObject(BackupRepository(source, settings).export())
+        json.getJSONObject("tables").getJSONArray("task").getJSONObject(0).put("title", JSONObject.NULL)
+        settings.setCompanionName("Avant")
+        val repo = BackupRepository(target, settings)
+        try {
+            repo.restore(repo.read(json.toString()))
+            fail("La restauration aurait dû échouer")
+        } catch (e: BackupException) {
+            assertEquals("Avant", settings.companionName.first())
+            assertTrue(!repo.wasInterrupted)
+        }
+    }
 }

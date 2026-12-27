@@ -14,11 +14,15 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- Savoir si Proton Drive est installé, pour lui proposer directement la copie chiffrée -->
+        <package android:name="me.proton.android.drive" />
     </queries>
 
     <application
         android:name=".SentierApplication"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/transfert_android"
+        android:fullBackupContent="@xml/transfert_android_11"
         android:icon="@mipmap/ic_defi_base"
         android:roundIcon="@mipmap/ic_defi_base"
         android:label="@string/app_name"
@@ -734,5 +738,16 @@
         <receiver
             android:name=".notify.ReminderActionReceiver"
             android:exported="false" />
+
+        <!-- Partage d'une copie chiffrée (cache/partage seulement), fichier par fichier, à l'appli que tu choisis. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.partage"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/partage" />
+        </provider>
     </application>
 </manifest>

@@ -143,9 +143,9 @@ No account, no ads, no tracking: your data stays on your phone. The app is in Fr
 - A "Today" home screen widget: streak, steps and what is left for today, ticked off with one tap without opening the app.
 - A small "Steps and streak" widget.
 - A small "Tasks" widget: how many are left for today and how many are overdue.
-- Export all your data to a JSON file you keep wherever you like, and restore it on the same or a new phone.
-  The restore asks for confirmation and is all-or-nothing: a damaged file changes nothing.
-- Optional weekly automatic backup to a folder of your choice, keeping the last four.
+- **Encrypted copy every night** in `Documents/Défi du Jour`, with your password. The last three are kept and survive an uninstall.
+- Send an encrypted copy to Proton Drive (or another app) when you decide to, with a reminder every Sunday.
+- Restore on the same or a new phone: it asks for confirmation and is all-or-nothing, a wrong password or a damaged file changes nothing.
 
 **Steps**
 - Step count from Health Connect, with the phone's step sensor as a fallback.
@@ -170,8 +170,8 @@ To update, install the new APK the same way: it replaces the previous version an
 
 Updates keep your data because every release is signed with the same key, keeps the same app id (`app.sentier`)
 with a higher build number, and the database only ever changes through migrations (never by wiping it).
-As a safety net before installing a new version, open **Settings → Backup → Export** and keep the file somewhere safe:
-if anything goes wrong, **Import a backup** puts everything back (tasks, habits, history, points, badges and settings).
+As a safety net before installing a new version, open **Settings → Backup → Back up now**:
+if anything goes wrong, **Restore a copy** puts everything back (tasks, habits, history, points, badges and settings).
 Never uninstall the app to update it: uninstalling deletes its data.
 
 ## Compatibility
@@ -227,7 +227,7 @@ Release notes are in the [changelog](CHANGELOG.en.md).
 | Steps | Health Connect, `TYPE_STEP_COUNTER` sensor sampled by WorkManager |
 | Reminders | WorkManager jobs rescheduled daily (morning, evening, one per habit, and the Sunday review), notification actions handled by a private broadcast receiver |
 | Widgets | Jetpack Glance, refreshed when data changes |
-| Backup | Plain JSON file through the system file picker (no storage permission), validated and restored in one transaction; weekly automatic copy to a chosen folder via the Storage Access Framework |
+| Backup | JSON compressed then encrypted on the phone: key derived from the password with Argon2id (46 MiB, 3 passes, random salt), AES-256-GCM with a fresh nonce per file, versioned and authenticated header. The nightly copy's key is protected by Android Keystore, the password is never stored. Written through the Storage Access Framework (no storage permission), restored in one transaction |
 | Adaptive layout | Bottom bar on phones, navigation rail from 600 dp (tablets, foldables, landscape), content width capped for readability |
 | Illustrations | Journey scenes, world and country maps and year heatmap drawn with Compose Canvas: no image assets, no map service |
 | Tests | JUnit, Robolectric, Compose UI tests, database migration test, screenshot generation |
@@ -259,24 +259,20 @@ Without a signing key, the APK is signed with the local debug key. In CI, the ke
 ## Privacy
 
 Défi du Jour works fully offline and requires no account. Tasks, habits, notes and steps are stored on the phone,
-and the app itself never sends them anywhere. If Android backup is turned on, the phone's own backup may include
-Défi du Jour's data in your Google account, like other apps' data, so it survives a phone change; you can turn this off
-in Android settings. Step, sleep and workout access (Health Connect or sensor) and notifications can be revoked at any time in Android settings.
-Reminders and the weekly review are computed on the phone; no push service is involved. The automatic backup only writes to the folder you choose; if that folder is synced
-(Google Drive, Nextcloud…), the sync app, not Défi du Jour, sends the file.
+and the app itself never sends them anywhere. It is excluded from Google's cloud backup; only a direct phone-to-phone transfer remains possible.
+Step, sleep and workout access (Health Connect or sensor) and notifications can be revoked at any time in Android settings.
+Reminders and the weekly review are computed on the phone; no push service is involved. The nightly copy only writes to the folder you choose.
 
-> [!WARNING]
-> **Backup files are not encrypted.** A backup (manual export or weekly automatic backup) is a plain JSON file that
-> anyone who gets the file can read: tasks, habits, notes, steps, sleep and workouts. Keep it on the phone, an SD card
-> or a USB drive, and **do not put it in a cloud folder** (Google Drive, Dropbox, OneDrive, Nextcloud…) or send it by
-> e-mail or messaging. When you choose the folder for the automatic backup, pick a folder that is not synced.
+> [!IMPORTANT]
+> **Copies are encrypted with your password. Without it, they cannot be recovered**: nobody can find it for you. Save it in a password manager.
+> Backups made before 0.47 are plain readable JSON files: they can still be restored, but delete them once your first encrypted copy is done.
 
 Reminders are hidden on a locked phone by default: tasks and habits only show once the phone is unlocked
 (setting in *Reminders*).
 
 ## Libraries used
 
-Défi du Jour contains only open-source libraries from Google (Android Jetpack) and JetBrains (Kotlin). None of them
+Défi du Jour contains only open-source libraries from Google (Android Jetpack), JetBrains (Kotlin) and Bouncy Castle. None of them
 collects data, shows ads or connects to the Internet: the app does not even have the Internet permission.
 The exact versions are defined in [`gradle/libs.versions.toml`](gradle/libs.versions.toml); the table below matches them
 for this release.
@@ -296,6 +292,7 @@ for this release.
 | [WorkManager](https://developer.android.com/jetpack/androidx/releases/work) (`work-runtime-ktx`) | 2.12.0 | Reminders, step sampling and automatic backup in the background | Apache 2.0 |
 | [Health Connect client](https://developer.android.com/jetpack/androidx/releases/health-connect) (`connect-client`) | 1.1.0 | Reading steps, sleep and workouts (read only) | Apache 2.0 (includes Protocol Buffers, BSD-3-Clause) |
 | [Glance](https://developer.android.com/jetpack/androidx/releases/glance) (`glance-appwidget`) | 1.2.0 | Home screen widgets | Apache 2.0 |
+| [Bouncy Castle](https://www.bouncycastle.org/) (`bcprov-jdk18on`) | 1.87 | Argon2id, to derive the backup key from the password | MIT |
 
 **Used only to build and test the app** (not included in the APK)
 
