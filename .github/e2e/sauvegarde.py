@@ -71,6 +71,11 @@ def wait(*texts, timeout=60, exact=False, scroll=False):
         n = find(*texts, exact=exact)
         if n is not None:
             return n
+        # Félicitations (niveau, badge…) : elles recouvrent l'écran, on les ferme comme le ferait quelqu'un.
+        party = find("Génial !", exact=True)
+        if party is not None:
+            press(party)
+            continue
         if scroll:
             down = tries % 8 < 4
             sh(f"input swipe 160 {450 if down else 250} 160 {250 if down else 450} 300")
@@ -80,19 +85,25 @@ def wait(*texts, timeout=60, exact=False, scroll=False):
     raise AssertionError(f"« {texts} » introuvable. À l'écran : {[v for v in visible if v]}")
 
 
-def tap(*texts, **kw):
-    n = wait(*texts, **kw)
+def center(n):
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
-    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    return f"{(x1 + x2) // 2} {(y1 + y2) // 2}"
+
+
+def press(n):
+    sh(f"input tap {center(n)}")
     time.sleep(1)
+
+
+def tap(*texts, **kw):
+    press(wait(*texts, **kw))
 
 
 def tap_switch():
     switch = next((n for n in nodes() if n.get("checkable") == "true"), None)
     if switch is None:
         raise AssertionError("interrupteur introuvable")
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", switch.get("bounds")))
-    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    press(switch)
 
 
 def describe():
@@ -105,11 +116,8 @@ def describe():
     print(adb("logcat", "-d", "-b", "crash", check=False).decode(errors="replace")[-4000:], flush=True)
 
 
-def fill(index, text):
-    fields = [n for n in nodes() if n.get("class") == "android.widget.EditText"]
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", fields[index].get("bounds")))
-    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-    time.sleep(1)
+def fill(label, text):
+    tap(label, exact=True, scroll=True)
     sh(f"input text '{text}'")
     if "mInputShown=true" in sh("dumpsys input_method | grep mInputShown", check=False):
         sh("input keyevent 4")
@@ -222,7 +230,7 @@ def pick_file(name):
     tap("Restaurer une copie", scroll=True)
     time.sleep(3)
     # Selon le téléphone, le sélecteur s'ouvre sur Documents ou déjà dans le bon dossier.
-    if find(name) is None:
+    if find(name) is None and find("Défi du Jour") is not None:
         tap("Défi du Jour", timeout=30)
         time.sleep(2)
     tap(name, timeout=30)
@@ -271,9 +279,9 @@ def main(old, new):
     wait("Aucune copie réussie")
     tap_switch()
     wait("Choisis un mot de passe")
-    fill(0, PASSWORD)
-    fill(1, PASSWORD)
-    tap("J'ai noté mon mot de passe")
+    fill("Mot de passe", PASSWORD)
+    fill("Encore une fois", PASSWORD)
+    tap("J'ai noté mon mot de passe", scroll=True)
     tap("Valider", exact=True)
     tap("Use this folder", timeout=60)
     tap("Allow", exact=True, timeout=30)
@@ -295,7 +303,9 @@ def main(old, new):
         sh(f"cp '{FOLDER}/{first}' '{FOLDER}/defi-du-jour-{old_day}-020000.ddj'")
     sh(f"echo perso > '{FOLDER}/mes notes.txt'")
     tap("Sauvegarder maintenant", scroll=True)
-    time.sleep(8)
+    end = time.time() + 40
+    while time.time() < end and (first in copies() or any("partiel" in n for n in copies())):
+        time.sleep(2)
     files = copies()
     assert len(files) == 4 and "mes notes.txt" in files and "defi-du-jour-2020-01-01-020000.ddj" not in files and first not in files, files
 
@@ -332,7 +342,7 @@ def main(old, new):
 
     step("Mot de passe faux : rien ne change")
     pick_file(night[0])
-    fill(0, "mauvais-mot-de-passe")
+    fill("Mot de passe", "mauvais-mot-de-passe")
     tap("Ouvrir", exact=True)
     wait("Mot de passe faux")
     tap("Annuler", exact=True)
@@ -345,7 +355,7 @@ def main(old, new):
     (TMP / "abime.ddj").write_bytes(raw)
     adb("push", str(TMP / "abime.ddj"), f"{FOLDER}/abime.ddj")
     pick_file("abime.ddj")
-    fill(0, PASSWORD)
+    fill("Mot de passe", PASSWORD)
     tap("Ouvrir", exact=True)
     wait("fichier abîmé")
     stop()
@@ -354,12 +364,11 @@ def main(old, new):
     step("Restauration coupée net : tout l'ancien ou tout le nouveau, jamais un mélange")
     for delay in (0.0, 0.05, 0.15):
         pick_file(night[0])
-        fill(0, PASSWORD)
+        fill("Mot de passe", PASSWORD)
         tap("Ouvrir", exact=True)
-        n = wait("Tout remplacer", exact=True)
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+        where = center(wait("Tout remplacer", exact=True))
         pid = sh(f"pidof {APP}")
-        sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}; sleep {delay}; kill -9 {pid}", check=False)
+        sh(f"input tap {where}; sleep {delay}; kill -9 {pid}", check=False)
         time.sleep(1)
         open_app()
         stop()
@@ -370,7 +379,7 @@ def main(old, new):
 
     step("Bonne restauration : toutes les données reviennent")
     pick_file(night[0])
-    fill(0, PASSWORD)
+    fill("Mot de passe", PASSWORD)
     tap("Ouvrir", exact=True)
     tap("Tout remplacer", exact=True)
     wait("Données restaurées")
