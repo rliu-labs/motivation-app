@@ -109,6 +109,11 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
         if (running && !canPost && Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    // Le résultat s'affiche en haut : on y remonte pour qu'il soit vu, même depuis « Restaurer » en bas de page.
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.message, state.busy) {
+        if (state.message != null || state.busy) scroll.animateScrollTo(0)
+    }
     LaunchedEffect(state.needFolder) {
         if (state.needFolder) {
             vm.folderAsked()
@@ -131,7 +136,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
         },
     ) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
