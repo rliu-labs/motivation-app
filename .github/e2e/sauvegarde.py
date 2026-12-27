@@ -71,8 +71,8 @@ def wait(*texts, timeout=60, exact=False, scroll=False):
         n = find(*texts, exact=exact)
         if n is not None:
             return n
-        # Félicitations (niveau, badge…) : elles recouvrent l'écran, on les ferme comme le ferait quelqu'un.
-        party = find("Génial !", exact=True)
+        # Félicitations (niveau, badge, trésor…) : elles recouvrent l'écran, on les ferme comme le ferait quelqu'un.
+        party = find("Génial !", "Super !", exact=True)
         if party is not None:
             press(party)
             continue
