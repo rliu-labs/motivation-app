@@ -87,6 +87,24 @@ def tap(*texts, **kw):
     time.sleep(1)
 
 
+def tap_switch():
+    switch = next((n for n in nodes() if n.get("checkable") == "true"), None)
+    if switch is None:
+        raise AssertionError("interrupteur introuvable")
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", switch.get("bounds")))
+    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+
+
+def describe():
+    """L'écran en texte, pour comprendre un échec depuis le journal (données inventées, rien de privé)."""
+    print("\nÉcran au moment de l'échec :", sh("dumpsys activity activities | grep -m1 ResumedActivity", check=False))
+    for n in nodes():
+        label = n.get("text") or n.get("content-desc")
+        if label or n.get("checkable") == "true":
+            print("  ", n.get("bounds"), n.get("class"), "| cochable" if n.get("checkable") == "true" else "", "|", label)
+    print(adb("logcat", "-d", "-b", "crash", check=False).decode(errors="replace")[-4000:], flush=True)
+
+
 def fill(index, text):
     fields = [n for n in nodes() if n.get("class") == "android.widget.EditText"]
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", fields[index].get("bounds")))
@@ -250,9 +268,8 @@ def main(old, new):
 
     step("Choix du mot de passe et du dossier, première copie")
     open_app("sauvegarde")
-    switch = next(n for n in nodes() if n.get("checkable") == "true")
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", switch.get("bounds")))
-    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    wait("Aucune copie réussie")
+    tap_switch()
     wait("Choisis un mot de passe")
     fill(0, PASSWORD)
     fill(1, PASSWORD)
@@ -372,6 +389,10 @@ if __name__ == "__main__":
     try:
         main(*sys.argv[1:3])
     except BaseException:
+        try:
+            describe()
+        except Exception as e:  # Ne doit pas cacher l'échec d'origine.
+            print("écran illisible :", e)
         Path("e2e").mkdir(exist_ok=True)
         subprocess.run("adb exec-out screencap -p > e2e/ecran.png; adb exec-out cat /sdcard/ecran.xml > e2e/ecran.xml; adb logcat -d > e2e/logcat.txt", shell=True)
         raise
