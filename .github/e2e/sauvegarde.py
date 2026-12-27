@@ -233,7 +233,7 @@ def pick_file(name):
     if find(name) is None and find("Défi du Jour") is not None:
         tap("Défi du Jour", timeout=30)
         time.sleep(2)
-    tap(name, timeout=30)
+    tap(name, timeout=40, exact=True, scroll=True)  # Exact : « Preview the file … » ouvrirait un aperçu.
     wait("Mot de passe de cette copie")
 
 
