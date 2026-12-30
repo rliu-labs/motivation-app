@@ -11,6 +11,7 @@ import app.sentier.ui.common.AppLocale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import app.sentier.data.AppDatabase
+import app.sentier.data.BackupKeyVault
 import app.sentier.data.BackupRepository
 import app.sentier.data.MoodRepository
 import app.sentier.data.ChallengeRepository
@@ -56,6 +57,7 @@ class SentierApplication : Application() {
     }
     val moods: MoodRepository by lazy { MoodRepository(database.habitDao()) }
     val backup: BackupRepository by lazy { BackupRepository(database, settings) }
+    val backupKeys: BackupKeyVault by lazy { BackupKeyVault(this) }
     val weekly: WeeklyReviewRepository by lazy { WeeklyReviewRepository(database.gameDao(), database.habitDao(), habits) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -63,6 +65,8 @@ class SentierApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Avant toute lecture des réglages : une restauration coupée (batterie vide, arrêt forcé) est terminée ici.
+        if (backup.wasInterrupted) runCatching { runBlocking { backup.finishInterrupted() } }
         // Langue choisie (français par défaut), fixée avant tout texte.
         AppLocale.apply(runCatching { runBlocking { settings.language.first() } }.getOrDefault(AppLanguage.FR))
         if (Widgets.anyPlaced(this)) startWidgetSync()

@@ -68,7 +68,7 @@ enum class ThemeMode(val label: String) {
     SYSTEM(tr("Comme le téléphone", "Same as the phone")), LIGHT(tr("Clair", "Light")), DARK(tr("Sombre", "Dark"))
 }
 
-/** Sauvegarde automatique chaque semaine dans un dossier choisi. */
+/** Copie chiffrée chaque nuit dans un dossier choisi. */
 data class AutoBackupSettings(
     val on: Boolean = false,
     /** Dossier choisi (adresse du sélecteur de dossiers d'Android). */
@@ -118,6 +118,9 @@ data class ReminderSettings(
 
 /** Réglages de l'appli (DataStore). */
 class Settings(private val context: Context) {
+    /** Dossier privé qu'Android n'inclut jamais dans ses propres sauvegardes. */
+    internal val noBackupDir: java.io.File get() = context.noBackupFilesDir
+
     private object Keys {
         val goal = intPreferencesKey("step_goal")
         val stepLength = intPreferencesKey("step_length_cm")
@@ -177,6 +180,13 @@ class Settings(private val context: Context) {
         val routineMorning = stringPreferencesKey("routine_morning")
         val routineEvening = stringPreferencesKey("routine_evening")
         val focus = stringPreferencesKey("focus_session")
+    }
+
+    private companion object {
+        /** Réglages propres à ce téléphone : ni copiés dans une sauvegarde, ni effacés par une restauration. */
+        val PHONE_KEYS = setOf<Preferences.Key<*>>(Keys.autoBackupOn, Keys.autoBackupFolder, Keys.autoBackupLast, Keys.autoBackupError, Keys.onboarded)
+        val ID_LIST = Regex("""\d{1,18}(,\d{1,18}){0,199}""")
+        val TOP3 = Regex("""\d{1,18}:\d{1,18}(,\d{1,18}){0,2}""")
     }
 
     /** Nom du compagnon. */
@@ -246,7 +256,7 @@ class Settings(private val context: Context) {
 
     suspend fun setHealthAuto(on: Boolean) = context.dataStore.edit { it[Keys.healthAuto] = on }
 
-    /** Sauvegarde automatique : propre à ce téléphone (le dossier choisi n'a pas de sens ailleurs), donc jamais exportée. */
+    /** Sauvegarde automatique : propre à ce téléphone (ni le dossier ni la clé n'ont de sens ailleurs), donc jamais exportée. */
     val autoBackup: Flow<AutoBackupSettings> = context.dataStore.data.map { p ->
         AutoBackupSettings(
             on = p[Keys.autoBackupOn] ?: false,
@@ -356,11 +366,20 @@ class Settings(private val context: Context) {
             p[Keys.equippedConfetti]?.let { put("equipped_confetti", it) }
             p[Keys.equippedAccessory]?.let { put("equipped_accessory", it) }
             p[Keys.todayHidden]?.let { put("today_hidden_blocks", JSONArray(it.toList())) }
+            p[Keys.companionName]?.let { put("companion_name", it) }
+            p[Keys.routineMorning]?.let { put("routine_morning", it) }
+            p[Keys.routineEvening]?.let { put("routine_evening", it) }
+            p[Keys.top3]?.let { put("top3", it) }
+            p[Keys.lowEnergyDay]?.let { put("low_energy_day", it) }
         }
     }
 
-    /** Remet les réglages d'une sauvegarde. Les valeurs inconnues ou invalides sont ignorées. */
+    /**
+     * Remplace les réglages par ceux d'une sauvegarde. Une valeur absente, inconnue ou invalide revient à sa valeur
+     * par défaut : rien ne reste des données d'avant. Ce qui est propre au téléphone (copie de nuit) est gardé.
+     */
     suspend fun importJson(o: JSONObject) = context.dataStore.edit { p ->
+        for (key in p.asMap().keys) if (key !in PHONE_KEYS) p.remove(key)
         fun int(name: String, range: IntRange): Int? = if (o.has(name)) o.optInt(name, Int.MIN_VALUE).takeIf { it in range } else null
         fun bool(name: String): Boolean? = if (o.opt(name) is Boolean) o.getBoolean(name) else null
         int("step_goal", 500..50_000)?.let { p[Keys.goal] = it }
@@ -419,11 +438,12 @@ class Settings(private val context: Context) {
         o.optJSONArray("today_hidden_blocks")?.let { a ->
             p[Keys.todayHidden] = (0 until a.length()).mapNotNull { a.opt(it) as? String }.filter { id -> TodayBlock.entries.any { it.id == id } }.toSet()
         }
-        p.remove(Keys.adaptiveDay)
-        // Le capteur repart de zéro : son compteur est propre à chaque téléphone.
-        p.remove(Keys.sensorLastCounter)
-        p.remove(Keys.sensorDay)
-        p.remove(Keys.sensorToday)
+        o.optString("companion_name").takeIf { it.isNotBlank() }?.let { p[Keys.companionName] = app.sentier.domain.Companion.cleanName(it) }
+        o.optString("routine_morning").takeIf { ID_LIST.matches(it) }?.let { p[Keys.routineMorning] = it }
+        o.optString("routine_evening").takeIf { ID_LIST.matches(it) }?.let { p[Keys.routineEvening] = it }
+        o.optString("top3").takeIf { TOP3.matches(it) }?.let { p[Keys.top3] = it }
+        if (o.has("low_energy_day")) o.optLong("low_energy_day", -1).takeIf { it >= 0 }?.let { p[Keys.lowEnergyDay] = it }
+        // Le capteur de pas repart de zéro (déjà effacé plus haut) : son compteur est propre à chaque téléphone.
     }
 
     /** Récompenses de l'appli équipées (ce qui n'existe plus ou n'est pas du bon type est ignoré). */

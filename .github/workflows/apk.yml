@@ -128,8 +128,15 @@ jobs:
   verifier:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v5
+
+      - name: Dernière version publiée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --pattern '*.apk' --dir ancienne
+
       - uses: actions/download-artifact@v4
         with:
           name: ${{ needs.build.outputs.file }}
@@ -165,6 +172,29 @@ jobs:
             adb logcat -d > logcat.txt
             if grep -E "ClassNotFoundException|NoSuchMethodError|NoSuchFieldError" logcat.txt | grep -E "app\.sentier|androidx|kotlin"; then echo "::error::Classe ou méthode manquante"; exit 1; fi
             echo "Aucun plantage."
+
+      # Mise à jour depuis la dernière version publiée, copie chiffrée, désinstallation, restauration.
+      # Demande la vraie clé de signature : sans elle, Android refuse la mise à jour.
+      - name: Sauvegarde de bout en bout
+        if: needs.build.outputs.signed == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APK: ${{ needs.build.outputs.file }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
+          script: python3 .github/e2e/sauvegarde.py ancienne/*.apk "$APK"
+
+      - name: Trace du parcours
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcours-sauvegarde
+          path: e2e/
+          if-no-files-found: ignore
 
   publier:
     needs: [build, verifier]

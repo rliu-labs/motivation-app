@@ -5,6 +5,23 @@
 All notable changes to Sentier. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.47.0] - 2026-12-27
+
+Encrypted backup.
+
+### Added
+- **Encrypted copy every night** in `Documents/Défi du Jour`, with a password you choose once. The last three are kept, even after an uninstall. A notification tells you if it fails.
+- **Send to Proton Drive**: the app prepares an encrypted copy, you confirm the upload. A reminder comes every Sunday.
+- Backups now also include routines, the companion's name, the Top 3 and low-energy mode.
+
+### Changed
+- **The unencrypted export and weekly copy are gone.** If the automatic copy was on, choose a password to resume it. Your old files can still be restored.
+- A restore now truly replaces everything, and finishes at the next launch if it was cut short.
+- The app is excluded from Google's cloud backup.
+
+### Kept
+- No database migration, no new permission.
+
 ## [0.46.0] - 2026-12-24
 
 Comfort and reliability.

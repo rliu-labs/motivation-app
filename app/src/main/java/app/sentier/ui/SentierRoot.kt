@@ -126,6 +126,9 @@ fun SentierRoot(
         if (openRequest == Notifier.OPEN_REVIEW) {
             nav.navigate("review") { launchSingleTop = true }
             onOpenHandled()
+        } else if (openRequest == Notifier.OPEN_BACKUP) {
+            nav.navigate("backup") { launchSingleTop = true }
+            onOpenHandled()
         } else if (openRequest == Notifier.OPEN_TODAY) {
             // Revient à « Aujourd'hui », quel que soit l'écran resté ouvert.
             nav.popBackStack(Tab.TODAY.route, inclusive = false)

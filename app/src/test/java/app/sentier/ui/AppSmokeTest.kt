@@ -153,9 +153,13 @@ class AppSmokeTest {
     fun openBackup() {
         rule.onNodeWithContentDescription("Paramètres").performClick()
         rule.onNodeWithText("Sauvegarde").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Exporter mes données")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Importer une sauvegarde").assertIsDisplayed()
-        rule.onNodeWithText("Sauvegarde automatique").performScrollTo().assertIsDisplayed()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTextExactly("Envoyer vers Proton Drive")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Aucune copie réussie pour l'instant.").assertIsDisplayed()
+        rule.onNodeWithText("Restaurer une copie").performScrollTo().assertIsDisplayed()
+
+        // Robolectric ne gère pas les champs de texte dans un dialogue : le mot de passe est testé sur l'émulateur
+        // (voir .github/e2e/sauvegarde.py).
+        rule.onNodeWithContentDescription("Copie de nuit").performScrollTo().assertIsDisplayed()
         rule.onNodeWithContentDescription("Retour").performClick()
     }
 

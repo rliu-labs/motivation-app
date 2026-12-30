@@ -9,11 +9,16 @@ import app.sentier.domain.tr
 import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.util.AtomicFile
 import androidx.room.withTransaction
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.File
 import java.time.Instant
+import kotlin.random.Random
 
 /** Une sauvegarde lue et vérifiée, prête à être restaurée. */
 class BackupFile internal constructor(
@@ -29,13 +34,17 @@ class BackupFile internal constructor(
 class BackupException(message: String) : Exception(message)
 
 /**
- * Sauvegarde de toutes les données dans un fichier JSON lisible, et restauration.
- * Rien ne quitte le téléphone : c'est l'utilisateur qui choisit où ranger le fichier.
+ * Rassemble toutes les données en JSON, et les restaure. Le JSON ne sort jamais tel quel de l'appli :
+ * il est d'abord chiffré par [BackupCrypto].
  */
 class BackupRepository(
     private val db: AppDatabase,
     private val settings: Settings,
+    pendingFile: File = File(settings.noBackupDir, "restauration-en-cours"),
 ) {
+    /** Réglages d'une restauration en cours, le temps que la base soit remplacée (voir [restore]). */
+    private val pending = AtomicFile(pendingFile)
+
     /** Toutes les données, en JSON. */
     suspend fun export(now: Long = System.currentTimeMillis()): String {
         val tables = JSONObject()
@@ -82,9 +91,22 @@ class BackupRepository(
         )
     }
 
-    /** Remplace toutes les données par celles de la sauvegarde. Tout ou rien : en cas d'erreur, rien ne change. */
-    suspend fun restore(file: BackupFile) {
+    /**
+     * Remplace toutes les données par celles de la sauvegarde. Tout ou rien : en cas d'erreur, rien ne change.
+     *
+     * La base et les réglages sont deux fichiers distincts. Pour qu'une coupure entre les deux ne laisse pas
+     * un mélange, les réglages sont d'abord notés à part avec un numéro, que la transaction inscrit aussi dans
+     * la base. Au prochain lancement, [finishInterrupted] sait ainsi si la base a été remplacée ou non.
+     */
+    suspend fun restore(file: BackupFile) = withContext(NonCancellable) {
         val tables = file.json.getJSONObject("tables")
+        val token = Random.nextInt(1, Int.MAX_VALUE)
+        val newSettings = file.json.optJSONObject("settings")
+        try {
+            writePending(JSONObject().put("token", token).put("settings", newSettings ?: JSONObject.NULL))
+        } catch (e: Exception) {
+            throw BackupException(tr("La restauration n'a pas pu commencer : rien n'a été modifié.", "The restore could not start: nothing was changed."))
+        }
         try {
             db.withTransaction {
                 val sql = db.openHelper.writableDatabase
@@ -102,13 +124,44 @@ class BackupRepository(
                 }
                 // Sauvegarde d'avant l'historique : on le reconstitue depuis les achats du journal.
                 if (tables.optJSONArray("reward_purchase") == null) AppDatabase.backfillPurchases(sql)
+                sql.execSQL("PRAGMA application_id = $token")
             }
         } catch (e: BackupException) {
+            pending.delete()
             throw e
         } catch (e: Exception) {
+            pending.delete()
             throw BackupException(tr("Cette sauvegarde est abîmée : rien n'a été modifié.", "This backup is damaged: nothing was changed."))
         }
-        file.json.optJSONObject("settings")?.let { settings.importJson(it) }
+        try {
+            newSettings?.let { settings.importJson(it) }
+            pending.delete()
+        } catch (e: Exception) {
+            throw BackupException(tr("Tes données sont restaurées. Ferme puis rouvre l'appli pour finir de restaurer les réglages.", "Your data is restored. Close and reopen the app to finish restoring the settings."))
+        }
+    }
+
+    /** Vrai si l'appli s'est arrêtée pendant une restauration. */
+    val wasInterrupted: Boolean get() = pending.baseFile.exists()
+
+    /** Au lancement : termine une restauration interrompue, ou l'oublie si la base n'avait pas encore été remplacée. */
+    suspend fun finishInterrupted() {
+        if (!wasInterrupted) return
+        val saved = runCatching { JSONObject(String(pending.readFully(), Charsets.UTF_8)) }.getOrNull()
+        val token = db.openHelper.readableDatabase.query("PRAGMA application_id").use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+        if (saved != null && saved.optInt("token") == token) saved.optJSONObject("settings")?.let { settings.importJson(it) }
+        pending.delete()
+    }
+
+    private fun writePending(content: JSONObject) {
+        val out = pending.startWrite()
+        try {
+            out.write(content.toString().toByteArray(Charsets.UTF_8))
+            pending.finishWrite(out)
+        } catch (e: Exception) {
+            pending.failWrite(out)
+            throw e
+        }
     }
 
     private fun columnsOf(table: String): Set<String> {
@@ -137,9 +190,6 @@ class BackupRepository(
 
         /** Tables présentes dans toute sauvegarde lisible (les notes n'existent que depuis le schéma 5, les achats depuis le 7, l'humeur depuis le 8). */
         private val REQUIRED_TABLES = TABLES - "habit_note" - "reward_purchase" - "mood"
-
-        /** Nom proposé pour le fichier de sauvegarde. */
-        fun fileName(day: java.time.LocalDate): String = "sentier-sauvegarde-$day.json"
 
         private fun rowOf(c: Cursor): JSONObject {
             val o = JSONObject()

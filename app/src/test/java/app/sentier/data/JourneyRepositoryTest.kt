@@ -124,9 +124,9 @@ class JourneyRepositoryTest {
         assertEquals(933_334L, j.startSteps)
         assertEquals(setOf("monde"), j.done)
 
-        // Un voyage inconnu dans une sauvegarde est ignoré.
+        // Un voyage inconnu dans une sauvegarde est ignoré : on repart du voyage par défaut, sans rien garder d'avant.
         settings.importJson(org.json.JSONObject().put("journey_current", "atlantide").put("journeys_done", org.json.JSONArray(listOf("atlantide"))))
-        assertEquals("france", settings.currentJourney().current)
+        assertEquals(WorldTour.journey.id, settings.currentJourney().current)
         assertTrue(settings.currentJourney().done.isEmpty())
     }
 }

@@ -5,6 +5,23 @@
 Toutes les évolutions notables de Sentier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.47.0] - 2026-12-27
+
+Sauvegarde chiffrée.
+
+### Ajouté
+- **Copie chiffrée chaque nuit** dans `Documents/Défi du Jour`, avec un mot de passe choisi une fois. Les trois dernières sont gardées, même après une désinstallation. Une notification prévient en cas d'échec.
+- **Envoyer vers Proton Drive** : l'appli prépare une copie chiffrée, tu confirmes l'envoi. Un rappel arrive chaque dimanche.
+- La sauvegarde contient aussi les routines, le nom du compagnon, le Top 3 et le mode petite énergie.
+
+### Modifié
+- **L'export et la copie hebdomadaire en clair disparaissent.** Si la copie automatique était allumée, choisis un mot de passe pour qu'elle reprenne. Tes anciens fichiers restent restaurables.
+- La restauration remplace vraiment tout, et reprend au lancement suivant si elle a été coupée.
+- L'appli est exclue de la sauvegarde Google dans le cloud.
+
+### Conservé
+- Aucune migration de base de données, aucune nouvelle permission.
+
 ## [0.46.0] - 2026-12-24
 
 Confort et fiabilité.

@@ -153,7 +153,7 @@ fun SettingsScreen(
             SectionHeader(tr("Données", "Data"))
             ListItem(
                 headlineContent = { Text(tr("Sauvegarde", "Backup")) },
-                supportingContent = { Text(tr("Exporter ou importer toutes tes données", "Export or import all your data")) },
+                supportingContent = { Text(tr("Copie chiffrée chaque nuit, envoi et restauration", "Encrypted nightly copy, sending and restoring")) },
                 leadingContent = { Icon(Icons.Filled.Backup, contentDescription = null) },
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                 modifier = Modifier.clickable(onClick = onOpenBackup).padding(horizontal = 4.dp),
